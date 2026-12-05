@@ -29196,6 +29196,9 @@ html.mz-dark .mzst-item.seen .mzst-ring{background:#4a4470}
 .mzst-rx button.pop .ic{animation:mzrxPop .5s cubic-bezier(.3,1.7,.5,1)}
 @keyframes mzrxPop{0%{transform:scale(.6) rotate(-14deg)}45%{transform:scale(1.55) rotate(8deg)}100%{transform:scale(1.22) rotate(0)}}
 .mzst-vw .lst .r.admr{background:linear-gradient(90deg,rgba(132,98,184,.16),rgba(132,98,184,.05));border-radius:12px;box-shadow:inset 0 0 0 1.5px rgba(132,98,184,.45)}.mzst-vw .admtag{display:inline-flex;align-items:center;gap:4px;background:#5B447F;color:#fff;border-radius:999px;padding:3px 11px;font-weight:900;font-size:.82rem}
+.mzst-v-card .mzst-views{position:absolute;z-index:6;inset-inline:12px;bottom:calc(192px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;direction:rtl;height:42px;padding:0 16px;border:1px solid rgba(255,255,255,.28);border-radius:16px;background:rgba(18,10,28,.74);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:800 13px Cairo,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
+.mzst-views .lb{flex:1;text-align:start;font-weight:900}.mzst-views .st{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.14);border-radius:999px;padding:4px 11px;font-weight:900}.mzst-views .go{opacity:.75;font-size:18px;line-height:1}
+.mzst-v-card.adm.rx .mzst-cap{bottom:calc(250px + env(safe-area-inset-bottom,0px))}
 .mzst-rx.ro button{cursor:default}
 .mzrx-i{display:block;width:100%;height:100%}
 .mzrx-fl{position:absolute;z-index:8;width:34px;height:34px;pointer-events:none;animation:mzrxFly 1.15s ease-out forwards;will-change:transform,opacity}
@@ -29811,12 +29814,12 @@ html[dir="ltr"] .mzst-bars i.on::after{transform-origin:left}
     try{
       var card=document.querySelector('#mzStoryViewer .mzst-v-card'); if(!card||card.querySelector('.mzst-views')) return;
       card.classList.add('adm');
-      var b=document.createElement('button'); b.type='button'; b.className='mzst-views'; b.textContent='👁 شاهدها ...'; card.appendChild(b);
+      var b=document.createElement('button'); b.type='button'; b.className='mzst-views'; b.innerHTML='<span class="lb">رؤية التفاعل</span><span class="go">‹</span>'; card.appendChild(b);
       var x=await _supabase.rpc('admin_story_viewers',{p_token:adminToken,p_story:parseInt(id,10)});
       if(String(curId)!==String(id)||!b.isConnected) return;
-      var L=(x&&x.data)||[]; b.textContent='👁 شاهدها '+L.length;
+      var L=(x&&x.data)||[]; 
       var nReact=L.filter(function(v){return v.emoji;}).length;
-      b.textContent='👁 شاهدها '+L.length+(nReact?'  ·  التفاعل '+nReact:'');
+      b.innerHTML='<span class="lb">رؤية التفاعل</span><span class="st">👁 <bdi>'+L.length+'</bdi></span><span class="st">❤️ <bdi>'+nReact+'</bdi></span><span class="go">‹</span>';
       b.onclick=function(e){
         e.stopPropagation();
         var sc={}; L.forEach(function(v){ if(v.emoji) sc[v.emoji]=(sc[v.emoji]||0)+1; });
