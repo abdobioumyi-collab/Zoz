@@ -29195,6 +29195,7 @@ html.mz-dark .mzst-item.seen .mzst-ring{background:#4a4470}
 .mzst-rx button.mine::after{content:'';position:absolute;bottom:-3px;width:5px;height:5px;border-radius:50%;background:#fff}
 .mzst-rx button.pop .ic{animation:mzrxPop .5s cubic-bezier(.3,1.7,.5,1)}
 @keyframes mzrxPop{0%{transform:scale(.6) rotate(-14deg)}45%{transform:scale(1.55) rotate(8deg)}100%{transform:scale(1.22) rotate(0)}}
+.mzst-vw .lst .r.admr{background:linear-gradient(90deg,rgba(132,98,184,.16),rgba(132,98,184,.05));border-radius:12px;box-shadow:inset 0 0 0 1.5px rgba(132,98,184,.45)}.mzst-vw .admtag{display:inline-flex;align-items:center;gap:4px;background:#5B447F;color:#fff;border-radius:999px;padding:3px 11px;font-weight:900;font-size:.82rem}
 .mzst-rx.ro button{cursor:default}
 .mzrx-i{display:block;width:100%;height:100%}
 .mzrx-fl{position:absolute;z-index:8;width:34px;height:34px;pointer-events:none;animation:mzrxFly 1.15s ease-out forwards;will-change:transform,opacity}
@@ -29767,10 +29768,9 @@ html[dir="ltr"] .mzst-bars i.on::after{transform-origin:left}
       card.classList.add('rx');
       var adm=isAdmin(), key='mz_story_rx_'+id, mine=null; try{ mine=localStorage.getItem(key); }catch(_){}
       if(mine&&RX.indexOf(mine)<0) mine=null;
-      var counts={}, row=document.createElement('div'); row.className='mzst-rx'+(adm?' ro':''); card.appendChild(row);
+      var counts={}, row=document.createElement('div'); row.className='mzst-rx'; card.appendChild(row);
       function paint(popE){
         row.innerHTML=RX.map(function(e){ return '<button type="button" data-e="'+e+'" class="'+(mine===e?'mine':'')+(popE===e?' pop':'')+'" aria-label="'+e+'"><i class="ic">'+rxIcon(e)+'</i><span>'+(counts[e]||'')+'</span></button>'; }).join('');
-        if(adm) return;
         Array.prototype.forEach.call(row.querySelectorAll('button'),function(b){
           b.onclick=function(ev){
             ev.stopPropagation(); var e=b.getAttribute('data-e'); if(mine===e) return;
@@ -29779,7 +29779,16 @@ html[dir="ltr"] .mzst-bars i.on::after{transform-origin:left}
             paint(e);
             rxBurst(card,row.querySelector('button[data-e="'+e+'"]'),e);
             try{ if(navigator.vibrate) navigator.vibrate(12); }catch(_){}
-            Promise.resolve(_supabase.rpc('story_react',{p_story:parseInt(id,10),p_key:viewerKey(),p_emoji:e})).catch(function(err){ console.warn('react',err); });
+            (async function(){
+              try{
+                var rr=await _supabase.rpc('story_react',{p_story:parseInt(id,10),p_key:viewerKey(),p_emoji:e}); if(rr&&rr.error) throw rr.error;
+                if(adm){
+                  /* الأدمن مش بيتسجل لما يفتح، لكن لما يتفاعل لازم يظهر اسمه في الجدول جنب تفاعله */
+                  await _supabase.rpc('story_view',{p_story:parseInt(id,10),p_key:viewerKey(),p_name:'الإدارة'});
+                  if(String(curId)===String(id)){ var ob=card.querySelector('.mzst-views'); if(ob) ob.remove(); addViews(id); }
+                }
+              }catch(err){ console.warn('react',err); }
+            })();
           };
         });
       }
@@ -29820,7 +29829,7 @@ html[dir="ltr"] .mzst-bars i.on::after{transform-origin:left}
             +'<div class="chips"><button type="button" data-f="all" class="'+(sel==='all'?'on':'')+'">الكل <span>'+L.length+'</span></button>'
             +RX.map(function(e){ return '<button type="button" data-f="'+e+'" class="'+(sel===e?'on':'')+(sc[e]?'':' z')+'">'+rxIcon(e)+' <span>'+(sc[e]||0)+'</span></button>'; }).join('')+'</div>'
             +'<div class="lst">'+(rows.length?rows.map(function(v){ var d=new Date(v.viewed_at);
-              return '<div class="r"><span>'+esc2(v.viewer_name||'زائر')+'</span><span class="em">'+(v.emoji?rxIcon(v.emoji):'<i class="dash">–</i>')+'</span><small dir="rtl">'+vwTime(d)+'</small></div>'; }).join('')
+              var isA=String(v.viewer_name||'')==='الإدارة'; return '<div class="r'+(isA?' admr':'')+'"><span>'+(isA?'<b class="admtag">🛡 الإدارة</b>':esc2(v.viewer_name||'زائر'))+'</span><span class="em">'+(v.emoji?rxIcon(v.emoji):'<i class="dash">–</i>')+'</span><small dir="rtl">'+vwTime(d)+'</small></div>'; }).join('')
               :'<div class="empty">لسه محدش هنا</div>')+'</div></div>';
           w.querySelector('.x').onclick=function(ev){ ev.stopPropagation(); w.remove(); };
           Array.prototype.forEach.call(w.querySelectorAll('.chips button'),function(c){ c.onclick=function(ev){ ev.stopPropagation(); sel=c.getAttribute('data-f'); draw(); }; });
