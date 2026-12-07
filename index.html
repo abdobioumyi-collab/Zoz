@@ -8009,7 +8009,7 @@ function _paGenerate(info, waitMs){ // التوليد بيكمل في الخلف
    عند اللمس: لو جاهز بيتشغّل فوراً، ولو مش جاهز بيتنطق بصوت الجهاز في نفس اللحظة (من غير أي انتظار)،
    والكلمة بتتجهّز في الخلفية للمرة الجاية. */
 var _paReady = {}, _paMiss = {}, _paQueued = {}, _paQ = [], _paActive = 0, _paGenTried = {}, _paStageDone = {};
-var _PA_CACHE = 'mz-pa-v2', _PA_MAX = 1500, _PA_CONC = 4, _PA_MISS_TTL = 10 * 60 * 1000;
+var _PA_CACHE = 'mz-pa-v4', _PA_MAX = 1500, _PA_CONC = 4, _PA_MISS_TTL = 10 * 60 * 1000;
 function _paPubUrl(k){ return _PA_URL + '/storage/v1/object/public/word-audio/' + k + '.mp3'; }
 function _paSaveData(){ try{ return !!(navigator.connection && navigator.connection.saveData); }catch(_){ return false; } }
 function _paRemember(k, blob){
