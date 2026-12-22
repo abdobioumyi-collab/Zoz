@@ -27268,7 +27268,7 @@ function tick(){var sig=JSON.stringify(hx().mzdock||0)+localStorage.getItem('mz_
  var r=$('qmAdminRow'),adm=!!(r&&getComputedStyle(r).display!=='none'),a=CF.aud;
  if(CF.on){var h=(a==='admins'&&!adm)||(a==='students'&&adm);D.classList.toggle('hid',h);if(QB){if(h&&QB.parentNode===$('mzSlotR'))QP.insertBefore(QB,QN&&QN.parentNode===QP?QN:null);else if(!h&&QB.parentNode!==$('mzSlotR'))$('mzSlotR').appendChild(QB)}}
  itemsAud(adm);var X=$('mzIslX'),m=CF.b.info;if(X&&!window.mzLive){if(m==='clock'){var d=new Date();X.textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}else if(m==='text')X.textContent=CF.b.txt||'';else if(m==='title'){var t=$('stageViewTitle'),w=$('stageView');X.textContent=(w&&w.classList.contains('show')&&t&&t.textContent.trim())||document.title}}}
-setInterval(tick,700);tick();
+setInterval(tick,1500);tick();
 /* ===== تبويب الإدارة ===== */
 var W=null,P=$('panel-look');if(!P)return;
 var btn=document.querySelector('.admin-tab-btn[data-tab="look"]'),nb=document.createElement('button');nb.className='admin-tab-btn';nb.dataset.tab='dock';nb.textContent='🫧 البار العائم';nb.setAttribute('onclick',"switchAdminTab('dock')");btn.parentNode.insertBefore(nb,btn.nextSibling);
@@ -31608,6 +31608,25 @@ html[dir="ltr"] .mzst-bars i.on::after{transform-origin:left}
 .glow-orb,.unit-card.revision-card,.unit-card.story-card,.notif-banner>i,.motivate-popup-icon,#mzDock::after,.hb-crown,.hn-emoji,.hb-1 .hb-av,.mzc-b.now,.pn-dot,.quick-menu-btn.qm-pulse,.hero-photo,.wa-support-icon::after{animation:none!important;}
 /* frosted blur on bars that float over scrolling content: off (they stay the same colour) */
 #mzDock,.mzpd,.mzd,#floatingUnitNav,#floatingBackBtn,.mzai-fab,.gchat-fab{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+</style>
+<style id="mz-perf3">
+.admin-quick-key-btn.has-alert{animation:none!important;box-shadow:var(--shadow-3d)!important}
+.unit-card.story-card.no-anim{animation:none!important;box-shadow:0 4px 0 rgba(255,255,255,.6) inset,0 26px 54px rgba(166,127,46,.28),0 0 0 6px color-mix(in srgb, var(--gold) 12%, transparent)!important}
+.unit-card.revision-card.no-anim{animation:none!important;box-shadow:0 4px 0 rgba(255,255,255,.6) inset,0 22px 46px rgba(120,30,24,.26),0 0 0 6px color-mix(in srgb, var(--danger) 12%, transparent)!important}
+.notif-banner{animation:none!important;box-shadow:0 14px 40px color-mix(in srgb, var(--primary) 55%, transparent)!important}
+.hb-1 .hb-av{animation:none!important;box-shadow:0 0 0 0 rgba(211,169,78,.55)!important}
+#storiesBar .mzd-item .mzst-ring{animation:none!important;box-shadow:0 10px 26px rgba(30,142,99,.46)!important}
+.mzai-fab .mzai-fab-active{animation:none!important;box-shadow:0 0 0 0 rgba(62,207,107,.6)!important}
+.gc-quick-mute.on{animation:none!important;box-shadow:0 0 0 0 rgba(194,76,67,.55)!important}
+body.mz-game-hl .hx-fw[data-hk="game"] .hx-feat{animation:none!important;box-shadow:0 0 0 3px #FF5FA2,0 14px 34px rgba(255,95,162,.45)!important}
+body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(124,77,255,.22)!important}
+.mzc-b.now{animation:none!important;box-shadow:0 0 0 4px rgba(230,181,63,.28),0 1px 6px rgba(200,155,60,.6)!important}
+.lesson-title-bar .mz-tp.on{animation:none!important;box-shadow:0 0 0 11px rgba(194,87,122,0)!important}
+.vp-expand{animation:none!important;box-shadow:0 16px 34px -12px rgba(0,0,0,.75),0 0 0 0 rgba(255,255,255,.30)!important}
+.mzcq-ico{animation:none!important;box-shadow:0 4px 18px rgba(255,95,162,.65)!important}
+.mzst-dot{animation:none!important;box-shadow:0 0 0 0 rgba(255,59,92,.5)!important}
+'.mzd-intro-ring{animation:none!important;box-shadow:0 0 0 12px rgba(30,142,99,.10),0 0 40px rgba(30,142,99,.65)!important}
+.mzd-intro-ring{animation:none!important;box-shadow:0 0 0 12px rgba(30,142,99,.10),0 0 40px rgba(30,142,99,.60)!important}
 </style>
 </body>
 </html>
