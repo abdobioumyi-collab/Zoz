@@ -7251,7 +7251,7 @@ function updateFloatingBackBtn(){
   const scrolledDown = (window.scrollY || window.pageYOffset || 0) > FLOATING_BACK_SCROLL_THRESHOLD;
   btn.classList.toggle('show', inStageView && scrolledDown);
 }
-window.addEventListener('scroll', updateFloatingBackBtn, { passive:true });
+(function(){var __q2=false;window.addEventListener('scroll',function(){if(__q2)return;__q2=true;requestAnimationFrame(function(){__q2=false;updateFloatingBackBtn();});},{passive:true});})();
 
 async function openStage(stageKey){
   if(isStageHidden(stageKey) && !isAdminUnlocked) return;
@@ -7440,6 +7440,7 @@ async function selectUnit(unit, cardEl){
     ['var(--gold)','var(--gold-deep)'],
     ['var(--purple)','var(--purple-deep)'],
   ];
+  const __frag = document.createDocumentFragment();
   let wordCardIdx = 0;
   let titleIdx = 0;
   currentTitlesList = [];
@@ -7452,7 +7453,7 @@ async function selectUnit(unit, cardEl){
       const titleId = 'lessonTitle-' + unit.id + '-' + titleIdx;
       bar.id = titleId;
       bar.innerHTML = `<div class="line"></div><span><i class="fa-solid fa-bookmark" style="color:var(--gold);margin-left:6px;"></i>${cleanTitleText}</span><div class="line"></div>`;
-      gridEl.appendChild(bar);
+      __frag.appendChild(bar);
       // Only the important tiers (1 = مميز قوي, 2 = متوسط) get a shortcut pill in the
       // floating nav bar — tier 3 (e.g. "Key vocabulary") stays out so the bar doesn't
       // get crowded with minor sub-sections. It's still visible normally on the page.
@@ -7463,7 +7464,7 @@ async function selectUnit(unit, cardEl){
     }
     const el = document.createElement('div');
     el.className = 'word-card glass';
-    el.style.animationDelay = (idx * 0.04) + 's';
+    el.style.animationDelay = (Math.min(idx,8) * 0.03) + 's';
     const [accent, accentDeep] = WORD_CARD_ACCENTS[wordCardIdx % WORD_CARD_ACCENTS.length];
     wordCardIdx++;
     el.style.setProperty('--card-accent', accent);
@@ -7494,8 +7495,9 @@ async function selectUnit(unit, cardEl){
       });
     }
     attachWordCardInteractions(el, w, unitInfoForFav);
-    gridEl.appendChild(el);
+    __frag.appendChild(el);
   });
+  gridEl.appendChild(__frag);
   renderFloatingNav(unit);
   logEvent('unit_open', { unit_id: unit.id, stage_key: currentStage });
 }
@@ -7635,7 +7637,7 @@ function updateFloatingUnitNav(){
   bar.classList.toggle('show', wordsOpen && scrolledPast);
   if(wordsOpen && scrolledPast) syncActiveLessonTitlePill();
 }
-window.addEventListener('scroll', updateFloatingUnitNav, { passive:true });
+(function(){var __q=false;window.addEventListener('scroll',function(){if(__q)return;__q=true;requestAnimationFrame(function(){__q=false;updateFloatingUnitNav();});},{passive:true});})();
 
 async function fetchUnits(stageKey, force){
   if(unitsCache[stageKey] && !force) return unitsCache[stageKey];
@@ -31597,5 +31599,15 @@ html[dir="ltr"] .mzst-bars i.on::after{transform-origin:left}
 })();
 </script>
 
+<style id="mz-perf2">
+/* ⚡ performance layer — same look, none of the hidden cost */
+.word-card{content-visibility:auto;contain-intrinsic-size:auto 280px;animation:none!important;transform:none!important;}
+.unit-card{content-visibility:auto;contain-intrinsic-size:auto 120px;}
+.paragraph-card{content-visibility:auto;contain-intrinsic-size:auto 150px;}
+/* decorative always-on animations: stopped (loading spinners and the playing equalizer stay) */
+.glow-orb,.unit-card.revision-card,.unit-card.story-card,.notif-banner>i,.motivate-popup-icon,#mzDock::after,.hb-crown,.hn-emoji,.hb-1 .hb-av,.mzc-b.now,.pn-dot,.quick-menu-btn.qm-pulse,.hero-photo,.wa-support-icon::after{animation:none!important;}
+/* frosted blur on bars that float over scrolling content: off (they stay the same colour) */
+#mzDock,.mzpd,.mzd,#floatingUnitNav,#floatingBackBtn,.mzai-fab,.gchat-fab{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+</style>
 </body>
 </html>
