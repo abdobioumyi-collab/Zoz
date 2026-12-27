@@ -31913,7 +31913,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
   var S = {
     me: null, mode: null, room: null, players: [], round: 0, qIndex: 0, turn: 0,
     asked: {}, diff: {}, wrong: [], timer: null, q: null, locked: false,
-    finished: false, history: [], backend: null, scope: null, pendingCode: ''
+    finished: false, history: [], backend: null, scope: null, pendingCode: '', pendingJoin: ''
   };
 
   var host = null, root = null, api = null, onCloseCb = null;
@@ -32069,6 +32069,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
   function chooseGrade(k) {
     S.me.stage = k; S.me.guest = true;
     S.mode = null;
+    if (S.pendingJoin) { var c = S.pendingJoin; S.pendingJoin = ''; joinRoomNet(c); return; }
     screenMode();
   }
 
@@ -32873,7 +32874,12 @@ body.wc-game-open #wcLaunchBtn{display:none}
     var code = String(inp ? inp.value : '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
     if (inp) inp.value = code;
     if (code.length < 6) { codeMsg('اكتب كود الغرفة كامل — ٦ حروف أو أرقام', 'warn'); return; }
+    var nameInp = root.getElementById('wcName');
+    var nm = validateName(nameInp ? nameInp.value : (S.me && S.me.name));
+    if (!nm.ok) { codeMsg('اكتب اسمك بالإنجليزي فوق الأول، وبعدها ادخل بالكود.', 'warn'); return; }
+    S.me.name = nm.name;
     if (!netOn()) { codeMsg('اللعب الجماعي محتاج إنترنت — اتأكد من الاتصال، وتقدر تلعب فردي عادي.', 'bad'); return; }
+    if (!S.me.stage) { S.pendingJoin = code; screenGrade(); return; }
     codeMsg('بندخل الغرفة…');
     joinRoomNet(code);
   }
@@ -33845,27 +33851,30 @@ body.wc-game-open #wcLaunchBtn{display:none}
   }, true);
 
   /* ===== صائد الكلمات (اللعبة القديمة) — بيفتح لعبتها هي، مش تحدي الكلمات ===== */
+  var huntWaiting = false;
   window.mzOpenHuntGame = function(){
     try {
-      if (document.getElementById('gameTabBtn')) { switchUnitTab('game'); return; }
+      var b0 = document.getElementById('gameTabBtn');
+      if (b0) { b0.click(); return; }
       var st = '';
       try { if (typeof myStudent !== 'undefined' && myStudent && myStudent.stage_key) st = myStudent.stage_key; } catch(e){}
       if (!st) { try { if (typeof currentStage === 'string' && currentStage) st = currentStage; } catch(e){} }
       if (!st) { try { st = localStorage.getItem('mz_push_stage') || ''; } catch(e){} }
-      if (!st) { try { showToast('اختار صفك الأول، وبعدها هتلاقي صائد الكلمات جوه الوحدة'); } catch(e){} return; }
-      if (typeof openStage === 'function') openStage(st);
-      setTimeout(function(){
-        try {
-          if (typeof fetchUnits !== 'function' || typeof selectUnit !== 'function') return;
-          fetchUnits(st).then(function(units){
-            if (!units || !units.length) return;
-            var last = ''; try { last = localStorage.getItem('mz_last_unit') || ''; } catch(e){}
-            var pick = units.filter(function(u){ return String(u.id) === String(last); })[0] || units[0];
-            selectUnit(pick);
-            setTimeout(function(){ try { switchUnitTab('game'); } catch(e){} }, 1100);
-          });
-        } catch(e){}
-      }, 900);
+      // ودّي الطالب على شاشة الوحدات (أو اختيار الصف لو مش معروف)
+      try { if (typeof openStage === 'function') openStage(st); } catch(e){}
+      try { showToast('اختار الوحدة وهتفتح لك لعبة صائد الكلمات'); } catch(e){}
+      if (huntWaiting) return;
+      huntWaiting = true;
+      var tries = 0;
+      var t = setInterval(function(){
+        tries++;
+        var wrap = document.getElementById('gameWrap');
+        var opened = !!(wrap && String(wrap.className).indexOf('on') >= 0);
+        if (opened) { clearInterval(t); huntWaiting = false; return; }
+        var b1 = document.getElementById('gameTabBtn');
+        if (b1) { try { b1.click(); } catch(e){} }
+        if (tries > 150) { clearInterval(t); huntWaiting = false; }
+      }, 400);
     } catch(e){}
   };
 
