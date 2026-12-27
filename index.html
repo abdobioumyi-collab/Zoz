@@ -32870,6 +32870,66 @@ body.wc-game-open #wcLaunchBtn{display:none}
 
   /* ---------- actions ---------- */
   function onAction(act, el) {
+    try { doAction(act, el); } catch (e) {
+      var msg = 'حصلت مشكلة غير متوقعة — اقفل وافتح الصفحة تاني';
+      if (typeof guestMsg === 'function') guestMsg(msg, 'bad');
+      if (typeof codeMsg === 'function') codeMsg(msg, 'bad');
+      if (typeof toast === 'function') toast(msg);
+    }
+  }
+  var LAST_ACT = 0;
+  var BLOCKED = [];
+  /* المنصة عندها طبقات (برومو/انترو) بتاكل اللمس فوق اللعبة — بنعطلها وهي مفتوحة */
+  function blockOverlays() {
+    try {
+      var z = parseInt(getComputedStyle(host).zIndex, 10) || 2147483647;
+      var all = document.body.querySelectorAll('*');
+      for (var i = 0; i < all.length && i < 4000; i++) {
+        var el = all[i];
+        if (host === el || host.contains(el)) continue;
+        var cs = getComputedStyle(el);
+        if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
+        var ez = parseInt(cs.zIndex, 10);
+        if (!(ez >= 1000000)) continue;
+        if (ez < z) continue;
+        if (el.style.pointerEvents === 'none') continue;
+        BLOCKED.push([el, el.style.pointerEvents]);
+        el.style.pointerEvents = 'none';
+      }
+    } catch (e) { }
+  }
+  function unblockOverlays() {
+    for (var i = 0; i < BLOCKED.length; i++) { try { BLOCKED[i][0].style.pointerEvents = BLOCKED[i][1] || ''; } catch (e) { } }
+    BLOCKED = [];
+  }
+  /* لو فيه عنصر من المنصة فوق اللعبة بياكل اللمسة، بنجيب الزرار بالإحداثيات */
+  function tapAt(x, y) {
+    if (!host || host.style.display !== 'block') return;
+    if (Date.now() - LAST_ACT < 350) return;
+    var r = host.getBoundingClientRect();
+    if (!x && !y) return;
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return;
+    var deep = null;
+    var stack = (document.elementsFromPoint ? document.elementsFromPoint(x, y) : [document.elementFromPoint(x, y)]);
+    for (var i = 0; i < stack.length; i++) {
+      var cand = stack[i];
+      if (cand && cand.shadowRoot === root) { var d3 = root.elementFromPoint(x, y); deep = d3 || cand; break; }
+      if (cand === host) { deep = root.elementFromPoint(x, y) || cand; break; }
+    }
+    if (!deep) {
+      deep = document.elementFromPoint(x, y);
+      if (deep && deep.shadowRoot) { var d2 = deep.shadowRoot.elementFromPoint(x, y); if (d2) deep = d2; }
+    }
+    var el = deep;
+    while (el && el !== root && el !== document.body) {
+      var a = el.getAttribute && el.getAttribute('data-act');
+      if (a) { LAST_ACT = Date.now(); onAction(a, el); return; }
+      el = el.parentElement;
+    }
+  }
+
+  function doAction(act, el) {
+    LAST_ACT = Date.now();
     switch (act) {
       case 'close': api.close(); break;
       case 'name-next': onNameNext(); break;
@@ -33027,12 +33087,18 @@ body.wc-game-open #wcLaunchBtn{display:none}
     if (err) err.classList.remove('on');
     S.me.name = res.name;
     S.linkCode = S.linkCode || linkCode();
-    guestMsg('بندخل الغرفة…');
-    joinRoomNet(S.linkCode);
+    var btn = root.querySelector('[data-act="guest-join"]');
+    if (btn) { btn.setAttribute('data-busy', '1'); btn.style.opacity = '.75'; btn.style.pointerEvents = 'none';
+      btn.textContent = 'بندور على الغرفة…'; }
+    guestMsg('بنجهّز الاتصال…');
+    try { joinRoomNet(S.linkCode); } catch (e) {
+      if (btn) { btn.style.opacity = ''; btn.style.pointerEvents = ''; btn.textContent = 'ادخل الغرفة'; }
+      guestMsg('مش قادر أبدأ الاتصال — اقفل الصفحة وافتح اللينك تاني', 'bad');
+    }
   }
 
   function inviteURL() {
-    var base = location.href.split('#')[0];
+    var base = location.href.split('#')[0].split('?')[0] + '?v=' + BUILD_ID;
     return base + '#wchallenge=' + encodeURIComponent(S.room.code);
   }
 
@@ -33129,10 +33195,20 @@ body.wc-game-open #wcLaunchBtn{display:none}
     if (!host) {
       host = document.createElement('div');
       host.id = 'wcRootHost';
-      host.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:none';
+      host.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:none'
       document.body.appendChild(host);
       root = host.attachShadow({ mode: 'open' });
       root.innerHTML = shellHTML();
+      window.addEventListener('pointerup', function (ev) {
+        try { if (!host.contains(ev.target)) tapAt(ev.clientX, ev.clientY); } catch (x) { }
+      }, true);
+      window.addEventListener('touchend', function (ev) {
+        try {
+          if (host.contains(ev.target)) return;
+          var t = ev.changedTouches && ev.changedTouches[0];
+          if (t) tapAt(t.clientX, t.clientY);
+        } catch (x) { }
+      }, true);
       root.addEventListener('click', function (e) {
         var el = e.target.closest('[data-act]');
         if (!el) return;
@@ -33152,6 +33228,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
+  var BUILD_ID = '12280102';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -33598,6 +33675,8 @@ body.wc-game-open #wcLaunchBtn{display:none}
       if (profile) mount({ profile: profile });
       host.style.display = 'block';
       document.documentElement.style.overflow = 'hidden';
+      blockOverlays();
+      clearInterval(S.ovTimer); S.ovTimer = setInterval(blockOverlays, 900);
       if (S.me && S.me.registered && S.me.name && validateName(S.me.name).ok) screenEntry();
       else screenEntry();
       // لو اللينك فيه كود غرفة، اللاعب بيدخل على طول
@@ -33614,6 +33693,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
       if (!host) return;
       host.style.display = 'none';
       document.documentElement.style.overflow = '';
+      clearInterval(S.ovTimer); S.ovTimer = null; unblockOverlays();
       if (onCloseCb) onCloseCb();
     },
     isOpen: function () { return host && host.style.display === 'block'; },
