@@ -31938,7 +31938,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
   var S = {
     me: null, mode: null, room: null, players: [], round: 0, qIndex: 0, turn: 0,
     asked: {}, diff: {}, wrong: [], timer: null, q: null, locked: false,
-    finished: false, history: [], backend: null, scope: null, pendingCode: '', pendingJoin: ''
+    finished: false, history: [], backend: null, scope: null, pendingCode: '', pendingJoin: '', linkCode: ''
   };
 
   var host = null, root = null, api = null, onCloseCb = null;
@@ -32795,6 +32795,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
       case 'copy-link': copyInvite(); break;
       case 'share-wa': shareWhatsApp(); break;
       case 'join-code': joinByCode(); break;
+      case 'guest-join': onGuestJoin(); break;
       case 'start': startMatch(); break;
       case 'start3': startMatch(); break;
       case 'round-start': beginRound(); break;
@@ -32907,6 +32908,44 @@ body.wc-game-open #wcLaunchBtn{display:none}
     if (!S.me.stage) { S.pendingJoin = code; screenGrade(); return; }
     codeMsg('بندخل الغرفة…');
     joinRoomNet(code);
+  }
+
+  function guestMsg(t, kind) {
+    var m = root.getElementById('wcGuestMsg');
+    if (m) { m.textContent = t || ''; m.className = 'wc-codemsg' + (kind ? ' ' + kind : ''); }
+  }
+
+  function screenGuestJoin() {
+    var code = S.linkCode || linkCode();
+    screen('' +
+      '<div class="wc-hero">' +
+        '<div class="wc-swords wc-logobox">' + LOGO_SVG + '</div>' +
+        '<div class="wc-kicker">منصة مس زينب التعليمية</div>' +
+        '<h1 class="wc-h1">تحدي الكلمات</h1>' +
+        '<div class="wc-rule"></div>' +
+        '<p class="wc-sub">انت داخل غرفة <b>' + esc(code) + '</b>. اكتب اسمك بالإنجليزي وهتدخل على طول — مش محتاج تسجيل ولا صف.</p>' +
+      '</div>' +
+      '<div class="wc-card wc-form">' +
+        '<label class="wc-label">' + ico('pen') + ' اسمك بالإنجليزي</label>' +
+        '<input class="wc-input" id="wcGName" type="text" inputmode="latin" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ahmed Mohamed" value="' + esc((S.me && S.me.name) || '') + '">' +
+        '<div class="wc-err" id="wcGErr"></div>' +
+        '<div style="height:14px"></div>' +
+        '<button class="wc-btn" data-act="guest-join">ادخل الغرفة</button>' +
+        '<div class="wc-codemsg" id="wcGuestMsg" style="text-align:center"></div>' +
+      '</div>' +
+      '<p class="wc-foot">الأسئلة جاية من صاحب الغرفة · كل لاعب بيتسأل من منهجه</p>', true);
+  }
+
+  function onGuestJoin() {
+    var inp = root.getElementById('wcGName'), err = root.getElementById('wcGErr');
+    var res = validateName(inp ? inp.value : '');
+    if (!res.ok) { if (inp) inp.classList.add('bad'); if (err) { err.innerHTML = res.msg; err.classList.add('on'); } return; }
+    if (inp) inp.classList.remove('bad');
+    if (err) err.classList.remove('on');
+    S.me.name = res.name;
+    S.linkCode = S.linkCode || linkCode();
+    guestMsg('بندخل الغرفة…');
+    joinRoomNet(S.linkCode);
   }
 
   function inviteURL() {
@@ -33134,7 +33173,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
       if (S.room && S.room.started) { netSend(conn, { t: 'err', code: 'started' }); return; }
       if (S.players.length >= 5) { netSend(conn, { t: 'err', code: 'full' }); return; }
       var p = {
-        id: conn.peer, name: String(m.name || 'لاعب').slice(0, 28), stage: m.stage || 'sec1',
+        id: conn.peer, name: String(m.name || 'لاعب').slice(0, 28), stage: m.stage || (S.me && S.me.stage) || 'sec1',
         avatar: m.avatar || null, symbol: m.symbol || null, isMe: false, guest: !!m.guest,
         points: 0, score: 0, correct: 0, total: 0, diff: 1, online: true
       };
@@ -33202,11 +33241,14 @@ body.wc-game-open #wcLaunchBtn{display:none}
       conn.on('data', function (m) { try { onPlayerData(m); } catch (e) { } });
       conn.on('close', function () { playerDrop(); });
       conn.on('error', function () { playerDrop(); });
-      setTimeout(function () { if (S.net && !opened) codeMsg('مش لاقي الغرفة — اتأكد من الكود والنت', 'bad'); }, 9000);
+      setTimeout(function () { if (S.net && !opened) { if (S.linkCode) guestMsg('الغرفة مش موجودة، اسأل صاحبك يبعت اللينك تاني', 'bad'); else codeMsg('مش لاقي الغرفة — اتأكد من الكود والنت', 'bad'); } }, 9000);
     });
     peer.on('error', function (e) {
       var ty = (e && e.type) || '';
-      if (ty === 'peer-unavailable') codeMsg('الكود مش صح أو الغرفة قفلت', 'bad');
+      if (ty === 'peer-unavailable') {
+        if (S.linkCode) guestMsg('الغرفة مش موجودة، اسأل صاحبك يبعت اللينك تاني', 'bad');
+        else codeMsg('الكود مش صح أو الغرفة قفلت', 'bad');
+      }
       else if (!S.net || !S.net.conn) codeMsg('مش قادر أوصل — اتأكد من النت وجرّب تاني', 'bad');
       if (S.net) S.net = null;
     });
@@ -33322,6 +33364,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
 
   api = {
     mount: mount,
+    guestLink: function (code) { S.linkCode = String(code || '').toUpperCase(); screenGuestJoin(); },
     open: function (profile) {
       if (profile) mount({ profile: profile });
       host.style.display = 'block';
@@ -33726,6 +33769,30 @@ body.wc-game-open #wcLaunchBtn{display:none}
   });
   /* من غير scope = تحدي على المنهج كله (كل وحدات المرحلة) */
   window.mzOpenWordChallenge = function(scope){ pendingScope = scope || null; btn.click(); };
+
+  /* لينك دعوة: يفتح اللعبة على طول كضيف، ويتخطى المنصة كلها (بوابة الاشتراك والصفوف والدخول) */
+  (function(){
+    var m = location.hash.match(/wchallenge=([A-Z0-9]{4,8})/i);
+    if (!m) return;
+    var code = m[1].toUpperCase();
+    var tries = 0;
+    var open = function(){
+      if (!window.MZWordChallenge) { if (++tries < 40) setTimeout(open, 400); return; }
+      try {
+        MZWordChallenge.mount({ profile: {name:'', stage:null, registered:false, guest:true}, onClose: function(){ document.body.classList.remove('wc-game-open'); } });
+        MZWordChallenge.open();
+        MZWordChallenge.guestLink(code);
+        document.body.classList.add('wc-game-open');
+        try { document.documentElement.style.overflow = 'hidden'; } catch(e){}
+        /* الضيف مش محتاج أي بوب أب من المنصة */
+        var ids = ['mzPushAsk','mzdIntro','motivatePopup','gateOverlay','mzStoryPromo','mzDailyPop','mzGateOv'];
+        var hide = function(){ ids.forEach(function(id){ var e=document.getElementById(id); if(e){ e.classList.remove('show'); e.style.display='none'; } }); };
+        hide();
+        var n = 0, t = setInterval(function(){ hide(); if(++n > 30) clearInterval(t); }, 700);
+      } catch(e) {}
+    };
+    setTimeout(open, 900);
+  })();
 })();
 </script>
 
@@ -33944,6 +34011,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
     var ov = mhpShell('<div class="mhp-q">بنجهّز دروس الوحدة…</div>');
     (async function(){
       try {
+        if (st && typeof openStage === 'function') { try { await openStage(st); } catch(e){} }
         if (typeof selectUnit === 'function') await selectUnit(unit);
         await new Promise(function(r){ setTimeout(r, 1200); });
         var gs = mhpGroups();
@@ -33970,13 +34038,19 @@ body.wc-game-open #wcLaunchBtn{display:none}
     mhpShell('<div class="mhp-q">بنجهّز اللعبة…</div>');
     (async function(){
       try {
+        mhpClose();
+        await new Promise(function(r){ setTimeout(r, 250); });
+        if (st && typeof openStage === 'function') { try { await openStage(st); } catch(e){} }
+        await new Promise(function(r){ setTimeout(r, 500); });
         if (typeof selectUnit === 'function') await selectUnit(unit);
         await new Promise(function(r){ setTimeout(r, 900); });
         if (!group) { ids = []; (window.mzCurrentItems || []).forEach(function(w){ if ((w.item_type || 'word') !== 'title' && w.id != null) ids.push(String(w.id)); }); }
-        mhpClose();
         var sc = { key: key, title: title, ids: ids };
-        if (typeof gmOpenScope === 'function') { gmOpenScope(sc); }
-        else { var b = document.getElementById('gameTabBtn'); if (b) b.click(); }
+        var setPend = false;
+        try { if (typeof gm !== 'undefined' && gm) { gm.pend = sc; setPend = true; } } catch(e){}
+        if (!setPend && typeof gmOpenScope === 'function') { try { gmOpenScope(sc); } catch(e){} }
+        var b0 = document.getElementById('gameTabBtn');
+        if (b0) { try { b0.click(); } catch(e){} }
         for (var i = 0; i < 25; i++) {
           var w = document.getElementById('gameWrap');
           if (w && String(w.className).indexOf('on') >= 0) return;
