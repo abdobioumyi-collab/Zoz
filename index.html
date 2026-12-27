@@ -33854,28 +33854,39 @@ body.wc-game-open #wcLaunchBtn{display:none}
   var huntWaiting = false;
   window.mzOpenHuntGame = function(){
     try {
-      var b0 = document.getElementById('gameTabBtn');
-      if (b0) { b0.click(); return; }
-      var st = '';
+      var w0 = document.getElementById('gameWrap');
+      if (w0 && String(w0.className).indexOf('on') >= 0) return;
+      var st = '', last = '';
       try { if (typeof myStudent !== 'undefined' && myStudent && myStudent.stage_key) st = myStudent.stage_key; } catch(e){}
-      if (!st) { try { if (typeof currentStage === 'string' && currentStage) st = currentStage; } catch(e){} }
       if (!st) { try { st = localStorage.getItem('mz_push_stage') || ''; } catch(e){} }
-      // ودّي الطالب على شاشة الوحدات (أو اختيار الصف لو مش معروف)
-      try { if (typeof openStage === 'function') openStage(st); } catch(e){}
-      try { showToast('اختار الوحدة وهتفتح لك لعبة صائد الكلمات'); } catch(e){}
+      try {
+        var rawLast = (typeof mzLastUnitKey === 'function') ? (localStorage.getItem(mzLastUnitKey()) || '') : (localStorage.getItem('mz_last_unit') || '');
+        if (rawLast) { try { var o = JSON.parse(rawLast); last = String(o.unitId || o.unit_id || ''); if (o.stageKey && !st) st = String(o.stageKey); } catch(e2) { last = String(rawLast); } }
+      } catch(e){}
       if (huntWaiting) return;
       huntWaiting = true;
-      var tries = 0;
-      var t = setInterval(function(){
-        tries++;
-        var wrap = document.getElementById('gameWrap');
-        var opened = !!(wrap && String(wrap.className).indexOf('on') >= 0);
-        if (opened) { clearInterval(t); huntWaiting = false; return; }
-        var b1 = document.getElementById('gameTabBtn');
-        if (b1) { try { b1.click(); } catch(e){} }
-        if (tries > 150) { clearInterval(t); huntWaiting = false; }
-      }, 400);
-    } catch(e){}
+      (async function(){
+        try {
+          if (st && typeof openStage === 'function') await openStage(st);
+          await new Promise(function(r){ setTimeout(r, 600); });
+          if (st && typeof fetchUnits === 'function') {
+            var units = await fetchUnits(st);
+            if (units && units.length) {
+              var pick = units.filter(function(u){ return String(u.id) === String(last); })[0] || units[0];
+              if (typeof selectUnit === 'function') await selectUnit(pick);
+            }
+          }
+          for (var i = 0; i < 25; i++) {
+            var w = document.getElementById('gameWrap');
+            if (w && String(w.className).indexOf('on') >= 0) { huntWaiting = false; return; }
+            var btn = document.getElementById('gameTabBtn');
+            if (btn) { try { btn.click(); } catch(e){} }
+            await new Promise(function(r){ setTimeout(r, 500); });
+          }
+          huntWaiting = false;
+        } catch(e){ huntWaiting = false; }
+      })();
+    } catch(e){ huntWaiting = false; }
   };
 
   function tick(){ build(); unitBtn(); menuItem(); titleBtns(); }
