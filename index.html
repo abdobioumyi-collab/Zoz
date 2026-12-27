@@ -32182,6 +32182,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
         '<div class="wc-invlab" style="justify-content:center">' + ico('users') +
           '<span>انت في غرفة ' + esc((hostP && hostP.name) || 'صاحب الغرفة') + '</span></div>' +
         '<div class="wc-codemsg" style="margin-top:6px">مستنيين صاحب الغرفة يبدأ المباراة…</div>' +
+        '<div class="wc-codemsg" id="wcRoomTtl" style="margin-top:2px"></div>' +
       '</div>' +
       '<div class="wc-seats" data-n="' + seats + '">' +
         list.map(function (p, i) { return seatHTML(p, i); }).join('') +
@@ -32215,7 +32216,8 @@ body.wc-game-open #wcLaunchBtn{display:none}
         list.map(function (p, i) { return seatHTML(p, i); }).join('') +
       '</div>' +
       (count < 5 ? '<div class="wc-note" style="margin:0 0 12px">فاضي ' + (5 - count) + ' مكان في الغرفة</div>' : '') +
-      '<div class="wc-codemsg" id="wcNetMsg" style="margin:0 0 12px"></div>' +
+      '<div class="wc-codemsg" id="wcNetMsg" style="margin:0 0 4px"></div>' +
+      '<div class="wc-codemsg" id="wcRoomTtl" style="margin:0 0 12px"></div>' +
       '<div class="wc-fair"><span class="ic">' + ico('shield') + '</span><p>' +
         'الأسئلة كلها من <b>كلمات صاحب الغرفة</b>، وكل اللاعبين بيجاوبوا على نفس الأسئلة ' +
         'بنفس الوقت. اللي يجمع نقط أكتر يكسب.</p></div>' +
@@ -32315,6 +32317,39 @@ body.wc-game-open #wcLaunchBtn{display:none}
     if (a.split(' ').length > 4) return false;
     return true;
   }
+  /* ---------- معاني جولة المعنى: قايمة عربي مكتوبة بإيد، مش من جدول المنصة ---------- */
+  var MEAN = {"sec1":{"tow":"يقطر","proud":"فخور","tragedy":"مأساة","win":"يفوز","trade":"تجارة","licence":"رخصة","dig":"يحفر","urban":"حضري","protect":"يحمي","raw":"خام","value":"قيمة","overall":"إجمالي","hug":"يعانق","youth":"شباب","tap":"ينقر","amaze":"يدهش","breathe":"يتنفس","act":"يتصرف","point":"نقطة","crowded":"مزدحم","scene":"مشهد","owe":"يدين بـ","favor":"معروف","serious":"جاد","set":"يضع","clear":"واضح","lie":"يكذب","close":"قريب","forever":"إلى الأبد","art":"فن","pause":"توقف مؤقت","texture":"ملمس","era":"عصر","aware":"مدرك","fix":"يصلح","forum":"منتدى","injured":"مصاب","bare":"عارٍ","broad":"واسع","fold":"يطوي","greet":"يرحب بـ","product":"منتج","coil":"يلتف","smile":"يبتسم","publish":"ينشر","pity":"شفقة","solve":"يحل","defense":"دفاع","gear":"عتاد","dock":"رصيف","round":"دائري","visible":"مرئي","dawn":"فجر","sales":"مبيعات","soldier":"جندي","rope":"حبل","breeze":"نسيم","remain":"يبقى","briefly":"بإيجاز","bait":"طُعم","wisdom":"حكمة","destroy":"يدمّر","wipe":"يمسح","defeat":"هزيمة","outline":"مخطط عام","dive":"يغوص","harbor":"ميناء","require":"يتطلب","drag":"يسحب","ignore":"يتجاهل","deceive":"يخدع","fear":"خوف","steady":"ثابت","pour":"يسكب","splash":"يرشق","adviser":"مستشار","spur":"يحفّز","apology":"اعتذار","bind":"يربط","worthy":"جدير","pretend":"يتظاهر","hold":"يمسك","circle":"دائرة","explain":"يشرح","palm":"راحة اليد","battle":"معركة","exploit":"يستغل","care":"يهتم","strain":"إجهاد","confuse":"يربك","fade":"يتلاشى","achieve":"يحقق","mood":"مزاج","clench":"يقبض","balance":"توازن","slip":"ينزلق","admire":"يُعجب بـ","harmful":"ضار","bake":"يخبز","endure":"يتحمل","include":"يشمل","inch":"بوصة","mirror":"مرآة","sail":"يُبحر","corner":"زاوية","collect":"يجمع","sink":"يغرق","growth":"نمو","concept":"مفهوم","tear":"يمزق","reveal":"يكشف","mention":"يذكر","stab":"يطعن","weaken":"يُضعف","mission":"مهمة","blur":"يُضبّب","muscle":"عضلة","confirm":"يؤكد","beat":"يهزم","gather":"يتجمع","details":"تفاصيل","glow":"توهج","sorrow":"حزن","digital":"رقمي","warm":"دافئ","mutter":"يتمتم","emotion":"مشاعر","fill":"يملأ","attack":"يهجم","realise":"يدرك","soft":"ناعم","honesty":"صدق","oven":"فرن","banner":"لافتة","genuine":"حقيقي","seem":"يبدو","gentle":"لطيف","message":"رسالة","wrap":"يلف","public":"عام","warning":"تحذير","duty":"واجب","polite":"مؤدب","inspire":"يلهم","risk":"خطر","rescue":"ينقذ","restore":"يستعيد","damp":"رطب","aspect":"جانب","central":"مركزي","save":"يوفّر","debate":"مناظرة","beloved":"محبوب","fire":"نار","ladder":"سلم","compare":"يقارن","hope":"أمل","defend":"يدافع","funding":"تمويل","moss":"طحالب","expert":"خبير","harmony":"انسجام","trap":"فخ","revise":"يراجع","tank":"خزان","ruined":"مدمّر","develop":"يطوّر","ruin":"خراب","bullet":"رصاصة","economy":"اقتصاد","goal":"هدف","career":"مسار مهني","immense":"هائل","scam":"احتيال","damage":"ضرر","wars":"حروب","weapon":"سلاح","possess":"يملك","leak":"تسريب","betray":"يخون","push":"يدفع","realize":"يدرك حقًا","rush":"يندفع","fake":"مزيف","notice":"يلاحظ","advance":"يتقدم","home":"منزل","afraid":"خائف","inherit":"يرث","core":"جوهر","victim":"ضحية","leading":"رائد","lack":"نقص","threat":"تهديد","article":"مقال","role":"دور","bright":"ساطع","benefit":"فائدة","site":"موقع","impact":"أثر","insight":"بصيرة","root":"جذر","context":"سياق","poet":"شاعر","create":"ينشئ","display":"يعرض","gift":"هدية","secret":"سر","express":"يعبّر عن","hook":"خطاف","source":"مصدر","regular":"منتظم","wise":"حكيم","honest":"صادق","relaxed":"مرتاح","bomb":"قنبلة","respect":"احترام","drip":"يقطر ببطء","guilty":"مذنب","imagine":"يتخيل","tiny":"صغير جدًا","tactic":"تكتيك","improve":"يحسّن","swap":"يستبدل","unsure":"غير متأكد","thinker":"مفكر","pass":"يمر","verify":"يتحقق","peer":"قرين","across":"عبر","private":"خاص","hire":"يوظف","author":"مؤلف","hunt":"يصطاد","legacy":"إرث","rough":"خشن","change":"تغيير","shine":"يلمع","beauty":"جمال","believe":"يعتقد","study":"يدرس","export":"تصدير","effect":"تأثير","instead":"بدلًا من","force":"قوة","import":"استيراد","unaware":"غير مدرك","stiff":"متصلب","record":"يسجل","outcome":"نتيجة","coast":"ساحل","remind":"يذكّر","pride":"فخر","produce":"ينتج","shift":"تحول","symbol":"رمز","promote":"يروّج","shade":"ظل","temple":"معبد","purpose":"غرض","advice":"نصيحة","surge":"ارتفاع مفاجئ","mighty":"عظيم القوة","sources":"مصادر","bleed":"ينزف","phrase":"عبارة","noble":"نبيل","entire":"بالكامل","ability":"قدرة","check":"يتحقق من","shared":"مشترك","anxious":"قلق","stare":"يحدّق","single":"واحد","cloth":"قماش","thesis":"أطروحة","nervous":"متوتر","habit":"عادة","figure":"رقم","excited":"متحمس","weary":"متعب","vision":"رؤية","program":"برنامج","drive":"يقود","suffer":"يعاني","receive":"يستقبل","crash":"اصطدام","profit":"ربح","foreign":"أجنبي","react":"يتفاعل","spread":"ينتشر","scent":"رائحة","feature":"سمة","swift":"سريع","costly":"مكلف","generic":"عام الطابع","energy":"طاقة","channel":"قناة","flesh":"لحم","expand":"يتوسع","combine":"يجمع بين","wound":"جرح","unique":"فريد","content":"محتوى","slash":"يشق","involve":"يتضمن","strip":"شريط","slogan":"شعار","monitor":"يراقب","steer":"يوجه الدفة","survey":"استبيان","passion":"شغف","fresh":"طازج","adjust":"يضبط","keyword":"كلمة مفتاحية","grade":"درجة","knock":"يقرع","profile":"ملف تعريفي","worry":"يقلق","memory":"ذاكرة","champion":"بطل","renew":"يجدد","fluent":"طليق","laugh":"يضحك","global":"عالمي","target":"هدف محدد","patience":"صبر","truth":"حقيقة","attend":"يحضر","serve":"يخدم","former":"سابق","movement":"حركة","storm":"عاصفة","crisis":"أزمة","worth":"قيمة شيء","ground":"أرض","creature":"مخلوق","fight":"يقاتل","rumor":"شائعة","method":"طريقة","optimism":"تفاؤل","panic":"ذعر","modify":"يعدّل","apply":"يطبق","mentor":"مرشد","isolated":"معزول","submit":"يقدم","teamwork":"عمل جماعي","resume":"يستأنف","conflict":"صراع","goods":"بضائع","visual":"بصري","issue":"مسألة","friendly":"ودود","salary":"راتب","sample":"عينة","guard":"يحرس","beneath":"تحت","generous":"كريم","stuck":"عالق","courage":"شجاعة","theft":"سرقة","dignity":"كرامة","trick":"حيلة","freedom":"حرية","honor":"شرف","kindness":"لطف","carve":"ينحت","event":"حدث","promise":"وعد","national":"وطني","grain":"حبوب","personal":"شخصي","shape":"شكل","property":"ممتلكات","accident":"حادث","arrange":"يرتب","scenario":"سيناريو","horizon":"أفق","training":"تدريب","endless":"لا ينتهي","surface":"سطح","swallow":"يبتلع","critical":"حرج","powerful":"قوي","eternal":"أبدي","question":"سؤال","whisper":"همسة","stretch":"يمد","feedback":"تغذية راجعة","exchange":"تبادل","control":"تحكم","clothing":"ملابس","pressure":"ضغط","support":"يدعم","citizen":"مواطن","service":"خدمة","behavior":"سلوك","prepare":"يجهز","approach":"نهج","welcome":"ترحيب","assembly":"تجمّع","triumph":"انتصار","deserve":"يستحق","capable":"قادر","violent":"عنيف","consumer":"مستهلك","convince":"يقنع","consider":"يفكر في","reliable":"موثوق","hesitate":"يتردد","teenager":"مراهق","ancestor":"سلف","preserve":"يحافظ على","progress":"تقدم","disagree":"يختلف","homeland":"وطن","medicine":"دواء","parallel":"متوازٍ","recently":"مؤخرًا","treasure":"كنز","valuable":"قيّم","heritage":"تراث","merchant":"تاجر","pleasure":"متعة","creative":"مبدع","evidence":"دليل","thinking":"تفكير","boundary":"حدود","favorite":"مفضل","argument":"حجة","practice":"ممارسة","fountain":"نافورة","unwanted":"غير مرغوب","reusable":"قابل لإعادة الاستخدام","informal":"غير رسمي","memorize":"يحفظ","multiple":"متعدد","analysis":"تحليل","attitude":"موقف","deadline":"موعد نهائي","employer":"صاحب العمل","maintain":"يصون","separate":"منفصل","strength":"قوة بدنية","specific":"محدد","position":"موضع","presence":"حضور","relevant":"ذو صلة","response":"رد","weakness":"ضعف","strategy":"استراتيجية","schedule":"جدول زمني","companion":"رفيق","endurance":"تحمّل","precision":"دقة","surrender":"استسلام","community":"مجتمع","transform":"يحوّل","volunteer":"متطوع","uncertain":"غير مؤكد","emergency":"طارئ","summarize":"يلخص","voluntary":"تطوعي","lifeguard":"منقذ سباحة","defensive":"دفاعي","invisible":"غير مرئي","followers":"متابعون","resources":"موارد","paperwork":"أوراق رسمية","confusion":"ارتباك","disappear":"يختفي","embarrass":"يحرج","dishonest":"غير صادق","intention":"نية","reputable":"ذو سمعة طيبة","awareness":"وعي","greatness":"عظمة","privilege":"امتياز","sacrifice":"تضحية","architect":"مهندس معماري","challenge":"تحدٍ","interview":"مقابلة","continent":"قارة","encourage":"يشجع","protector":"حامٍ","technique":"تقنية","knowledge":"معرفة","statement":"بيان","tradition":"تقليد","visualize":"يتخيل بصريًا","deception":"خداع","essential":"أساسي","renewable":"متجدد","imaginary":"خيالي","impatient":"قليل الصبر","confident":"واثق","effective":"فعّال","worldwide":"عالمي النطاق","relatives":"أقارب","tolerance":"تسامح","worldview":"رؤية للعالم","assistant":"مساعد","candidate":"مرشح","footprint":"بصمة","colleague":"زميل","highlight":"يسلّط الضوء على","customize":"يخصص","determine":"يحدد","marketing":"تسويق","admiration":"إعجاب","confidence":"ثقة","exhaustion":"إنهاك","meaningful":"ذو معنى","obligation":"التزام","generation":"جيل","individual":"فرد","reflection":"انعكاس","reputation":"سمعة","appearance":"مظهر","initiative":"مبادرة","commitment":"التزام راسخ","consultant":"مستشار خارجي","supportive":"داعم","suspicious":"مريب","attraction":"جاذبية","contribute":"يساهم","connection":"اتصال","historical":"تاريخي","crossroads":"مفترق طرق","profession":"مهنة","background":"خلفية","conclusion":"استنتاج","convenient":"مريح","impressive":"مبهر","discussion":"مناقشة","appreciate":"يقدّر","consistent":"متسق","assessment":"تقييم","employment":"توظيف","engagement":"تفاعل","experience":"خبرة","competitor":"منافس","internship":"تدريب عملي","department":"قسم","networking":"بناء شبكة علاقات","management":"إدارة","environment":"بيئة","participate":"يشارك","explanation":"شرح","responsible":"مسؤول","alternative":"بديل","competition":"منافسة","inspiration":"إلهام","significant":"مهم","achievement":"إنجاز","observation":"ملاحظة","collaborate":"يتعاون","opportunity":"فرصة","perspective":"منظور","application":"طلب","association":"جمعية","examination":"امتحان","performance":"أداء","psychologist":"عالم نفس","verification":"تحقق","civilization":"حضارة","professional":"احترافي","relationship":"علاقة","communication":"تواصل","international":"دولي","responsibility":"مسؤولية"},"sec2":{"gap":"فجوة","maintain":"يحافظ على","tick":"علامة صح","measures":"إجراءات","rate":"معدل","moreover":"علاوة على ذلك","bias":"انحياز","obstacle":"عقبة","fail":"يفشل","outcomes":"محصلة","availability":"إتاحة","cope":"يتعامل مع","accurate":"دقيق","expectations":"توقعات","cite":"يستشهد بـ","balanced":"متوازن","insufficient":"غير كافٍ","mood":"مزاج","identify":"يتعرف على","tend":"يميل إلى","filtered":"مُنقّى","notification":"إشعار","yoga":"يوجا","skincare":"العناية بالبشرة","risk":"خطر","smoothie":"سموذي","aged":"مُسنّ","platform":"منصة","drop":"ينخفض","positive":"إيجابي","rank":"يرتب","pressure":"ضغط","seek":"يسعى إلى","symptoms":"أعراض","rural":"ريفي","standard":"معيار","urban":"حضري","physical":"بدني","force":"قوة","annotate":"يعلّق عليه","guide":"يوجّه","restrict":"يقيّد","communication":"تواصل","brand":"علامة تجارية","exert":"يمارس","chemical":"مادة كيميائية","psychological":"نفسي","toxic":"سام","moderate":"معتدل","recovery":"تعافٍ","treat":"يعالج","teenager":"مراهق","concentration":"تركيز","wellness":"عافية","major":"رئيسي","research":"بحث","peers":"أقران","advocate":"مؤيد","avoid":"يتجنب","academic":"أكاديمي","boost":"يرفع","approach":"أسلوب","brisk":"سريع","conclude":"يستنتج","count":"يعدّ","interact":"يتفاعل","cause":"يسبب","decisive":"حاسم","impressionable":"سريع التأثر","limit":"حد","separate":"يفصل","transformation":"تحوّل","tasks":"مهام","siblings":"أشقاء","nudge":"دفعة خفيفة","targeted":"موجّه","argue":"يجادل","taxes":"ضرائب","autoplay":"تشغيل تلقائي","shift":"يحوّل","interest":"اهتمام","adopt":"يتبنى","available":"متاح","brain":"مخ","desirable":"مرغوب","device":"جهاز","consensus":"إجماع","threat":"تهديد","hurricane":"إعصار","income":"دخل","intensity":"شدة","remove":"يزيل","appear":"يظهر","dissatisfaction":"استياء","unlike":"على عكس","community":"مجتمع محلي","viewer":"مشاهد","influence":"يؤثر في","create":"ينشئ","decade":"عقد من الزمن","introduce":"يطرح","excuse":"مبرر","ownership":"ملكية","absorb":"يستوعب","proponent":"مناصر","individualistic":"فردي","effect":"أثر","highlight":"يبرز","common":"شائع","intake":"مقدار مُتناول","selective":"انتقائي","mental":"ذهني","transform":"يغيّر","reduce":"يقلّل","sensitive":"حسّاس","survey":"دراسة استقصائية","mechanism":"آلية","varied":"متنوع","stress":"توتر","attention":"انتباه","widely":"على نطاق واسع","breathing":"تنفّس","sedentary":"قليل الحركة","wellbeing":"رفاهية","conscious":"مدرك","target":"هدف","emotional":"عاطفي","shared":"مشترك","access":"وصول","figure":"إحصائية","gather":"يجمع","recommend":"يوصي","habits":"عادات","regularly":"بانتظام","scroll":"يمرّر الشاشة","reinforce":"يعزز","ignore":"يتجاهل","worldwide":"عالمي","nearby":"قريب","abandoned":"متروك","advertise":"يعلن","sociology":"علم الاجتماع","freedom":"حرية","willpower":"قوة الإرادة","similar":"مشابه","survive":"ينجو","variables":"متغيّرات","elegant":"أنيق","household":"منزلي","fertile":"خصيب","habitat":"موطن طبيعي","harvest":"محصول","context":"سياق","connected":"متصل","limited":"محدود","increasing":"متزايد","failure":"فشل","resilience":"مرونة","possess":"يمتلك","determined":"مصمم","promote":"يروّج","well-known":"معروف","caution":"حذر","adaptation":"تكيّف","satisfy":"يرضي","atmosphere":"الغلاف الجوي","innovative":"مبتكر","inquiry":"استفسار","insecurity":"انعدام الأمان","publish":"ينشر","individual":"فرد","reality":"واقع","background":"خلفية","results":"نتائج","conditions":"ظروف","present":"يقدّم","facilities":"مرافق","version":"إصدار","priorities":"أولويات","complex":"معقد","concept":"مفهوم","aggressive":"عدواني","diagram":"رسم تخطيطي","influencer":"مؤثر","element":"عنصر","factors":"عوامل","successful":"ناجح","inspire":"يلهم","perception":"تصوّر","intense":"شديد","phenomenon":"ظاهرة","obvious":"واضح","measurable":"قابل للقياس","perform":"يؤدي","deliberate":"متعمّد","depression":"اكتئاب","anxiety":"قلق","benefit":"فائدة","foundation":"أساس","consume":"يستهلك","loneliness":"وحدة","cycling":"ركوب الدراجات","meditation":"تأمل","specialist":"متخصص","fatigue":"إرهاق","accessible":"سهل الوصول","equally":"بالتساوي","adolescent":"فتى مراهق","involve":"يشمل","affordable":"ميسور التكلفة","upbringing":"تربية","product":"منتج","release":"يحرّر","require":"يتطلب","routine":"روتين","support":"يدعم","counseling":"إرشاد نفسي","respondent":"مستجيب","abandon":"يتخلى عن","nationwide":"على مستوى الدولة","society":"مجتمع","strategies":"استراتيجيات","aspects":"جوانب","demands":"مطالب","furthermore":"زيادة على ذلك","digital":"رقمي","quality":"جودة","agriculture":"الزراعة","sources":"مصادر","average":"متوسط","collect":"يجمع البيانات","demonstrate":"يوضّح","identity":"هوية","perspective":"وجهة نظر","consumer":"مستهلك","philosopher":"فيلسوف","valuable":"قيّم","responsible":"مسؤول","alarming":"مقلق","association":"ارتباط","advocacy":"تأييد علني","celebrities":"مشاهير","fraction":"جزء صغير","self-esteem":"تقدير الذات","behavior":"سلوك","unrealistic":"غير واقعي","campaign":"حملة","significant":"ملحوظ","capacity":"قدرة","traditional":"تقليدي","entirely":"بالكامل","external":"خارجي","internal":"داخلي","expectation":"توقع","landmark":"معلم بارز","mindfulness":"يقظة ذهنية","consumption":"استهلاك","competitive":"تنافسي","influential":"ذو نفوذ","restriction":"قيد","performance":"أداء","institution":"مؤسسة","participant":"مشارك","storytelling":"سرد القصص","biodiversity":"تنوع حيوي","neighborhood":"منطقة سكنية","professional":"محترف","acquaintance":"شخص نعرفه","psychologist":"عالم نفس","satisfaction":"رضا","nutritionist":"خبير تغذية"},"sec3":{"gin":"جِن","match":"مباراة","prize":"جائزة","clutch":"يقبض على","ill":"مريض","robot":"إنسان آلي","worsen":"يسوء","rot":"يتعفن","spark":"شرارة","awe":"رهبة","boost":"يرفع","poverty":"فقر","spill":"يسكب","horizon":"أفق","tax":"ضريبة","outer":"خارجي","accused":"متهم","ban":"حظر","upset":"منزعج","traitor":"خائن","bench":"مقعد","garment":"ثوب","net":"شبكة","olive":"زيتون","lip":"شفة","order":"أمر","treason":"خيانة عظمى","worth":"قيمة","comfort":"راحة","debt":"دين","reply":"رد","drought":"جفاف","ramp":"منحدر","nurse":"ممرض","offline":"دون اتصال","dawn":"فجر","guard":"يحرس","dynasty":"سلالة حاكمة","bond":"رابطة","bring":"يجلب","enhance":"يحسّن","harm":"أذى","arise":"ينشأ","urgency":"إلحاح","tool":"أداة","version":"نسخة","warn":"يحذّر","ahead":"في المقدمة","perfect":"مثالي","pack":"حزمة","chart":"رسم بياني","pivotal":"محوري","rate":"معدل","check":"يتحقق","prevent":"يمنع","fail":"يفشل","chaos":"فوضى","process":"عملية","rule":"قاعدة","chest":"صدر","haunted":"مسكون","hope":"أمل","pulse":"نبض","twisted":"ملتوٍ","dock":"رصيف","shout":"يصرخ","replace":"يستبدل","envy":"حسد","crash":"اصطدام","respect":"احترام","damp":"رطب","require":"يتطلب","bare":"عارٍ","grasp":"يمسك بقوة","restart":"يعيد التشغيل","vast":"واسع","viral":"واسع الانتشار","rage":"غضب شديد","relax":"يسترخي","cell":"خلية","title":"عنوان","face":"وجه","clear":"واضح","fair":"عادل","bleed":"ينزف","trap":"فخ","hurry":"يستعجل","routine":"روتين","mist":"ضباب خفيف","insult":"إهانة","imagine":"يتخيل","area":"منطقة","breeze":"نسيم","risk":"خطر","letter":"خطاب","unclear":"غير واضح","ruin":"خراب","scheme":"مخطط","medical":"طبي","melt":"يذوب","various":"متنوع","wave":"موجة","equity":"إنصاف","meeting":"اجتماع","zone":"منطقة محددة","crisis":"أزمة","monitor":"يراقب","pose":"يشكل","charge":"يشحن","scanner":"ماسح ضوئي","tiny":"صغير جدًا","driver":"سائق","deep":"عميق","online":"عبر الإنترنت","prey":"فريسة","hollow":"أجوف","drop":"ينخفض","arrest":"يعتقل","embrace":"يعتنق","fade":"يتلاشى","wide":"عريض","terror":"رعب","command":"يأمر","fear":"خوف","courage":"شجاعة","role":"دور","steady":"ثابت","task":"مهمة","gasp":"يلهث","list":"قائمة","live":"يعيش","tear":"يمزق","master":"سيد","drained":"منهك","bump":"نتوء","chores":"أعمال منزلية","despair":"يأس","dull":"باهت","charity":"عمل خيري","pale":"شاحب","recent":"حديث","torture":"تعذيب","form":"شكل","choice":"اختيار","race":"سباق","double":"مضاعف","park":"حديقة عامة","care":"يهتم","kettle":"غلاية","detect":"يكتشف","confess":"يعترف","grab":"يمسك","dreams":"أحلام","flicker":"وميض","rush":"يندفع","beep":"صفير","wipe":"يمسح","rise":"يرتفع","father":"أب","examine":"يفحص","calm":"هادئ","purpose":"غرض","coin":"عملة معدنية","wisdom":"حكمة","destiny":"مصير","wages":"أجور","scholar":"عالم","shore":"شاطئ","century":"قرن","feast":"مأدبة","measure":"يقيس","rival":"منافس","surface":"سطح","bound":"مقيد","cracks":"شقوق","endless":"لا ينتهي","grief":"حزن عميق","rescue":"ينقذ","argue":"يجادل","rhythm":"إيقاع","fortune":"ثروة","power":"سلطة","loosen":"يرخي","analyze":"يحلل","lever":"رافعة","deliver":"يوصل","blend":"يمزج","regret":"ندم","hopeful":"متفائل","craft":"حرفة","fluent":"طليق","empower":"يمكّن","rapid":"سريع","riches":"ثروات","farming":"زراعة","loose":"فضفاض","sorrow":"حزن","justice":"عدالة","stage":"مرحلة","predict":"يتنبأ","alarm":"إنذار","seized":"استولى على","outcome":"نتيجة","track":"يتتبع","tunnel":"نفق","boiling":"يغلي","react":"يتفاعل","unequal":"غير متكافئ","shape":"يشكّل","canvas":"قماش الرسم","ethical":"أخلاقي","speed":"سرعة","address":"يخاطب","sails":"أشرعة","stream":"جدول مائي","growing":"متزايد","cargo":"حمولة","average":"متوسط","marble":"رخام","citizen":"مواطن","proud":"فخور","punish":"يعاقب","reverse":"يعكس","honor":"شرف","burden":"عبء","frail":"هزيل","damage":"ضرر","stale":"قديم فاسد","deadly":"قاتل","crush":"يسحق","debate":"مناظرة","current":"حالي","global":"عالمي","natural":"طبيعي","effort":"جهد","disrupt":"يعطّل","sheer":"محض","energy":"طاقة","diverse":"متنوع الأنواع","greed":"طمع","expect":"يتوقع","erosion":"تآكل","anger":"غضب","policy":"سياسة","fragile":"هش","steep":"شديد الانحدار","climate":"مناخ","solid":"صلب","nation":"أمة","beneath":"تحت","blame":"يلوم","notice":"يلاحظ","cause":"يسبب","suffer":"يعاني","massive":"ضخم","event":"حدث","recover":"يتعافى","issue":"قضية","safety":"أمان","level":"مستوى","shared":"مشترك","promote":"يروّج","solar":"شمسي","serious":"خطير","flood":"فيضان","chilly":"بارد","shelter":"مأوى","foggy":"ضبابي","stormy":"عاصف","species":"نوع","waste":"نفايات","expose":"يعرّض","youth":"شباب","planet":"كوكب","factor":"عامل","invest":"يستثمر","attract":"يجذب","state":"حالة","impact":"أثر","trend":"اتجاه","reside":"يقيم","release":"يطلق","minor":"طفيف","demand":"طلب","tension":"توتر","shift":"تحول","threat":"تهديد","whisper":"همسة","ocean":"محيط","severe":"شديد","ability":"قدرة","urban":"حضري","develop":"يطوّر","vivid":"زاهي","thrive":"يزدهر","mention":"يذكر","alive":"حي","perform":"يؤدي","giant":"عملاق","gentle":"لطيف","grand":"فخم","ensure":"يضمن","idiom":"تعبير اصطلاحي","marine":"بحري","advance":"يتقدم","motion":"حركة","capture":"يلتقط","storm":"عاصفة","saying":"قول مأثور","curious":"فضولي","whale":"حوت","website":"موقع إلكتروني","strict":"صارم","emotion":"مشاعر","blind":"أعمى","beauty":"جمال","imitate":"يقلّد","blood":"دم","legend":"أسطورة","mindset":"عقلية","depth":"عمق","figure":"شخصية بارزة","collect":"يجمع","miles":"أميال","silver":"فضي","compose":"يؤلف","refer":"يشير إلى","hidden":"خفي","elderly":"مسن","silly":"سخيف","career":"مسار مهني","coding":"برمجة","illness":"مرض","glide":"ينزلق بهدوء","common":"شائع","install":"يثبّت","voter":"ناخب","growth":"نمو","leading":"رائد","allow":"يسمح","manage":"يدير","missing":"مفقود","field":"حقل","mental":"ذهني","thought":"فكرة","fully":"بالكامل","muscle":"عضلة","quality":"جودة","staff":"طاقم العمل","income":"دخل","restore":"يستعيد","magic":"سحر","lonely":"وحيد","passion":"شغف","basic":"أساسي","warmth":"دفء","provide":"يوفر","brave":"شجاع","wisely":"بحكمة","vitamin":"فيتامين","brakes":"فرامل","anxiety":"قلق","device":"جهاز","forgive":"يغفر","gather":"يتجمع","glamour":"بريق","lawyer":"محامٍ","harmony":"انسجام","reader":"قارئ","support":"يدعم","wonder":"يتساءل","lecture":"محاضرة","author":"مؤلف","despite":"رغم","beyond":"ما وراء","details":"تفاصيل","empathy":"تعاطف","waiter":"نادل","harmful":"ضار","lively":"مفعم بالحياة","overall":"إجمالي","splash":"يرشق","lasting":"دائم","caring":"عطوف","options":"خيارات","handle":"يتعامل مع","typical":"نموذجي","inform":"يبلغ","surgery":"جراحة","polite":"مؤدب","packed":"مزدحم","respond":"يرد","health":"صحة","witness":"شاهد","victim":"ضحية","quietly":"بهدوء","assist":"يساعد","updates":"تحديثات","duties":"واجبات","nursing":"تمريض","review":"مراجعة","breathe":"يتنفس","member":"عضو","attend":"يحضر","sterile":"معقّم","remove":"يزيل","healthy":"صحي","relief":"ارتياح","choking":"اختناق","clinic":"عيادة","corner":"زاوية","injured":"مصاب","remind":"يذكّر","arrival":"وصول","charts":"رسوم بيانية","toddler":"طفل صغير","changes":"تغييرات","moaning":"تأوه","swallow":"يبتلع","ambition":"طموح","evidence":"دليل","collapse":"ينهار","forecast":"توقعات الطقس","profound":"عميق الأثر","tangible":"ملموس","advanced":"متقدم","preserve":"يحافظ على","properly":"بشكل سليم","infamous":"سيئ السمعة","innocent":"بريء","revealed":"كشف","pressure":"ضغط","products":"منتجات","balanced":"متوازن","cheating":"غش","fairness":"عدل","struggle":"كفاح","document":"وثيقة","security":"أمن","jealousy":"غيرة","employer":"صاحب العمل","relieved":"مرتاح البال","starving":"يتضور جوعًا","guidance":"إرشاد","presence":"حضور","patience":"صبر","strategy":"استراتيجية","treasure":"كنز","darkness":"ظلام","deserted":"مهجور","identity":"هوية","paradise":"جنة","campaign":"حملة","decision":"قرار","frequent":"متكرر","majority":"أغلبية","negative":"سلبي","northern":"شمالي","solution":"حل","threaten":"يهدد","activist":"ناشط","advocate":"يدافع عن","scenario":"سيناريو","combined":"مشترك بين عدة أطراف","numerous":"عديد","dominant":"مسيطر","official":"رسمي","contrast":"تباين","critical":"حرج","graceful":"رشيق","habitats":"مواطن طبيعية","lifeless":"بلا حياة","survival":"بقاء","reassure":"يطمئن","sunlight":"ضوء الشمس","attitude":"موقف","business":"عمل تجاري","employee":"موظف","industry":"صناعة","judgment":"حكم","physical":"بدني","strength":"قوة","training":"تدريب","valuable":"قيّم","workshop":"ورشة عمل","accuracy":"دقة","audience":"جمهور","diagnose":"يشخّص","flawless":"خالٍ من العيوب","contract":"عقد","creation":"إبداع","disaster":"كارثة","humanity":"إنسانية","metaphor":"استعارة","outdated":"قديم الطراز","powerful":"قوي","portrait":"صورة شخصية","cheerful":"مرح","chemical":"كيميائي","downtown":"وسط المدينة","narrator":"راوٍ","opposite":"عكس","quantity":"كمية","sociable":"اجتماعي","actually":"في الواقع","complete":"كامل","grateful":"ممتن","interest":"اهتمام","memories":"ذكريات","persuade":"يقنع","practice":"ممارسة","occasion":"مناسبة","schedule":"جدول مواعيد","mentally":"ذهنيًا","patients":"مرضى","progress":"تقدم","suddenly":"فجأة","neighbor":"جار","symptoms":"أعراض","flexible":"مرن","panicked":"مذعور","teenager":"مراهق","forehead":"جبهة","sincerity":"إخلاص","confessed":"اعترف","disbelief":"عدم تصديق","emissions":"انبعاثات","scorching":"حارق","connected":"متصل","disappear":"يختفي","satisfied":"راضٍ","nightmare":"كابوس","invisible":"غير مرئي","condemned":"محكوم عليه","renewable":"متجدد","machinery":"آلات","household":"منزلي","entertain":"يسلّي","treatment":"علاج","influence":"تأثير","workplace":"مكان العمل","heartbeat":"نبض القلب","desperate":"يائس","obsession":"هوس","innocence":"براءة","companion":"رفيق","concealed":"مخفي","astronomy":"علم الفلك","calculate":"يحسب","knowledge":"معرفة","vengeance":"انتقام","continent":"قارة","geography":"جغرافيا","fantastic":"رائع","suspicion":"شك","criticism":"نقد","emphasize":"يؤكد على","presenter":"مقدّم","recycling":"إعادة تدوير","reduction":"تقليل","resources":"موارد","sunscreen":"واقٍ من الشمس","hurricane":"إعصار","sandstorm":"عاصفة رملية","accompany":"يرافق","expansion":"توسع","migration":"هجرة","intensify":"يشتد","potential":"إمكانات","estimated":"مقدّر","agreement":"اتفاق","frequency":"تكرار","primarily":"أساسًا","awareness":"وعي","mechanism":"آلية","overnight":"بين ليلة وضحاها","dedicated":"متفانٍ","hazardous":"خطِر","biologist":"عالم أحياء","brilliant":"بارع","community":"مجتمع","creatures":"كائنات","currently":"حاليًا","ecosystem":"نظام بيئي","priceless":"لا يُقدّر بثمن","organized":"منظم","encounter":"يواجه","structure":"بنية","workforce":"قوة عاملة","assistant":"مساعد","instantly":"فورًا","introduce":"يقدّم","brand-new":"جديد تمامًا","socialize":"يتفاعل اجتماعيًا","celebrate":"يحتفل","confident":"واثق","encourage":"يشجع","gathering":"تجمع","ignorance":"جهل","messenger":"رسول","promotion":"ترقية","incidents":"حوادث","available":"متاح","enjoyable":"ممتع","challenge":"تحدٍ","emergency":"طارئ","qualities":"صفات","anxiously":"بقلق","surprises":"مفاجآت","fulfilled":"محقق","rewarding":"مجزٍ","operation":"عملية جراحية","sacrifice":"تضحية","miserable":"بائس","equipment":"معدات","gratitude":"امتنان","withdrawn":"منطوٍ","prosecutor":"مدّعٍ عام","supporters":"مؤيدون","sacrificed":"ضحّى بـ","atmosphere":"الغلاف الجوي","automation":"أتمتة","foundation":"أساس","industrial":"صناعي","initiative":"مبادرة","innovation":"ابتكار","irrigation":"ري","revolution":"ثورة","efficiency":"كفاءة","accurately":"بدقة","standstill":"توقف تام","production":"إنتاج","negotiated":"تفاوض","bitterness":"مرارة","pretending":"تظاهر","deliberate":"متعمّد","mysterious":"غامض","imprisoned":"مسجون","compassion":"رحمة","leadership":"قيادة","population":"عدد السكان","unpleasant":"غير سار","phenomenon":"ظاهرة","adaptation":"تكيّف","megacities":"مدن عملاقة","precaution":"احتياط","projection":"توقع مستقبلي","identified":"محدد","collective":"جماعي","individual":"فردي","commitment":"التزام","documented":"موثّق","advantages":"مزايا","disturbing":"مقلق","importance":"أهمية","protection":"حماية","underwater":"تحت الماء","endangered":"مهدد بالانقراض","persuasive":"مقنع","reputation":"سمعة","resolution":"قرار نهائي","continuous":"مستمر","employable":"قابل للتوظيف","experience":"خبرة","expression":"تعبير","depression":"اكتئاب","appearance":"مظهر","beneficial":"مفيد","well-being":"رفاهية","strengthen":"يقوّي","connection":"صلة","dependence":"اعتماد","unbearable":"لا يُحتمل","compromise":"حل وسط","successful":"ناجح","administer":"يعطي دواءً","medication":"دواء","healthcare":"رعاية صحية","challenges":"تحديات","colleagues":"زملاء","technician":"فني","humiliation":"إذلال","desperately":"بيأس","pessimistic":"متشائم","cooperation":"تعاون","partnership":"شراكة","engineering":"هندسة","fascinating":"ساحر","replacement":"بديل","maintenance":"صيانة","disciplined":"منضبط","transformed":"تحوّل","opportunity":"فرصة","destructive":"مدمّر","financially":"ماديًا","sustainable":"مستدام","accelerated":"متسارع","recognition":"تقدير","implication":"تأثير ضمني","demonstrate":"يوضح","persistence":"مثابرة","significant":"مهم","contributor":"مساهم","magnificent":"بديع","disturbance":"اضطراب","coordinated":"منسق","communicate":"يتواصل","temperature":"درجة الحرارة","competitive":"تنافسي","educational":"تعليمي","improvement":"تحسين","environment":"بيئة","institution":"مؤسسة","manufacture":"تصنيع","participate":"يشارك","flexibility":"مرونة","electrician":"كهربائي","responsibly":"بمسؤولية","interaction":"تفاعل","comfortable":"مريح","preparation":"تحضير","firefighter":"إطفائي","astonishment":"ذهول","productivity":"إنتاجية","presentation":"عرض تقديمي","intelligence":"ذكاء","dramatically":"بشكل هائل","particularly":"على وجه الخصوص","architecture":"عمارة","announcement":"إعلان","collectively":"بشكل جماعي","modification":"تعديل","displacement":"تهجير","accidentally":"عن غير قصد","conservation":"حفاظ","surprisingly":"بشكل مفاجئ","storytelling":"سرد القصص","construction":"تشييد","increasingly":"بشكل متزايد","organization":"منظمة","embarrassing":"محرج","overwhelming":"غامر","relationship":"علاقة","prescription":"وصفة طبية","interrogation":"استجواب","archaeologist":"عالم آثار","sophisticated":"متطور","determination":"إصرار","revolutionize":"يُحدث ثورة في","argumentative":"جادل","meteorologist":"خبير أرصاد","environmental":"بيئي","international":"دولي","approximately":"تقريبًا","underestimate":"يقلل من تقدير","disadvantages":"عيوب","communication":"تواصل","entertainment":"ترفيه","significantly":"بشكل ملحوظ","disappointing":"مخيّب للآمال","unforgettable":"لا يُنسى","uncomfortable":"غير مريح","infrastructure":"بنية تحتية","transportation":"نقل","implementation":"تنفيذ","responsibility":"مسؤولية","recommendation":"توصية","characteristics":"خصائص"}};
+  var MEANCACHE = {};
+  function meanEntries(stage) {
+    if (MEANCACHE[stage]) return MEANCACHE[stage];
+    var m = MEAN[stage] || {}, out = [];
+    (BANK[stage] || []).forEach(function (w) {
+      var k = String(w.w).toLowerCase();
+      if (!m[k]) return;
+      out.push({ w: w.w, ar: m[k], l: w.l, u: w.u });
+    });
+    MEANCACHE[stage] = out;
+    return out;
+  }
+  function meanDistractors(all, entry, n) {
+    var seen = {}; seen[entry.ar] = 1;
+    var out = [];
+    function take(list) {
+      var sh = shuffle(list.slice());
+      for (var i = 0; i < sh.length && out.length < n; i++) {
+        var e = sh[i];
+        if (seen[e.ar]) continue;
+        if (e.w === entry.w) continue;
+        seen[e.ar] = 1; out.push(e.ar);
+      }
+    }
+    var sameUnit = all.filter(function (e) { return e.u != null && entry.u != null && String(e.u) === String(entry.u); });
+    take(sameUnit);
+    if (out.length < n) take(all.filter(function (e) { return e.l === entry.l; }));
+    if (out.length < n) take(all);
+    return out;
+  }
+
   function meaningsExcluding(pool, word, n, lvl) {
     var out = [], seen = {};
     seen[word.ar] = 1;
@@ -32382,6 +32417,24 @@ body.wc-game-open #wcLaunchBtn{display:none}
       var w = band[rnd(band.length)];
       used[w.w] = 1;
       return w;
+    }
+    if (roundKey === 'meaning') {
+      var all = meanEntries(qStage);
+      if (all.length >= 8) {
+        var cand = all.filter(function (e) { return !used[e.w] && e.l === lvl; });
+        if (!cand.length) cand = all.filter(function (e) { return !used[e.w]; });
+        if (!cand.length) { used = S.asked[qStage] = {}; cand = all.filter(function (e) { return e.l === lvl; }); }
+        if (!cand.length) cand = all;
+        var e0 = cand[rnd(cand.length)];
+        used[e0.w] = 1;
+        var opts0 = shuffle([e0.ar].concat(meanDistractors(all, e0, 3)));
+        return {
+          type: 'meaning', word: { w: e0.w, ar: e0.ar, l: e0.l, u: e0.u }, mode: 'choice',
+          ask: ROUNDS[0].ask, prompt: e0.w, promptLtr: true,
+          options: opts0.map(function (o) { return { text: o, ok: o === e0.ar }; }),
+          answer: e0.ar
+        };
+      }
     }
     var entry = null;
     if (roundKey === 'antonym' || roundKey === 'synonym') {
@@ -33143,6 +33196,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
   }
 
   function netClose() {
+    clearInterval(S.ttlTimer); S.ttlTimer = null;
     if (!S.net) return;
     try { if (S.net.peer) S.net.peer.destroy(); } catch (e) { }
     S.net = null;
@@ -33156,9 +33210,13 @@ body.wc-game-open #wcLaunchBtn{display:none}
     S.mode = 'friends';
     S.net = { role: 'host', code: code, peer: null, conns: {}, ready: false, waiting: null,
       waitTimer: null, status: 'prep', tries: tries };
-    S.room = { code: code, host: S.me.name, seats: 5, started: false, players: [] };
+    if (!keepCode || !ROOM_OPENED) ROOM_OPENED = Date.now();
+    S.net.expiresAt = ROOM_OPENED + ROOM_TTL_MS;
+    S.room = { code: code, host: S.me.name, seats: 5, started: false, players: [],
+      expiresAt: S.net.expiresAt };
     S.players = [makeMePlayer()];
     screenLobby();
+    startTtl();
     netMsg('بنجهّز الغرفة…');
     var peer;
     try { peer = new Peer(PEER_PREFIX + code, { debug: 0 }); }
@@ -33171,8 +33229,8 @@ body.wc-game-open #wcLaunchBtn{display:none}
       /* لازم الـ peer id يبقى الكود بالظبط — لو PeerJS عمل id عشوائي، الكود ده مش متسجل */
       if (String(id) !== PEER_PREFIX + code) {
         try { peer.destroy(); } catch (x) { }
-        netMsg('الكود مش متسجل — بجرب كود تاني…', 'warn');
-        setTimeout(function () { hostRoom(0, null); }, 700);
+        netMsg('الكود مش متسجل — اقفل الصفحة وافتحها تاني', 'bad');
+        if (S.net) S.net.dead = true;
         return;
       }
       S.net.ready = true; S.net.status = 'ready';
@@ -33184,14 +33242,14 @@ body.wc-game-open #wcLaunchBtn{display:none}
       if (!mine()) return;
       if (ty === 'unavailable-id') {
         try { peer.destroy(); } catch (x) { }
-        if (tries < 2) {
-          /* الكود ممكن يكون متمسك من جلسة قديمة على نفس الجهاز — جرّب نفس الكود تاني */
-          netMsg('الكود محجوز — بجرب نفس الكود تاني…', 'warn');
-          setTimeout(function () { hostRoom(tries + 1, code); }, 1300 + tries * 1800);
+        if (tries < 4) {
+          /* الكود مايتغيرش أبدًا — نعيد المحاولة بنفس الكود */
+          netMsg('الكود محجوز — بجرب نفس الكود تاني… (' + (tries + 1) + '/5)', 'warn');
+          setTimeout(function () { hostRoom(tries + 1, code); }, 900 + tries * 700);
         } else {
-          netMsg('الكود القديم محجوز — الكود اتغير، ابعت اللينك الجديد', 'warn');
-          toast('الكود اتغير — ابعت اللينك الجديد');
-          hostRoom(0, null);
+          netMsg('الكود مشغول — اقفل الصفحة وافتحها تاني', 'bad');
+          toast('الكود مشغول — اقفل الصفحة وافتحها تاني');
+          if (S.net) S.net.dead = true;
         }
         return;
       }
@@ -33248,7 +33306,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
       S.players = S.players.filter(function (x) { return x.id !== conn.peer; });
       S.players.push(p);
       S.net.conns[conn.peer] = conn;
-      netSend(conn, { t: 'joined', code: S.room.code, players: netPub() });
+      netSend(conn, { t: 'joined', code: S.room.code, players: netPub(), exp: S.net.expiresAt });
       netBroadcast({ t: 'roster', players: netPub() });
       screenLobby();
       return;
@@ -33284,6 +33342,43 @@ body.wc-game-open #wcLaunchBtn{display:none}
     netBroadcast({ t: 'scores', players: netPub() });
     showHostRemoteFb(p, q, choice, res);
     setTimeout(advance, 1400);
+  }
+
+  /* ---------- عمر الغرفة: ٥ ساعات من لحظة الفتح ---------- */
+  var ROOM_TTL_MS = 5 * 60 * 60 * 1000;
+  var ROOM_OPENED = 0;
+
+  function ttlLeft() { return S.net && S.net.expiresAt ? Math.max(0, S.net.expiresAt - Date.now()) : 0; }
+  function fmtTtl(ms) {
+    var t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
+    return h + ':' + ('0' + m).slice(-2) + ':' + ('0' + sec).slice(-2);
+  }
+  function ttlTick() {
+    var el = root.getElementById('wcRoomTtl');
+    if (el) el.textContent = 'الغرفة بتقفل بعد ' + fmtTtl(ttlLeft());
+  }
+  function startTtl() {
+    clearInterval(S.ttlTimer);
+    S.ttlTimer = setInterval(function () {
+      ttlTick();
+      if (isHost() && ttlLeft() <= 0) roomExpired();
+    }, 1000);
+    ttlTick();
+  }
+  function roomExpired() {
+    if (!S.net) return;
+    netBroadcast({ t: 'closed' });
+    netClose();
+    closedScreen();
+  }
+  function closedScreen() {
+    clearInterval(S.ttlTimer); S.ttlTimer = null;
+    screen('' +
+      '<div class="wc-hero"><div class="wc-swords wc-logobox">' + LOGO_SVG + '</div>' +
+        '<div class="wc-kicker">منصة مس زينب التعليمية</div>' +
+        '<h1 class="wc-h1">تحدي الكلمات</h1><div class="wc-rule"></div>' +
+        '<p class="wc-sub">الغرفة اتقفلت بعد ٥ ساعات من فتحها، والكود بقى مش شغال.</p></div>' +
+      '<div class="wc-card wc-form"><button class="wc-btn" data-act="close">اقفل واعمل غرفة جديدة</button></div>', true);
   }
 
   /* ---------- اللاعب ---------- */
@@ -33396,6 +33491,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
     if (!m || !m.t) return;
     if (m.t === 'joined') {
       S.room = { code: m.code, seats: 5, players: [] };
+      if (m.exp) { S.net.expiresAt = m.exp; startTtl(); }
       S.players = netAdopt(m.players);
       S.net.phase = 'lobby';
       screenLobby();
@@ -33445,6 +33541,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
       return;
     }
     if (m.t === 'lobby') { if (S.net) S.net.phase = 'lobby'; S.players = netAdopt(m.players); screenLobby(); return; }
+    if (m.t === 'closed') { netClose(); closedScreen(); return; }
     if (m.t === 'err') {
       var t = m.code === 'full' ? 'الغرفة مليانة (٥ لاعبين)'
         : (m.code === 'started' ? 'المباراة بدأت خلاص في الغرفة دي' : 'الكود مش صح أو الغرفة قفلت');
