@@ -33350,7 +33350,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281712';
+  var BUILD_ID = '12281716';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35531,7 +35531,10 @@ safe-buffer/index.js:
   }
 
   function pickScope(cb) {
+    var h = document.getElementById('whRootHost');
+    if (h) h.style.display = 'none';          // الشيت بتاع المنصة يبان فوق
     if (window.mhpPickScope) { try { window.mhpPickScope(cb); return; } catch (e) { } }
+    if (h) h.style.display = 'block';
     cb(null, null);
   }
 
@@ -35725,8 +35728,16 @@ safe-buffer/index.js:
     if (a === 'solo') {
       pickScope(function (unit, group) {
         window.__whSolo = 1;
+        window.__whSkip = 1;
+        try { if (window.mhpApplyScope) window.mhpApplyScope(unit, group, null); } catch (e) { }
         close();
-        try { if (window.mhpStart) window.mhpStart(unit, group); else if (window.__whOrigIntro) window.__whOrigIntro(); } catch (e) { }
+        setTimeout(function () {
+          try { if (window.gmEnter) window.gmEnter(); } catch (e) { }
+          setTimeout(function () {
+            try { if (window.gmStart) window.gmStart(); } catch (e) { }
+            try { var w = document.getElementById('gameWrap'); if (w) w.scrollIntoView({ block: 'center' }); } catch (e) { }
+          }, 700);
+        }, 400);
       });
       return;
     }
