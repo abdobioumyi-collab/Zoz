@@ -32113,7 +32113,10 @@ safe-buffer/index.js:
     var t = root.getElementById('wcToast');
     if (!t) return;
     t.textContent = msg; t.classList.add('on');
-    clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 2200);
+    clearTimeout(t._t);
+    /* قاعدة المنصة: ١.٥ ثانية للحاجة العادية، و٣ ثواني لو رسالة خطأ */
+    var _err = /[\u26A0\u274C]|خطأ|غلط|فشل|مش قادر|مقدرتش|ممنوع|استنى/.test(String(msg));
+    t._t = setTimeout(function () { t.classList.remove('on'); }, _err ? 3000 : 1500);
   }
 
   function screen(html, center) {
@@ -33436,7 +33439,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282130';
+  var BUILD_ID = '12282131';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35254,7 +35257,10 @@ safe-buffer/index.js:
   function toast(msg) {
     var t = root.getElementById('whToast'); if (!t) return;
     t.textContent = msg; t.classList.add('on');
-    clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 2200);
+    clearTimeout(t._t);
+    /* قاعدة المنصة: ١.٥ ثانية للحاجة العادية، و٣ ثواني لو رسالة خطأ */
+    var _err = /[\u26A0\u274C]|خطأ|غلط|فشل|مش قادر|مقدرتش|ممنوع|استنى/.test(String(msg));
+    t._t = setTimeout(function () { t.classList.remove('on'); }, _err ? 3000 : 1500);
   }
   function $(sel) { return root.querySelector(sel); }
   function el(id) { return root.getElementById(id); }
