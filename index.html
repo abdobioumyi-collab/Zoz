@@ -33023,7 +33023,8 @@ safe-buffer/index.js:
     var ov = document.getElementById('wcCertOv');
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'wcCertOv';
-      document.body.appendChild(ov);
+      /* الطبقة جوه اللعبة نفسها: لو اتحطت على body بتترسم تحت اللعبة (z-index اللعبة أعلى) */
+      (root || document.body).appendChild(ov);
       ov.addEventListener('click', function (e) {
         var b = e.target.closest('[data-cact]'); if (!b) return;
         var a = b.getAttribute('data-cact');
@@ -33415,7 +33416,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282122';
+  var BUILD_ID = '12282123';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
