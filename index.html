@@ -33338,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281432';
+  var BUILD_ID = '12281435';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34958,7 +34958,8 @@ safe-buffer/index.js:
     '.wh-sky{position:relative;height:min(52vh,360px);min-height:300px;border-radius:22px;overflow:hidden;margin-top:6px;' +
       'background:linear-gradient(180deg,#8FD3FF,#DFF3FF 55%,#FFF7E0);border:3px solid #fff;box-shadow:0 0 0 2px rgba(124,77,255,.28)}' +
     '.wh-chip{position:absolute;transform:translateX(-50%);padding:7px 13px;border-radius:14px;background:#fff;border:2px solid #7C4DFF;' +
-      'color:#3A2A6B;font-weight:900;font-size:14px;white-space:nowrap;box-shadow:0 8px 18px rgba(124,77,255,.22);font-family:inherit;cursor:pointer}' +
+      'color:#3A2A6B;font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%;' +
+      'box-shadow:0 8px 18px rgba(124,77,255,.22);font-family:inherit;cursor:pointer}' +
     '.wh-chip.hit{background:#3BD07F;border-color:#2AA863;color:#fff}' +
     '.wh-chip.bad{background:#E05561;border-color:#C23C48;color:#fff;animation:whShake .3s}' +
     '.wh-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
@@ -35183,7 +35184,7 @@ safe-buffer/index.js:
     var chips = texts.map(function (t, i) {
       return {
         t: t, ok: String(t).toLowerCase() === String(w.en).toLowerCase(),
-        x: Math.round(lanes[i] * 22 + 6 + Math.random() * 5),        // % من عرض الصندوق
+        x: Math.max(14, Math.min(86, Math.round(lanes[i] * 22 + 8 + Math.random() * 4))),  // % من عرض الصندوق
         d: +(i * 0.5 + Math.random() * 0.9).toFixed(2)               // تأخير بالنزول
       };
     });
