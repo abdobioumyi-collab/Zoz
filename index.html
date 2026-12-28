@@ -33459,7 +33459,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282140';
+  var BUILD_ID = '12282143';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -36269,6 +36269,23 @@ safe-buffer/index.js:
   }, 600);
 })();
 
+</script><script>
+(function(){
+  function topReset(){ try{ window.scrollTo(0,0); }catch(e){} }
+  if(typeof window.selectUnit==='function' && !window.selectUnit.__mzWrapped){
+    var _s=window.selectUnit;
+    var w=function(){ var r=_s.apply(this,arguments);
+      if(r&&typeof r.then==='function'){ return r.then(function(v){ setTimeout(topReset,60); return v; }); }
+      setTimeout(topReset,60); return r; };
+    w.__mzWrapped=true; window.selectUnit=w;
+  }
+  document.addEventListener('click', function(ev){
+    var t=ev.target;
+    if(t && t.closest && t.closest('.unit-action-btn, #tabWordsBtn, #quizToggleBtn, #storyQuizTabBtn, #paragraphsToggleBtn, #gameTabBtn, #favTabBtn, #videoToggleBtn, #wcUnitBtn')){
+      setTimeout(topReset, 140);
+    }
+  }, true);
+})();
 </script>
 </body>
 </html>
