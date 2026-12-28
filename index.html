@@ -33301,7 +33301,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12280700';
+  var BUILD_ID = '12280702';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35116,7 +35116,7 @@ safe-buffer/index.js:
     clearInterval(loopT);
     S.st.phase = 'end';
     var ranked = S.players.slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0); })
-      .map(function (p) { return { name: p.name, score: p.score || 0, caught: p.caught || 0, isMe: !!p.isMe }; });
+      .map(function (p) { return { id: p.id, name: p.name, score: p.score || 0, caught: p.caught || 0 }; });
     S.ranked = ranked;
     pub({ t: 'end', ranked: ranked });
     hostState();
@@ -35162,7 +35162,12 @@ safe-buffer/index.js:
       else if (m.pid === MY_ID) toast('الكلمة دي مش المطلوبة — -' + PENALTY);
       if (S.st) renderPlay(); return;
     }
-    if (m.t === 'end') { S.ranked = m.ranked || []; screenEnd(); return; }
+    if (m.t === 'end') {
+      S.ranked = (m.ranked || []).map(function (p) {
+        return { id: p.id, name: p.name, score: p.score || 0, caught: p.caught || 0, isMe: p.id === MY_ID };
+      });
+      screenEnd(); return;
+    }
     if (m.t === 'full') { toast('الغرفة مليانة — ٥ لاعبين خلاص'); return; }
   }
 
