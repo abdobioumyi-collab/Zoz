@@ -33338,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281419';
+  var BUILD_ID = '12281420';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35418,8 +35418,8 @@ safe-buffer/index.js:
         '<div class="wc-kicker">لعبة جماعية بالكلمات</div>' +
         '<h1 class="wc-h1">صائد الكلمات</h1>' +
         '<div class="wc-rule"></div>' +
-        '<p class="wc-sub">شبكة كلمات قدامك، وكل شوية بيطلع معنى. اللي يلقط الكلمة الصح الأول ياخد النقط. ' +
-          'كل اللاعبين بيلقطوا في نفس الوقت — مفيش أدوار.</p>' +
+        '<p class="wc-sub">الكلمات بتنزل زي المطر في الصندوق، وفوقها المعنى المطلوب. ' +
+          'اللي يلمس الكلمة الصح الأول ياخدها. كل اللاعبين بيلقطوا في نفس الوقت — مفيش أدوار.</p>' +
       '</div>' +
       '<div class="wc-card wc-form">' +
         '<label class="wc-label">اسمك بالإنجليزي</label>' +
@@ -35462,8 +35462,8 @@ safe-buffer/index.js:
         : '<div class="wc-invbox" style="text-align:center"><div class="wc-codemsg">مستنيين صاحب الغرفة يبدأ…</div></div>') +
       '<div class="wc-seats" data-n="' + Math.max(2, Math.min(MAXP, list.length)) + '">' + seats + '</div>' +
       '<div class="wc-codemsg" id="whTtl"></div>' +
-      '<div class="wc-fair"><span class="ic">🎯</span><p>الكل بيلقط في نفس الوقت من <b>نفس الشبكة</b>. ' +
-        'الكلمة اللي تتلقط الأول متبقاش متاحة لباقي اللاعبين.</p></div>' +
+      '<div class="wc-fair"><span class="ic">🎯</span><p>الكل بيشوف <b>نفس المطر</b> في نفس اللحظة. ' +
+        'أول واحد يلمس الكلمة الصح ياخدها، والباقي بيكملوا للسؤال اللي بعده.</p></div>' +
       '<div style="height:14px"></div>' +
       (isHostRole
         ? (list.length >= 2
