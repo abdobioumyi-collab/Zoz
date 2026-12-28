@@ -31849,6 +31849,12 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 #wordsSectionWrap{padding-top:0!important}
 #activeUnitTitle{margin-top:6px!important}
 html{scroll-padding-top:86px!important}
+/* ٦) صورة الهيرو بتسيب ٧٤٨px فراغ في شاشة الوحدة */
+body.mz-stage-open #heroPhotoWrap{display:none!important}
+/* ٧) البار العايم ما ياخدش لمس بره شكله */
+#mzDock{pointer-events:none!important}
+#mzDock > *{pointer-events:auto}
+#mzDock .g.home{pointer-events:none!important}
 #wordsGrid{scroll-margin-top:86px!important}
 /* قايمة الكلمات متظهرش خالص في مسار اللعب الجماعي (القاعدة لازم تكون في الصفحة مش في shadow) */
 body.whNoWords #wordsSectionWrap,
@@ -33459,7 +33465,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282146';
+  var BUILD_ID = '12282150';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -36269,6 +36275,18 @@ safe-buffer/index.js:
   }, 600);
 })();
 
+</script><script>
+(function(){
+  function sync(){
+    var v=document.getElementById('stageView');
+    var on=!!(v && v.classList && v.classList.contains('show'));
+    if(on!==document.body.classList.contains('mz-stage-open')){
+      document.body.classList.toggle('mz-stage-open', on);
+    }
+  }
+  sync(); setInterval(sync, 700);
+  document.addEventListener('click', function(){ setTimeout(sync, 350); }, true);
+})();
 </script>
 </body>
 </html>
