@@ -33418,7 +33418,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282345';
+  var BUILD_ID = '12282358';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -36558,6 +36558,26 @@ safe-buffer/index.js:
   }, 600);
 })();
 
+</script><script>
+(function(){
+  function want(){
+    try{
+      var q=/[?&]game=([a-z]+)/i.exec(location.search||''); if(q) return String(q[1]).toLowerCase();
+      var h=/^#(hunt|wc)(?:$|[\/&?])/i.exec(String(location.hash||'')); if(h) return String(h[1]).toLowerCase();
+    }catch(e){}
+    return '';
+  }
+  var W = want(); if(!W) return;
+  function fire(){
+    try{
+      if(W === 'hunt' && window.MZHunt && typeof window.MZHunt.open === 'function'){ window.MZHunt.open(); return true; }
+      if(W === 'wc' && typeof window.mzOpenWordChallenge === 'function'){ window.mzOpenWordChallenge(null); return true; }
+    }catch(e){}
+    return false;
+  }
+  var n = 0;
+  var t = setInterval(function(){ if(fire() || ++n > 80) clearInterval(t); }, 250);
+})();
 </script>
 </body>
 </html>
