@@ -33354,7 +33354,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281933';
+  var BUILD_ID = '12281935';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35555,11 +35555,20 @@ safe-buffer/index.js:
     setTimeout(hookEnd, 1500);
   })();
 
+  /* لازم صفحة الصف تبان عشان الملعب ياخد مقاسه (وإلا gmBox بيطلع عرضه صفر) */
+  function showStageView() {
+    try { var h = document.getElementById('homeView'); if (h) h.style.display = 'none'; } catch (e) { }
+    try { var v = document.getElementById('stageView'); if (v) v.classList.add('show'); } catch (e) { }
+    try { var w = document.getElementById('wordsSectionWrap'); if (w) w.style.display = 'block'; } catch (e) { }
+  }
+
   function startSoloNow(unit, group, apply) {
     window.__whSolo = 1; window.__whSkip = 1; window.__whSoloPend = 0; window.__whSoloRun = 1;
     close();
+    showStageView();
     if (apply) { try { if (window.mhpApplyScope) window.mhpApplyScope(unit, group, null); } catch (e) { } }
     setTimeout(function () {
+      showStageView();
       try { if (window.gmEnter) window.gmEnter(); } catch (e) { }
       setTimeout(function () {
         try { if (window.gmStart) window.gmStart(); } catch (e) { }
@@ -35567,6 +35576,7 @@ safe-buffer/index.js:
         var pin = setInterval(function () {
           tries++;
           try {
+            showStageView();
             var w = document.getElementById('gameWrap');
             if (w && String(w.className).indexOf('on') < 0 && window.gmEnter) { try { window.gmEnter(); } catch (e) { } }
             var box = document.getElementById('gmBox');
