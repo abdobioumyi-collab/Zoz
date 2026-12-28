@@ -33338,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281319';
+  var BUILD_ID = '12281321';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -33532,6 +33532,19 @@ safe-buffer/index.js:
       netSend(conn, { t: 'st', round: S.round, idx: S.qIndex, turn: S.turn, q: S.q,
         msLeft: Math.max(0, (S._qDeadline || 0) - Date.now()),
         turnState: S.turnState || 'answering', players: netPub() });
+      return;
+    }
+    if (m.t === 'q' && m.q && S.waitQ) {
+      var tp0 = turnPlayer();
+      if (tp0 && tp0.id === conn.peer) {
+        S.waitQ = false;
+        S.q = m.q;
+        S.locked = false; S.answeredThisQ = false; S.turnState = 'answering';
+        netBroadcast({ t: 'tq', round: S.round, idx: S.qIndex, turn: S.turn, q: S.q, msLeft: Q_SECONDS * 1000, players: netPub() });
+        renderPlay();
+        S._qDeadline = Date.now() + Q_SECONDS * 1000;
+        startLiveTimer(Q_SECONDS * 1000, function () { if (isHost()) hostTurnAnswer(-1, Q_SECONDS * 1000); });
+      }
       return;
     }
     if (m.t === 'a') {
@@ -33775,6 +33788,22 @@ safe-buffer/index.js:
   function autoQuestion() {
     if (S.qIndex >= Q_PER_ROUND) { autoEndRound(); return; }
     var p = turnPlayer();
+    // في اللعب الجماعي: اللاعب اللي عليه الدور هو اللي بيبني سؤاله من وحدته هو
+    if (isHost() && p && !p.isMe && p.id) {
+      S.waitQ = true;
+      netSend(S.net.conns[p.id], { t: 'needq', round: ROUNDS[S.round].k, idx: S.qIndex });
+      setTimeout(function () {
+        if (!S.waitQ) return;
+        S.waitQ = false;
+        buildLocalQuestion();
+      }, 2200);
+      return;
+    }
+    buildLocalQuestion();
+  }
+
+  function buildLocalQuestion() {
+    var p = turnPlayer();
     S.q = makeQuestion(p, ROUNDS[S.round].k);
     S.locked = false;
     S.answeredThisQ = false;
@@ -33970,6 +33999,15 @@ safe-buffer/index.js:
     S.lastRx = Date.now();
     if (!m || !m.t) return;
     if (m.t === 'ping') { netSend(S.net && S.net.conn, { t: 'pong' }); return; }
+    if (m.t === 'needq') {
+      try {
+        var mine = null;
+        S.players.forEach(function (x) { if (x.isMe) mine = x; });
+        var q = makeQuestion(mine || { stage: S.me.stage, diff: 1 }, m.round || ROUNDS[0].k);
+        netSend(S.net && S.net.conn, { t: 'q', q: q, idx: m.idx });
+      } catch (e) { }
+      return;
+    }
     if (m.t === 'joined') {
       S.room = { code: m.code, seats: 5, players: [] };
       if (m.exp) { S.net.expiresAt = m.exp; startTtl(); }
