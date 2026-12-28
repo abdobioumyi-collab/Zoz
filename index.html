@@ -33284,7 +33284,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12280240';
+  var BUILD_ID = '12280247';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -33581,7 +33581,22 @@ body.wc-game-open #wcLaunchBtn{display:none}
   }
   function refreshLiveStrip() {
     var el = root.getElementById('wcLiveStrip');
-    if (el) el.innerHTML = liveStripHTML();
+    if (!el) return;
+    /* تحديث الفرق بس: النقط والحالة، من غير إعادة بناء الشريط */
+    var cells = el.querySelectorAll('.wc-lcell');
+    if (!cells.length || cells.length !== S.players.length) { el.innerHTML = liveStripHTML(); return; }
+    var am = liveAnsMap();
+    for (var i = 0; i < cells.length; i++) {
+      var pl = S.players[i], c = cells[i];
+      if (!pl || c.getAttribute('data-pid') !== String(pl.id)) { el.innerHTML = liveStripHTML(); return; }
+      var pEl = c.querySelector('.p'), nEl = c.querySelector('.n');
+      var sc = fmt(pl.score || 0);
+      if (pEl && pEl.textContent !== sc) pEl.textContent = sc;
+      var nm = pl.name.split(' ')[0];
+      if (nEl && nEl.textContent !== nm) nEl.textContent = nm;
+      var done = !!am[pl.id];
+      if (done !== c.classList.contains('done')) c.classList.toggle('done', done);
+    }
   }
   function tickLiveRings(frac) {
     var el = root.getElementById('wcLiveStrip');
