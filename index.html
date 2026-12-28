@@ -33371,7 +33371,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282025';
+  var BUILD_ID = '12282027';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35014,7 +35014,7 @@ safe-buffer/index.js:
       'background:linear-gradient(180deg,#8FD3FF,#DFF3FF 55%,#FFF7E0);border:3px solid #fff;box-shadow:0 0 0 2px rgba(124,77,255,.35)}' +
     '.wh-sky::before{content:"\u2601\uFE0F \u2601\uFE0F \u2601\uFE0F";position:absolute;top:2px;left:0;right:0;text-align:center;' +
       'font-size:15px;letter-spacing:26px;opacity:.55;pointer-events:none}' +
-    '.wh-chip{position:absolute;transform:translateX(-50%);padding:10px 20px;border-radius:999px;border:0;' +
+    '.wh-chip{position:absolute;transform:translateX(-50%);padding:8px 15px;border-radius:999px;border:0;' +
       'color:#fff;font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 12px);' +
       'font-family:Poppins,Cairo,sans-serif;direction:ltr;cursor:pointer;' +
       'box-shadow:0 8px 16px rgba(0,0,0,.2),inset 0 -4px 8px rgba(0,0,0,.15),inset 0 3px 6px rgba(255,255,255,.5)}' +
@@ -35735,7 +35735,9 @@ safe-buffer/index.js:
     var mine = owner && owner === MY_ID;
     var ownerName = mine ? 'أنت' : (nameOf(owner) || 'صاحبك');
     var chips = (st.q.chips || []).map(function (c, ci) {
-      return '<button class="wh-chip c' + (ci % 4) + (mine ? '' : ' spect') + '" data-act="tap" data-word="' + esc(c.t) + '" style="left:' + c.x + '%">' + esc(c.t) + '</button>';
+      var wl = String(c.t).length;
+      var fs = wl >= 10 ? '12.5px' : wl >= 8 ? '14px' : '17px';
+      return '<button class="wh-chip c' + (ci % 4) + (mine ? '' : ' spect') + '" data-act="tap" data-word="' + esc(c.t) + '" style="left:' + c.x + '%;font-size:' + fs + '">' + esc(c.t) + '</button>';
     }).join('');
     screen('' +
       '<div class="wh-head"><span class="wc-kicker" style="margin:0">سؤال ' + ((st.idx || 0) + 1) + ' من ' + (st.total || N_Q) + '</span>' +
@@ -35828,7 +35830,7 @@ safe-buffer/index.js:
     var head = !top ? 'خلصت الجولة' : tieTop ? 'تعادل!' : 'مبروك يا ' + esc(firstName(top.name)) + '!';
     var myRank = me ? (ranked.indexOf(me) + 1) : 0;
     var sub = !top ? '' : tieTop ? 'النتيجة متعادلة — نفس النقط' :
-      (me && me === top ? 'أنت الأول في المباراة 🎉' : (myRank ? 'أنت رقم ' + myRank + ' — ' + esc(firstName(top.name)) + ' كسب المباراة' : ''));
+      (me && me === top ? 'أنت الأول في المباراة' : (myRank ? 'أنت رقم ' + myRank + ' — ' + esc(firstName(top.name)) + ' كسب المباراة' : ''));
     var order = [1, 0, 2], cls = ['p2', 'p1', 'p3'], medal = ['2', '1', '3'];
     var pod = '<div class="wc-podium">';
     order.forEach(function (idx, i) {
