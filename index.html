@@ -33338,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281439';
+  var BUILD_ID = '12281453';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34943,7 +34943,7 @@ safe-buffer/index.js:
   var ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var TTL_MS = 5 * 60 * 60 * 1000;   // الغرفة بتقفل بعد ٥ ساعات
   var MAXP = 5;
-  var N_Q = 12;                      // عدد الأسئلة في الجولة
+  var N_Q = 20;                      // عدد الأسئلة في الجولة
   var Q_MS = 9000;                   // وقت كل سؤال (الكلمة بتنزل فيهم)
   var FALL_S = 8;                    // الكلمة بتقطع الصندوق في كام ثانية
   var BASE = 100, BONUS = 50, PENALTY = 25;
@@ -35163,11 +35163,28 @@ safe-buffer/index.js:
     return pool.filter(function (w) { return w && w.en && w.ar && String(w.en).length <= 20; });
   }
 
+  function difficulty(w, pool) {
+    try { if (typeof window.gmDiff === 'function') return Number(window.gmDiff(w, pool, {})) || 0; } catch (e) { }
+    return String(w.en).length;
+  }
+  /* تسلسل الجولة: أسهل كلمة الأول، وكل ما اللاعب يجاوب صح اللي بعدها أصعب */
+  function buildSeq(pool) {
+    var arr = pool.slice().sort(function (a, b) { return difficulty(a, pool) - difficulty(b, pool); });
+    var out = [], seen = {};
+    for (var i = 0; i < arr.length && out.length < N_Q; i++) {
+      var k = String(arr[i].en).toLowerCase();
+      if (seen[k]) continue;
+      seen[k] = 1; out.push({ en: arr[i].en, ar: arr[i].ar });
+    }
+    return out;
+  }
+
   /* سؤال واحد: معنى بالعربي + ٤ كلمات بتنزل زي المطر (واحدة صح) */
-  function buildQ() {
+  function buildQ(idx) {
     var pool = unitPool();
     if (pool.length < 4) return null;
-    var w = pool[rnd(pool.length)];
+    var seq = (S.st && S.st.seq) || [];
+    var w = seq[idx] || pool[rnd(pool.length)];
     var others = [], tries = 0;
     while (others.length < 3 && tries < 300) {
       tries++;
@@ -35194,8 +35211,8 @@ safe-buffer/index.js:
   function nextQ() {
     if (!S.st || S.st.phase !== 'play') return;
     S.st.idx = (S.st.idx || 0) + 1;
-    if (S.st.idx >= N_Q) return endGame();
-    var q = buildQ();
+    if (S.st.idx >= (S.st.total || N_Q)) return endGame();
+    var q = buildQ(S.st.idx);
     if (!q) return endGame();
     S.st.q = q; S.st.taken = null; S.st.out = {};
     S.st.qStart = Date.now(); S.st.qEndsAt = Date.now() + Q_MS;
@@ -35231,13 +35248,14 @@ safe-buffer/index.js:
   function hostStart() {
     var pool = unitPool();
     if (pool.length < 4) { toast('كلمات الوحدة قليلة — افتح وحدة فيها كلمات أكتر'); return; }
-    var q = buildQ();
-    if (!q) { toast('مش قادر أجهز سؤال من كلمات الوحدة'); return; }
+    var seq = buildSeq(pool);
+    if (seq.length < 4) { toast('مش قادر أجهز أسئلة من كلمات الوحدة'); return; }
     S.st = {
       phase: 'play', title: (window.currentUnit && window.currentUnit.title) || '',
-      idx: 0, total: N_Q, q: q, taken: null, out: {},
+      seq: seq, idx: 0, total: seq.length, q: null, taken: null, out: {},
       qStart: Date.now(), qEndsAt: Date.now() + Q_MS, players: roster()
     };
+    S.st.q = buildQ(0);
     clearInterval(loopT);
     loopT = setInterval(function () {
       if (!S.st || S.st.phase !== 'play') return;
@@ -35448,9 +35466,12 @@ safe-buffer/index.js:
     S.deadline = st.qEndsAt || (Date.now() + Q_MS);
     var left = Math.min(Q_MS, Math.max(0, S.deadline - Date.now()));
     var strip = (st.players || []).map(function (p) {
-      return '<div class="wh-p' + (p.id === MY_ID ? ' me' : '') + '"><b>' + esc(shortName(p, st.players)) + '</b>' +
-        (p.id === MY_ID ? '<i class="wh-you">أنت</i>' : '') +
-        '<span>' + fmt(p.score) + '</span></div>';
+      var got = st.taken && st.taken.pid === p.id;
+      return '<div class="wh-p' + (p.id === MY_ID ? ' me' : '') + (got ? ' scored' : '') + '">' +
+        '<b>' + esc(shortName(p, st.players)) + '</b>' +
+        (p.id === MY_ID ? '<i class="wh-you">أنت</i>' : '<i class="wh-you"> </i>') +
+        '<span>' + fmt(p.score) + '</span>' +
+        (got ? '<u class="wh-got">لقط</u>' : '') + '</div>';
     }).join('');
     var chips = (st.q.chips || []).map(function (c) {
       return '<button class="wh-chip" data-act="tap" data-word="' + esc(c.t) + '" style="left:' + c.x + '%">' + esc(c.t) + '</button>';
