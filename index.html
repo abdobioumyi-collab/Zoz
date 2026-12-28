@@ -33418,7 +33418,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282253';
+  var BUILD_ID = '12282302';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35774,6 +35774,7 @@ safe-buffer/index.js:
   function screenGate() {
     build();
     var pre = linkCode();
+    if (pre) { return screenJoinLink(pre); }
     screen('' +
       '<div class="wc-hero" style="padding-bottom:6px">' +
         '<div class="wc-kicker">لعبة جماعية بالكلمات</div>' +
@@ -35795,6 +35796,25 @@ safe-buffer/index.js:
           '<button class="wc-btn sm" data-act="join">ادخل بالكود</button>' +
         '</div>' +
         '<div class="wc-codemsg" id="whCodeMsg">' + (pre ? 'الكود ' + esc(pre) + ' — اكتب اسمك ودوس «ادخل بالكود»' : '') + '</div>' +
+      '</div>', true);
+  }
+
+  /* اللي جاي من لينك فيه كود غرفة: ميفتحش غرفة جديدة — يدخل الغرفة اللي في اللينك */
+  function screenJoinLink(code) {
+    S.pendCode = String(code || '').toUpperCase();
+    screen('' +
+      '<div class="wc-hero" style="padding-bottom:6px">' +
+        '<div class="wc-kicker">دعوة للعب</div>' +
+        '<h1 class="wc-h1">صائد الكلمات</h1>' +
+        '<div class="wc-rule"></div>' +
+        '<p class="wc-sub">انت متعزم على غرفة <b dir="ltr" style="color:#7C4DFF">' + esc(S.pendCode) + '</b><br>اكتب اسمك وهتخش على طول.</p>' +
+      '</div>' +
+      '<div class="wc-card wc-form">' +
+        '<label class="wc-label">اسمك بالإنجليزي</label>' +
+        '<input class="wc-input" id="whName" type="text" inputmode="latin" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ahmed Mohamed" value="' + esc(S.me.name) + '">' +
+        '<div style="height:12px"></div>' +
+        '<button class="wc-btn" data-act="joinlink">ادخل الغرفة</button>' +
+        '<div class="wc-codemsg" style="margin-top:12px">الكود: <b dir="ltr">' + esc(S.pendCode) + '</b> — لو مش انت المقصود <a href="#" data-act="gate" style="color:#7C4DFF;font-weight:900">افتح غرفة جديدة</a></div>' +
       '</div>', true);
   }
 
@@ -36101,6 +36121,14 @@ safe-buffer/index.js:
     }
     if (a === 'host') return doHost();
     if (a === 'join') return doJoin();
+    if (a === 'gate') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } S.pendCode = ''; return screenGate(); }
+    if (a === 'joinlink') {
+      var n = readName(); if (!n) return;
+      S.me.name = n;
+      var code2 = String(S.pendCode || linkCode() || '').trim().toUpperCase();
+      if (code2.length < 4) { toast('الكود مش صح'); return screenGate(); }
+      return joinRoom(code2);
+    }
     if (a === 'start') { if (S.net && S.net.role === 'host') hostStart(); return; }
     if (a === 'cert') return openCert();
     if (a === 'tap' || a === 'pick') return pick(b.getAttribute('data-word'), b);
