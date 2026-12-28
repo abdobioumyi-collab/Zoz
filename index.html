@@ -33338,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281339';
+  var BUILD_ID = '12281341';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35530,6 +35530,18 @@ safe-buffer/index.js:
   hook();
   setTimeout(hook, 1200);
   setTimeout(hook, 4000);
+  // أي مدخل للعبة (وحدة، درس، تبويب) بيعدي من هنا: أول ما شاشة اللعبة تفتح نعرض الاختيار
+  setInterval(function () {
+    try {
+      if (window.__whSolo) return;
+      var h = document.getElementById('whRootHost');
+      if (h && h.style.display === 'block') return;
+      var w = document.getElementById('gameWrap');
+      if (!w) return;
+      var on = String(w.className).indexOf('on') >= 0 && w.innerHTML.length > 40;
+      if (on) window.MZHunt.open();
+    } catch (e) { }
+  }, 600);
 })();
 
 </script>
