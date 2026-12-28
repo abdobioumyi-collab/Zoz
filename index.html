@@ -33371,7 +33371,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282027';
+  var BUILD_ID = '12282028';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35368,13 +35368,22 @@ safe-buffer/index.js:
     }
     if (others.length < 3) return null;
     var texts = shuffle([w.en].concat(others));
-    var lanes = shuffle([0, 1, 2, 3]);
-    var chips = texts.map(function (t, i) {
-      var isOk = String(t).toLowerCase() === String(w.en).toLowerCase();
+    /* الكلمة الصح تنزل الأول في النص، والباقي يتوزع يمين وشمال بمسافة رأسية كافية
+       عشان الكلمات الطويلة ما تغطيش بعضها */
+    var okTxt = null, others = [];
+    texts.forEach(function (t) {
+      if (String(t).toLowerCase() === String(w.en).toLowerCase()) okTxt = t; else others.push(t);
+    });
+    others = shuffle(others);
+    var ordered = (okTxt ? [okTxt] : []).concat(others);
+    var slots = [[50, 0], [24, 1.1], [76, 2.2], [50, 3.3]];
+    var chips = ordered.map(function (t, i) {
+      var slot = slots[i] || [50, 3.3];
       return {
-        t: t, ok: isOk,
-        x: Math.max(10, Math.min(90, Math.round(lanes[i] * 26 + 10 + Math.random() * 3))),  // % من عرض الصندوق
-        d: isOk ? 0 : +(0.15 + Math.random() * 0.75).toFixed(2)       // الكلمة الصح تنزل الأول
+        t: t,
+        ok: String(t).toLowerCase() === String(w.en).toLowerCase(),
+        x: slot[0],
+        d: slot[1]
       };
     });
     return { ar: w.ar, en: w.en, chips: chips, owner: (S.st && S.st.players && S.st.players[idx % S.st.players.length] ? S.st.players[idx % S.st.players.length].id : '') };
