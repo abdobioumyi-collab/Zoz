@@ -33149,7 +33149,7 @@ safe-buffer/index.js:
 
   function joinByCode() {
     var inp = root.getElementById('wcCodeIn');
-    var code = String(inp ? inp.value : '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    var code = String(inp ? inp.value : '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
     if (inp) inp.value = code;
     if (code.length < 6) { codeMsg('اكتب كود الغرفة كامل — ٦ حروف أو أرقام', 'warn'); return; }
     var nameInp = root.getElementById('wcName');
@@ -33338,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281343';
+  var BUILD_ID = '12281359';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
