@@ -32141,7 +32141,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
   /* ---------- 4) LOBBY ---------- */
   function newCode() {
     var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
-    for (var i = 0; i < 8; i++) s += A[rnd(A.length)];
+    for (var i = 0; i < 6; i++) s += A[rnd(A.length)];
     return s;
   }
 
@@ -33284,7 +33284,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12280254';
+  var BUILD_ID = '12280247';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -33347,7 +33347,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
           msLeft: Math.max(0, (S._qDeadline || 0) - Date.now()),
           turnState: S.turnState || 'answering', players: netPub() });
       } catch (e) { }
-    }, 1500);
+    }, 500);
   }
   var HB = null;
   function startHeartbeat() {
@@ -33389,19 +33389,70 @@ body.wc-game-open #wcLaunchBtn{display:none}
 
   /* ---------- صاحب الغرفة ---------- */
   function hostRoom(tries, keepCode) {
-    if (!keepCode || !ROOM_OPENED) ROOM_OPENED = Date.now();
+    tries = tries || 0;
+    if (!netOn()) { netFail('offline'); return; }
     var code = keepCode || newCode();
-    MY_ID = 'host';
     S.mode = 'friends';
-    S.net = { role: 'host', code: code, peer: null, conns: {}, ready: true, waiting: null,
-      waitTimer: null, status: 'ready', expiresAt: ROOM_OPENED + ROOM_TTL_MS };
-    S.room = { code: code, host: S.me.name, seats: 5, started: false, players: [], expiresAt: S.net.expiresAt };
+    S.net = { role: 'host', code: code, peer: null, conns: {}, ready: false, waiting: null,
+      waitTimer: null, status: 'prep', tries: tries };
+    if (!keepCode || !ROOM_OPENED) ROOM_OPENED = Date.now();
+    S.net.expiresAt = ROOM_OPENED + ROOM_TTL_MS;
+    S.room = { code: code, host: S.me.name, seats: 5, started: false, players: [],
+      expiresAt: S.net.expiresAt };
     S.players = [makeMePlayer()];
     screenLobby();
     startTtl();
-    subStart();
-    netMsg('غرفتك جاهزة — الكود متسجل ✓', 'ok');
-    try { localStorage.setItem('wc_host_room', JSON.stringify({ code: code, exp: S.net.expiresAt })); } catch (e) { }
+    /* startHeartbeat();  // معطل مؤقتًا للتشخيص */
+    netMsg('بنجهّز الغرفة…');
+    var peer;
+    try { clog('newpeer-host'); peer = new Peer(PEER_PREFIX + code, { debug: 0 }); }
+    catch (e) { netFail('offline'); return; }
+    S.net.peer = peer;
+    function mine() { return !!S.net && S.net.peer === peer; }
+
+    peer.on('open', function (id) {
+      if (!mine()) return;
+      /* لازم الـ peer id يبقى الكود بالظبط — لو PeerJS عمل id عشوائي، الكود ده مش متسجل */
+      if (String(id) !== PEER_PREFIX + code) {
+        try { peer.destroy(); } catch (x) { }
+        netMsg('الكود مش متسجل — اقفل الصفحة وافتحها تاني', 'bad');
+        if (S.net) S.net.dead = true;
+        return;
+      }
+      S.net.ready = true; S.net.status = 'ready';
+      netMsg('غرفتك جاهزة — الكود متسجل ✓', 'ok');
+      try { localStorage.setItem('wc_host_room', JSON.stringify({ code: code, exp: S.net.expiresAt })); } catch (e) { }
+    });
+
+    peer.on('error', function (e) {
+      var ty = (e && e.type) || '';
+      if (!mine()) return;
+      if (ty === 'unavailable-id') {
+        try { peer.destroy(); } catch (x) { }
+        if (tries < 4) {
+          /* الكود مايتغيرش أبدًا — نعيد المحاولة بنفس الكود */
+          netMsg('الكود محجوز — بجرب نفس الكود تاني… (' + (tries + 1) + '/5)', 'warn');
+          setTimeout(function () { hostRoom(tries + 1, code); }, 900 + tries * 700);
+        } else {
+          netMsg('الكود مشغول — اقفل الصفحة وافتحها تاني', 'bad');
+          toast('الكود مشغول — اقفل الصفحة وافتحها تاني');
+          if (S.net) S.net.dead = true;
+        }
+        return;
+      }
+      if (!S.net.ready) {
+        netFail(ty === 'network' || ty === 'server-error' || ty === 'socket-error' || ty === 'ssl-unavailable' ? 'offline' : 'peer');
+        netMsg('الغرفة مش متسجلة — فيه مشكلة في الاتصال. اقفل وافتح الغرفة تاني', 'bad');
+      }
+    });
+
+    peer.on('disconnected', function () {
+      if (!mine() || !S.net.ready) return;
+      netMsg('الاتصال بالسيرفر اتقطع — بحاول أرجع…', 'warn');
+      try { peer.reconnect(); } catch (x) { }
+    });
+
+    peer.on('connection', onHostConn);
   }
 
   function onHostConn(conn) {
@@ -33590,49 +33641,6 @@ body.wc-game-open #wcLaunchBtn{display:none}
     tickLiveRings(1);
   }
 
-  /* ---------- النقل: ntfy.sh pub/sub على HTTPS (مفيش WebRTC ولا NAT) ---------- */
-  var NTFY = 'https://ntfy.sh/';
-  var ES = null, MY_ID = null, SEQ = 0;
-  function topicOf(code) { return 'wc-' + String(code || '').toLowerCase(); }
-  function netOn() { return true; }
-  function pub(obj) {
-    try {
-      if (!S.net) return;
-      obj.from = MY_ID || 'host';
-      obj.seq = ++SEQ;
-      fetch(NTFY + topicOf(S.net.code), { method: 'POST', body: JSON.stringify(obj), headers: { 'Content-Type': 'text/plain' } });
-    } catch (e) { }
-  }
-  function subStart() {
-    try { if (ES) ES.close(); } catch (e) { }
-    try {
-      ES = new EventSource(NTFY + topicOf(S.net.code) + '/sse');
-      ES.onmessage = function (ev) {
-        try {
-          var d = JSON.parse(ev.data);
-          if (!d || !d.message) return;
-          var m = JSON.parse(d.message);
-          if (!m || !m.t) return;
-          if (m.from && MY_ID && m.from === MY_ID) return;
-          if (m.to && m.to !== MY_ID) return;
-          S.lastRx = Date.now();
-          if (S.net && S.net.role === 'host') {
-            if (!S.net.conns[m.from]) S.net.conns[m.from] = { peer: m.from, open: true };
-            onHostData(S.net.conns[m.from], m);
-          } else {
-            onPlayerData(m);
-          }
-        } catch (e) { }
-      };
-    } catch (e) { }
-  }
-  function netSend(conn, obj) { if (conn && conn.peer) obj.to = conn.peer; pub(obj); }
-  function netBroadcast(obj) { pub(obj); }
-  function connList() {
-    if (!S.net || !S.net.conns) return [];
-    return Object.keys(S.net.conns).map(function (k) { return S.net.conns[k]; });
-  }
-
   /* ---------- محرك الدور التلقائي: السيستم هو الحكم ---------- */
   function turnPlayer() { return S.players[S.turn % S.players.length]; }
   function myTurn() { var p = turnPlayer(); return !!(p && p.isMe); }
@@ -33787,8 +33795,8 @@ body.wc-game-open #wcLaunchBtn{display:none}
         netMsg('رجعت — بعيد الاتصال…', 'warn');
         S.net.peer.reconnect();
       }
-      if (isPlayerNet() && S.net && !S.net.dead) {
-        if (!S.net.conn || !S.net.conn.open) { S.net.joined = false; joinRoomNet(S.net.code); }
+      if (isPlayerNet() && S.net && !S.net.dead && S.net.joined && S.net.conn && !S.net.conn.open) {
+        joinRoomNet(S.net.code);
       }
     } catch (e) { }
   });
@@ -33842,42 +33850,87 @@ body.wc-game-open #wcLaunchBtn{display:none}
   }
 
   function joinRoomNet(code) {
+    if (!netOn()) { joinMsg('اللعب الجماعي محتاج إنترنت — اتأكد من الاتصال، وتقدر تلعب فردي عادي.', 'bad'); return; }
     code = normCode(code);
-    if (!code || code.length < 4) { joinMsg('الكود اللي في اللينك مش مظبوط — اسأل صاحبك يبعت اللينك تاني', 'bad'); return; }
-    MY_ID = MY_ID || ('p' + Math.random().toString(36).slice(2, 9));
+    if (code.length < 4) { joinMsg('الكود اللي في اللينك مش مظبوط — اسأل صاحبك يبعت اللينك تاني', 'bad'); return; }
     S.mode = 'friends';
-    S.net = { role: 'player', code: code, conn: { peer: 'host', open: true }, peer: {}, myId: MY_ID,
-      phase: 'lobby', lastChoice: -1, joined: false, dead: false };
+    S.net = { role: 'player', code: code, peer: null, conn: null, myId: null, phase: 'lobby',
+      lastChoice: -1, step: 0, tok: 0, armed: false, joined: false, dead: false };
     joinMsg('بندور على الغرفة…');
-    subStart();
-    var hello = function () {
-      if (!S.net || S.net.role !== 'player' || S.net.joined) return;
-      pub({ t: 'join', name: S.me.name, stage: S.me.stage, avatar: S.me.avatar || null,
-        symbol: S.me.symbol || null, guest: !!S.me.guest });
-    };
-    setTimeout(hello, 250);
-    clearInterval(S.joinIv);
-    S.joinIv = setInterval(hello, 3000);
-    setTimeout(function () {
-      if (S.net && S.net.role === 'player' && !S.net.joined) {
-        joinMsg(S.linkCode ? 'الغرفة مش موجودة — اتأكد إن صاحبك لسه فاتح الغرفة، واطلب منه يبعتلك اللينك الأخير'
-          : 'مش لاقي الغرفة — اتأكد من الكود والنت', 'bad');
-      }
-    }, 25000);
-  }
+    var peer;
+    try { clog('newpeer-player'); peer = new Peer(null, { debug: 0 }); }
+    catch (e) { netFail('offline'); return; }
+    S.net.peer = peer;
 
-  var REJOIN_T = null;
-  function rejoin() {
-    if (!S.net || S.net.role !== 'player' || !S.net.code) return;
-    if (REJOIN_T) return;
-    var bar = root.getElementById('wcNetBar');
-    if (bar) { bar.textContent = 'بنرجع الاتصال…'; bar.classList.add('on'); }
-    REJOIN_T = setTimeout(function () {
-      REJOIN_T = null;
-      if (!S.net || S.net.role !== 'player') return;
-      if (S.net.conn && S.net.conn.open) return;
-      joinRoomNet(S.net.code);
-    }, 2000);
+    function alive() { return !!S.net && S.net.peer === peer && !S.net.joined && !S.net.dead; }
+
+    function giveUp() {
+      if (!S.net) return;
+      S.net.dead = true;
+      joinMsg(S.linkCode
+        ? 'الغرفة مش موجودة — اتأكد إن صاحبك لسه فاتح الغرفة، واطلب منه يبعتلك اللينك الأخير'
+        : 'مش لاقي الغرفة — اتأكد من الكود والنت', 'bad');
+    }
+
+    function nextTry() {
+      if (!alive() || S.net.armed) return;
+      if (S.net.step >= JOIN_DELAYS.length) { giveUp(); return; }
+      var d = JOIN_DELAYS[S.net.step];
+      S.net.step++;
+      if (S.net.step > 1) joinMsg('بندور على الغرفة… (' + S.net.step + '/' + JOIN_DELAYS.length + ')');
+      S.net.armed = true;
+      setTimeout(function () {
+        if (!S.net) return;
+        S.net.armed = false;
+        if (alive()) tryOnce();
+      }, d);
+    }
+
+    function tryOnce() {
+      if (!alive()) return;
+      var tok = ++S.net.tok;
+      if (S.net.conn) { try { S.net.conn.close(); } catch (e) { } S.net.conn = null; }
+      var conn;
+      try { conn = peer.connect(PEER_PREFIX + code, { reliable: true }); }
+      catch (e) { nextTry(); return; }
+      S.net.conn = conn;
+      conn.on('open', function () {
+        clog('conn-open');
+        if (!alive() || tok !== S.net.tok) return;
+        S.net.joined = true;
+        joinMsg('دخلنا الغرفة…');
+        netSend(conn, { t: 'join', name: S.me.name, stage: S.me.stage,
+          avatar: S.me.avatar || null, symbol: S.me.symbol || null, guest: !!S.me.guest });
+      });
+      conn.on('data', function (m) { try { window.__rxN = (window.__rxN || 0) + 1; window.__rxT = m && m.t; } catch (x) { } try { onPlayerData(m); } catch (e) { try { window.__err = String((e && e.stack) || e).slice(0, 220); } catch (x) { } } });
+      conn.on('close', function () {
+        try { window.__gClose = 'close@' + Date.now() % 100000; } catch (x) { }
+        if (S.net && S.net.joined) playerDrop();
+        else if (alive()) nextTry();
+      });
+      conn.on('error', function (er) { try { window.__gErr = String((er && (er.type || er.message)) || er).slice(0,80); } catch (x) { } if (alive()) nextTry(); });
+      setTimeout(function () {
+        if (!S.net || tok !== S.net.tok) return;
+        if (alive()) nextTry();
+      }, 5200);
+    }
+
+    peer.on('open', function (id) {
+      if (!alive()) return;
+      S.net.myId = id;
+      nextTry();
+    });
+    peer.on('error', function (e) {
+      var ty = (e && e.type) || '';
+      if (!alive()) return;
+      if (ty === 'peer-unavailable') { nextTry(); return; }
+      if (!S.net.myId) {
+        S.net.step++;
+        if (S.net.step > 6) { giveUp(); return; }
+        joinMsg('بندور على الغرفة…');
+        setTimeout(function () { if (alive()) joinRoomNet(code); }, 1500);
+      }
+    });
   }
 
   function playerDrop() {
@@ -33904,8 +33957,6 @@ body.wc-game-open #wcLaunchBtn{display:none}
       if (m.exp) { S.net.expiresAt = m.exp; startTtl(); }
       S.players = netAdopt(m.players);
       S.net.phase = 'lobby';
-      S.net.joined = true;
-      clearInterval(S.joinIv);
       screenLobby();
       return;
     }
