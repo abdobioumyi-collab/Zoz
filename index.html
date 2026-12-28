@@ -33301,7 +33301,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12280717';
+  var BUILD_ID = '12280720';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35279,14 +35279,17 @@ safe-buffer/index.js:
       '<div class="wh-grid" id="whGrid">' + tiles + '</div>' +
       '<div class="wh-strip">' + strip + '</div>' +
       '<p class="wc-foot">اللي يلقط الكلمة الصح الأول ياخد النقط · الغلط -' + PENALTY + '</p>');
-    clearInterval(uiT);
-    uiT = setInterval(function () {
-      if (!S.st || S.st.phase !== 'play') { clearInterval(uiT); return; }
+    clearTimeout(uiT);
+    // بنقلب الرقم عند حدود الثانية بالظبط، فكل الأجهزة بتقلب في نفس اللحظة
+    (function tickClock() {
+      if (!S.st || S.st.phase !== 'play') return;
       var l = Math.min(Q_MS, Math.max(0, (S.deadline || 0) - Date.now()));
       var c = el('whClock'), b = el('whBar');
       if (c) c.textContent = Math.ceil(l / 1000) + 'ث';
       if (b) b.style.width = Math.max(0, Math.min(100, l / Q_MS * 100)) + '%';
-    }, 200);
+      var next = (l % 1000) || 1000;
+      uiT = setTimeout(tickClock, Math.max(20, next + 5));
+    })();
   }
 
   function pick(word) {
@@ -35301,7 +35304,7 @@ safe-buffer/index.js:
   }
 
   function screenEnd() {
-    clearInterval(uiT);
+    clearTimeout(uiT);
     var ranked = S.ranked || [];
     var rows = ranked.map(function (p, i) {
       return '<div class="wh-r' + (p.isMe ? ' me' : '') + '"><div class="i">' + (i + 1) + '</div>' +
