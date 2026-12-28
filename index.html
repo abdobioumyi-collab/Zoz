@@ -33418,7 +33418,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282332';
+  var BUILD_ID = '12282334';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35214,8 +35214,8 @@ safe-buffer/index.js:
     '.wh-chip.spect{pointer-events:none;filter:grayscale(.35) opacity(.75)}' +
     '.wh-lvl{margin:6px 2px 0;text-align:center;font-size:11.5px;font-weight:800;color:#6A5A8C}' +
     '.wh-lvl b{color:#7C4DFF;font-weight:900}' +
-    '.wh-cert-ov{position:fixed;inset:0;z-index:60;background:rgba(24,12,48,.55);backdrop-filter:blur(4px);' +
-      'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}' +
+    '.wh-cert-ov{position:fixed;inset:0;z-index:90;background:rgba(24,12,48,.62);backdrop-filter:blur(4px);' +
+      'display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:16px;overflow:auto}' +
     '.wh-cert-ov img{width:min(92vw,420px);max-height:64vh;object-fit:contain;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.35);background:#fff}' +
     '.wh-certbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}' +
     '.wh-certbar button{border:0;border-radius:14px;padding:11px 16px;font:900 13px Cairo,sans-serif;color:#fff;cursor:pointer;' +
@@ -35968,7 +35968,7 @@ safe-buffer/index.js:
     S.rq = qKey(st);
     var owner = st.q.owner || '';
     var mine = owner && owner === MY_ID;
-    var ownerName = mine ? 'أنت' : (nameOf(owner) || 'صاحبك');
+    var ownerName = nameOf(owner) || (mine ? String((S.me && S.me.name) || 'أنت') : 'صاحبك');
     var chips = (st.q.chips || []).map(function (c, ci) {
       var wl = String(c.t).length;
       var fs = wl >= 10 ? '12.5px' : wl >= 8 ? '14px' : '17px';
@@ -35980,9 +35980,8 @@ safe-buffer/index.js:
           '<circle class="bg" cx="20" cy="20" r="17"/>' +
           '<circle class="fg" id="whRingFg" cx="20" cy="20" r="17" transform="rotate(-90 20 20)"/>' +
         '</svg><b id="whClock">' + Math.ceil(left / 1000) + '</b></span></div>' +
-      '<div class="wh-lvl" id="whLvl">مستوى الصعوبة <b>' + (st.lvl || 1) + '</b> من ' + LV_MAX + ' · ' + Math.round((st.qMs || Q_MS) / 1000) + ' ثانية للسؤال</div>' +
       '<div class="wh-turn' + (mine ? ' me' : '') + '">' +
-        '<div class="wh-tav">' + esc(initials(mine ? S.me.name : ownerName)) + '</div>' +
+        '<div class="wh-tav">' + esc(initials(ownerName)) + '</div>' +
         '<div class="wh-ttxt"><i>' + (mine ? 'دورك انت دلوقتي' : 'دلوقتي بيلعب') + '</i>' +
         '<b>' + esc(ownerName) + '</b>' +
         '<s>' + (mine ? 'جاوب قبل الوقت ما يخلص' : 'شوف سؤاله وسيبه يجاوب') + '</s></div>' +
@@ -36101,11 +36100,13 @@ safe-buffer/index.js:
     catch (e) { toast('مقدرتش أجهز الشهادة'); return; }
     var img = '';
     try { img = cv.toDataURL('image/png'); } catch (e) { img = ''; }
-    var ov = document.getElementById('whCertOv');
+    /* لازم تترسم جوه اللعبة نفسها: الستايل بتاعها جوه الـshadow،
+       ولو اتحطت على body بتفضل تحت اللعبة ومش بتظهر */
+    var ov = root.getElementById('whCertOv');
     if (!ov) {
       ov = document.createElement('div');
       ov.id = 'whCertOv';
-      document.body.appendChild(ov);
+      root.appendChild(ov);
       ov.addEventListener('click', function (e) {
         var b = e.target.closest('[data-cact]'); if (!b) return;
         certAct(b.getAttribute('data-cact'), img, name, title, cid);
@@ -36121,7 +36122,7 @@ safe-buffer/index.js:
       '</div></div>';
   }
   function certAct(a, img, name, title, cid) {
-    var ov = document.getElementById('whCertOv');
+    var ov = root.getElementById('whCertOv');
     if (a === 'close') { if (ov) { ov.innerHTML = ''; ov.remove(); } return; }
     if (a === 'dl') {
       if (typeof window.downloadCertificate === 'function') { window.downloadCertificate('pdf'); return; }
@@ -36189,6 +36190,8 @@ safe-buffer/index.js:
     pod += '</div>';
     var rest = ranked.slice(3);
     var isHostRole = S.net && S.net.role === 'host';
+    /* الشهادة للفايز بس — اللي مكسبش ميشوفهاش */
+    var iWon = !!me && !!top && ((me.score || 0) > 0) && ((me.score || 0) >= (top.score || 0));
     screen('' +
       '<div style="height:4px"></div>' +
       '<div class="wc-kicker">النتيجة النهائية</div>' +
@@ -36205,7 +36208,10 @@ safe-buffer/index.js:
         '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#5B447F;margin-top:8px">' +
           '<span>نقطك</span><span style="color:#7C4DFF">' + fmt((me && me.score) || 0) + '</span></div>' +
       '</div>' +
-      (isHostRole ? '<div style="height:14px"></div><button class="wc-btn" data-act="start">العب تاني</button>' : ''), true);
+      '<div style="height:14px"></div>' +
+      (iWon ? '<button class="wc-btn teal" data-act="cert">شهادتي</button><div style="height:10px"></div>' : '') +
+      '<button class="wc-btn" data-act="story">انشر الستوري</button>' +
+      (isHostRole ? '<div style="height:10px"></div><button class="wc-btn ghost" data-act="start">العب تاني</button>' : ''), true);
   }
 
   function linkCode() {
@@ -36216,8 +36222,159 @@ safe-buffer/index.js:
     return location.origin + location.pathname + '#whunt=' + (code || '');
   }
 
+  /* ---------- صورة الستوري ---------- */
+  function drawHuntStory(cv) {
+    if (!cv) return;
+    var W = cv.width, H = cv.height, ctx = cv.getContext('2d');
+    var ranked = (S.ranked || []).slice(0, 5);
+    var me = (S.ranked || []).filter(function (p) { return p.isMe; })[0];
+    var bg = ctx.createLinearGradient(0, 0, W * 0.4, H);
+    bg.addColorStop(0, '#1A0B33'); bg.addColorStop(0.45, '#2B1260'); bg.addColorStop(1, '#4B1B7C');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var g1 = ctx.createRadialGradient(W * 0.85, 120, 30, W * 0.85, 120, 720);
+    g1.addColorStop(0, 'rgba(255,95,162,.40)'); g1.addColorStop(1, 'rgba(255,95,162,0)');
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+    var g2 = ctx.createRadialGradient(W * 0.1, H * 0.9, 30, W * 0.1, H * 0.9, 720);
+    g2.addColorStop(0, 'rgba(247,217,138,.26)'); g2.addColorStop(1, 'rgba(247,217,138,0)');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+    for (var i = 0; i < 130; i++) {
+      var sx = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * W;
+      var sy = (Math.sin(i * 78.233) * 12345.6789 % 1 + 1) % 1 * H;
+      var sr = 1 + ((Math.sin(i * 3.7) * 10000 % 1 + 1) % 1) * 2.2;
+      ctx.fillStyle = i % 9 === 0 ? 'rgba(247,217,138,.55)' : 'rgba(255,255,255,.35)';
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = '#F7D98A'; ctx.lineWidth = 6; ctx.strokeRect(36, 36, W - 72, H - 72);
+    ctx.strokeStyle = 'rgba(247,217,138,.45)'; ctx.lineWidth = 2; ctx.strokeRect(56, 56, W - 112, H - 112);
+    ctx.textAlign = 'center';
+    /* صورة مس زينب */
+    if (TEACHER) {
+      var im = new Image();
+      try {
+        im.onload = function () {
+          ctx.save(); ctx.beginPath(); ctx.arc(W / 2, 176, 56, 0, Math.PI * 2); ctx.clip();
+          ctx.drawImage(im, W / 2 - 56, 120, 112, 112); ctx.restore();
+          ctx.beginPath(); ctx.arc(W / 2, 176, 56, 0, Math.PI * 2);
+          ctx.strokeStyle = '#F7D98A'; ctx.lineWidth = 4; ctx.stroke();
+        };
+        im.src = TEACHER;
+      } catch (e) { }
+    }
+    ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.font = '700 30px Cairo, Arial, sans-serif';
+    ctx.fillText('منصة مس زينب التعليمية', W / 2, 300);
+    var tg = ctx.createLinearGradient(0, 330, 0, 450);
+    tg.addColorStop(0, '#FFFFFF'); tg.addColorStop(1, '#F7D98A');
+    ctx.fillStyle = tg; ctx.font = '900 104px Cairo, Arial, sans-serif';
+    ctx.fillText('صائد الكلمات', W / 2, 420);
+    var pw = 330, ph = 66, py = 480;
+    var pg = ctx.createLinearGradient(W / 2 - pw / 2, 0, W / 2 + pw / 2, 0);
+    pg.addColorStop(0, '#C89329'); pg.addColorStop(0.5, '#F7D98A'); pg.addColorStop(1, '#C89329');
+    ctx.fillStyle = pg;
+    ctx.beginPath();
+    if (ctx.roundRect) { ctx.roundRect(W / 2 - pw / 2, py, pw, ph, 33); ctx.fill(); }
+    else { ctx.fillRect(W / 2 - pw / 2, py, pw, ph); }
+    ctx.fillStyle = '#2A1B4A'; ctx.font = '900 30px Cairo, Arial, sans-serif';
+    ctx.fillText('نتيجة المباراة', W / 2, py + 45);
+    /* منصة التتويج */
+    var base = 1250;
+    var cols = [
+      { i: 1, x: W / 2 + 300, h: 150, c1: '#E8EEF6', c2: '#B9C9DA', m: '2' },
+      { i: 0, x: W / 2, h: 200, c1: '#F7D98A', c2: '#D9A62F', m: '1' },
+      { i: 2, x: W / 2 - 300, h: 118, c1: '#F0CBA8', c2: '#C08B5F', m: '3' }
+    ];
+    for (var c = 0; c < cols.length; c++) {
+      var col = cols[c], p = ranked[col.i];
+      var bw = 250, top = base - col.h;
+      var bgr = ctx.createLinearGradient(0, top, 0, base);
+      bgr.addColorStop(0, col.c1); bgr.addColorStop(1, col.c2);
+      ctx.fillStyle = bgr;
+      ctx.beginPath();
+      if (ctx.roundRect) { ctx.roundRect(col.x - bw / 2, top, bw, col.h, 18); ctx.fill(); }
+      else { ctx.fillRect(col.x - bw / 2, top, bw, col.h); }
+      ctx.fillStyle = 'rgba(42,27,74,.55)'; ctx.font = '900 40px Cairo, Arial, sans-serif';
+      ctx.fillText(col.m, col.x, base - 22);
+      if (!p) continue;
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '900 34px Cairo, Arial, sans-serif';
+      var nm = String(p.name || '');
+      ctx.fillText(nm.length > 11 ? nm.slice(0, 11) + '…' : nm, col.x, top - 92);
+      ctx.fillStyle = '#F7D98A'; ctx.font = '900 42px Cairo, Arial, sans-serif';
+      ctx.fillText(String(p.score || 0), col.x, top - 42);
+      /* دايرة الاسم */
+      ctx.beginPath(); ctx.arc(col.x, top - 152, 44, 0, Math.PI * 2);
+      ctx.fillStyle = col.i === 0 ? '#F7D98A' : 'rgba(255,255,255,.18)'; ctx.fill();
+      ctx.fillStyle = col.i === 0 ? '#2A1B4A' : '#fff'; ctx.font = '900 30px Cairo, Arial, sans-serif';
+      var ini = String(p.name || '?').trim().split(/\s+/).map(function (w2) { return w2.charAt(0); }).join('').slice(0, 2).toUpperCase();
+      ctx.fillText(ini, col.x, top - 141);
+      if (col.i === 0) {   /* تاج */
+        ctx.fillStyle = '#F7D98A';
+        ctx.beginPath();
+        ctx.moveTo(col.x - 30, top - 212); ctx.lineTo(col.x - 12, top - 232);
+        ctx.lineTo(col.x, top - 214); ctx.lineTo(col.x + 12, top - 232);
+        ctx.lineTo(col.x + 30, top - 212); ctx.closePath(); ctx.fill();
+      }
+    }
+    /* بطاقتي */
+    if (me) {
+      var y = 1420;
+      ctx.fillStyle = 'rgba(255,255,255,.10)';
+      ctx.beginPath();
+      if (ctx.roundRect) { ctx.roundRect(W / 2 - 360, y, 720, 190, 26); ctx.fill(); }
+      else { ctx.fillRect(W / 2 - 360, y, 720, 190); }
+      ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = '800 28px Cairo, Arial, sans-serif';
+      ctx.fillText('نتيجتك', W / 2, y + 52);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '900 52px Cairo, Arial, sans-serif';
+      ctx.fillText(String(me.score || 0) + ' نقطة', W / 2, y + 116);
+      ctx.fillStyle = '#F7D98A'; ctx.font = '800 26px Cairo, Arial, sans-serif';
+      ctx.fillText('لقطت ' + (me.caught || 0) + ' كلمة صح', W / 2, y + 160);
+    }
+    ctx.fillStyle = 'rgba(255,255,255,.62)'; ctx.font = '800 26px Cairo, Arial, sans-serif';
+    ctx.fillText('العب صائد الكلمات مع صحابك على منصة مس زينب', W / 2, 1720);
+    ctx.fillStyle = '#F7D98A'; ctx.font = '900 30px Cairo, Arial, sans-serif';
+    ctx.fillText('zienabmohammed.vercel.app', W / 2, 1770);
+  }
+  function storyCanvas() { return el('whStory'); }
+  function saveStory() {
+    var cv = storyCanvas(); if (!cv) return;
+    try {
+      var a = document.createElement('a');
+      a.download = 'word-hunter-story.png'; a.href = cv.toDataURL('image/png');
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('الصورة اتحفظت في الموبايل');
+    } catch (e) { toast('مش قادر أحفظ الصورة'); }
+  }
+  function shareStory() {
+    var cv = storyCanvas(); if (!cv) return;
+    var title = 'صائد الكلمات — منصة مس زينب التعليمية';
+    try {
+      cv.toBlob(function (blob) {
+        if (!blob) { saveStory(); return; }
+        var f = new File([blob], 'word-hunter-story.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) {
+          navigator.share({ files: [f], title: title, text: title }).catch(function () { });
+        } else { saveStory(); }
+      }, 'image/png');
+    } catch (e) { saveStory(); }
+  }
+  function screenStory() {
+    screen('<div class="wc-kicker">جاهزة للمشاركة</div>' +
+      '<h2 class="wc-h2" style="font-size:23px">صورة الستوري</h2>' +
+      '<p class="wc-sub">مقاس ١٠٨٠×١٩٢٠ — شاركها على واتساب أو إنستجرام.</p>' +
+      '<div class="wc-frame"><canvas id="whStory" width="1080" height="1920" style="width:100%;height:auto"></canvas></div>' +
+      '<div class="wc-row">' +
+        '<button class="wc-btn" data-act="share-story">شارك الستوري</button>' +
+        '<button class="wc-btn ghost" data-act="save-story">احفظ الصورة</button>' +
+      '</div>' +
+      '<div style="height:10px"></div>' +
+      '<button class="wc-btn sm ghost" data-act="backend">رجوع للنتيجة</button>');
+    drawHuntStory(el('whStory'));
+  }
+
   function act(a, b) {
     if (a === 'close') return close();
+    if (a === 'story') return screenStory();
+    if (a === 'share-story') return shareStory();
+    if (a === 'save-story') return saveStory();
+    if (a === 'backend') return screenEnd();
     if (a === 'solo') {
       window.__whSoloPend = 1;
       pickScope(function (unit, group) {
