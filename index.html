@@ -33418,7 +33418,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282344';
+  var BUILD_ID = '12282345';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -36115,7 +36115,7 @@ safe-buffer/index.js:
         '<div class="ch-tn">' + esc(tname) + '</div><div class="ch-bar"></div>' +
         '<div class="ch-tag">★ Champions are made one month at a time ★</div>' +
         '<div class="ch-ttl">بطل صائد الكلمات</div>' +
-        '<div class="ch-ttl2">WORD HUNTER CHAMPION · ' + ranked.length + ' PLAYERS</div>' +
+        '<div class="ch-ttl2">WORD HUNTER CHAMPION · ' + (ranked.length === 1 ? '1 PLAYER' : ranked.length + ' PLAYERS') + '</div>' +
         '<div class="ch-pa">THIS CERTIFICATE IS PROUDLY AWARDED TO</div>' +
         '<div class="ch-nm">' + esc(me.name) + '</div>' +
         '<div class="ch-ds">لأنه كسب <b>المركز ' + place + '</b> في صائد الكلمات بحصوله على <b>' + (me.caught || 0) + ' إجابة صح</b> وجمع <b>' + fmt(me.score || 0) + ' نقطة</b>.</div>' +
