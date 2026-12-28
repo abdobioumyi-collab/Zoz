@@ -31686,7 +31686,7 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 .ch-cert-wrap{width:100%;max-width:410px;margin:0 auto}
 </style>
 <style id="wcCertStyle">
-#wcCertOv{position:fixed;inset:0;z-index:2147483600}
+#wcCertOv{position:fixed;inset:0;z-index:2147483648;display:block}
 .ch-ov{position:fixed;inset:0;z-index:10090;background:rgba(15,5,25,.78);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;backdrop-filter:blur(4px)}
 .ch-cert{position:relative;width:100%;max-width:410px;margin:0 auto;animation:chPop .5s both}
 .ch-ov .ch-cert{filter:drop-shadow(0 30px 60px rgba(0,0,0,.5))}
@@ -33023,8 +33023,8 @@ safe-buffer/index.js:
     var ov = document.getElementById('wcCertOv');
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'wcCertOv';
-      /* الطبقة جوه اللعبة نفسها: لو اتحطت على body بتترسم تحت اللعبة (z-index اللعبة أعلى) */
-      (root || document.body).appendChild(ov);
+      /* فوق اللعبة: اللعبة z-index 2147483647 فالشهادة لازم تبقى أعلى منها */
+      document.body.appendChild(ov);
       ov.addEventListener('click', function (e) {
         var b = e.target.closest('[data-cact]'); if (!b) return;
         var a = b.getAttribute('data-cact');
@@ -33416,7 +33416,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282123';
+  var BUILD_ID = '12282124';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
