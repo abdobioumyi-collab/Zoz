@@ -31856,6 +31856,8 @@ body.mz-stage-open #heroPhotoWrap{display:none!important}
 #mzDock{pointer-events:none!important}
 #mzDock > *{pointer-events:auto}
 #mzDock .g.home{pointer-events:none!important}
+/* ٨) البار العايم كان بيظهر كبلوك بنفسجي فاضي على شاشة الوحدة (مفيش كلام يتحط في الليبل) */
+#mzDock.mz-dock-blank{display:none!important}
 #wordsGrid{scroll-margin-top:86px!important}
 /* قايمة الكلمات متظهرش خالص في مسار اللعب الجماعي (القاعدة لازم تكون في الصفحة مش في shadow) */
 body.whNoWords #wordsSectionWrap,
@@ -33466,7 +33468,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282151';
+  var BUILD_ID = '12282247';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -36285,8 +36287,18 @@ safe-buffer/index.js:
       document.body.classList.toggle('mz-stage-open', on);
     }
   }
-  sync(); setInterval(sync, 700);
-  document.addEventListener('click', function(){ setTimeout(sync, 350); }, true);
+  function dockSync(){
+    var d=document.getElementById('mzDock'); if(!d) return;
+    var r=d.getBoundingClientRect();
+    var av=document.getElementById('mzAv');
+    var avo=av?parseFloat(getComputedStyle(av).opacity||'1'):1;
+    var blank = r.width>300 && avo<0.2;
+    if(blank!==d.classList.contains('mz-dock-blank')) d.classList.toggle('mz-dock-blank', blank);
+  }
+  function both(){ sync(); dockSync(); }
+  both(); setInterval(both, 700);
+  document.addEventListener('click', function(){ setTimeout(both, 350); }, true);
+  window.addEventListener('scroll', function(){ setTimeout(dockSync, 120); }, {passive:true});
 })();
 </script>
 </body>
