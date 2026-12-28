@@ -33350,7 +33350,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281716';
+  var BUILD_ID = '12281720';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34967,7 +34967,7 @@ safe-buffer/index.js:
     '.wh-prompt b{font-size:23px;color:#F7D98A;line-height:1.3}' +
     '.wh-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:10px}' +
     '.wh-bar i{display:block;height:100%;background:linear-gradient(90deg,#15AFA5,#3BD07F);transition:width .25s linear}' +
-    '.wh-sky{position:relative;height:min(52vh,360px);min-height:300px;border-radius:24px;overflow:hidden;margin-top:6px;' +
+    '.wh-sky{position:relative;height:min(44vh,320px);min-height:250px;border-radius:24px;overflow:hidden;margin-top:6px;' +
       'background:linear-gradient(180deg,#8FD3FF,#DFF3FF 55%,#FFF7E0);border:3px solid #fff;box-shadow:0 0 0 2px rgba(124,77,255,.35)}' +
     '.wh-sky::before{content:"\u2601\uFE0F \u2601\uFE0F \u2601\uFE0F";position:absolute;top:2px;left:0;right:0;text-align:center;' +
       'font-size:15px;letter-spacing:26px;opacity:.55;pointer-events:none}' +
@@ -35048,13 +35048,13 @@ safe-buffer/index.js:
     '.wc-seat.host{border-color:rgba(231,181,74,.6)}' +
     '.wc-seat.empty{background:#FAF9FF;border-color:rgba(124,77,255,.22)}' +
     '.wc-seat .nm{color:#2A1B4A}' +
-    '.wc-seat .meta{color:#8E82A8}' +
+    '.wc-seat .meta{color:#7C6E96;font-size:11px;letter-spacing:0}' +
     '.wc-seat .meta2{color:#8E82A8}' +
     '.wc-seat .meta2 b{color:#7C4DFF}' +
     '.wc-av{background:linear-gradient(160deg,#EDE7FF,#DCD2FF);border-color:rgba(124,77,255,.25)}' +
     '.wc-plus{border-color:rgba(124,77,255,.3);color:#9A8CC0}' +
     '.wc-seat.empty span{color:#9A8CC0}' +
-    '.wc-crown{color:#C89329}' +
+    '.wc-crown{color:#C89329;line-height:0}' +
     '.wc-fair{background:#F1ECFF;border-color:rgba(124,77,255,.2)}' +
     '.wc-fair p{color:#5B4B7A}' +
     '.wc-fair b{color:#5B21B6}' +
@@ -35310,10 +35310,11 @@ safe-buffer/index.js:
     var texts = shuffle([w.en].concat(others));
     var lanes = shuffle([0, 1, 2, 3]);
     var chips = texts.map(function (t, i) {
+      var isOk = String(t).toLowerCase() === String(w.en).toLowerCase();
       return {
-        t: t, ok: String(t).toLowerCase() === String(w.en).toLowerCase(),
+        t: t, ok: isOk,
         x: Math.max(10, Math.min(90, Math.round(lanes[i] * 26 + 10 + Math.random() * 3))),  // % من عرض الصندوق
-        d: +(i * 1.1 + Math.random() * 0.4).toFixed(2)               // تأخير بالنزول
+        d: ok ? 0 : +(0.15 + Math.random() * 0.75).toFixed(2)         // الكلمة الصح تنزل الأول
       };
     });
     return { ar: w.ar, en: w.en, chips: chips };
@@ -35538,6 +35539,32 @@ safe-buffer/index.js:
     cb(null, null);
   }
 
+
+  function startSoloNow(unit, group) {
+    window.__whSolo = 1; window.__whSkip = 1; window.__whSoloPend = 0;
+    try { if (window.mhpApplyScope) window.mhpApplyScope(unit, group, null); } catch (e) { }
+    close();
+    setTimeout(function () {
+      try { if (window.gmEnter) window.gmEnter(); } catch (e) { }
+      setTimeout(function () {
+        try { if (window.gmStart) window.gmStart(); } catch (e) { }
+        setTimeout(function () {
+          try { var w = document.getElementById('gameWrap'); if (w) w.scrollIntoView({ block: 'center' }); } catch (e) { }
+        }, 500);
+      }, 800);
+    }, 500);
+  }
+
+  /* لو الشيت اتقفل من غير ما ينادي علينا، نكمّل احنا */
+  setInterval(function () {
+    if (!window.__whSoloPend) return;
+    if (document.getElementById('mzHuntPick')) return;
+    if (!window.__whScope) return;
+    var u = null;
+    try { u = window.currentUnit || null; } catch (e) { }
+    startSoloNow(u, null);
+  }, 700);
+
   function screenGate() {
     build();
     var pre = linkCode();
@@ -35575,7 +35602,7 @@ safe-buffer/index.js:
       var p = list[i];
       if (!p) { seats += '<div class="wc-seat empty"><div class="wc-plus">+</div><span>مكان فاضي</span></div>'; continue; }
       seats += '<div class="wc-seat' + (p.isMe ? ' me' : '') + (p.isHost ? ' host' : '') + '">' +
-        (p.isHost ? '<span class="wc-crown">👑</span>' : '') + (p.isMe ? '<span class="wc-you">أنت</span>' : '') +
+        (p.isHost ? '<span class="wc-crown"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4 3 5-6 5 6 4-3-2 10H5L3 8z"/></svg></span>' : '') + (p.isMe ? '<span class="wc-you">أنت</span>' : '') +
         '<div class="wc-av">' + esc(initials(p.name) || '🎯') + '</div>' +
         '<div class="nm">' + esc(p.name) + '</div>' +
         '<div class="meta">' + (p.isHost ? 'صاحب الغرفة' : 'لاعب') + '</div>' +
@@ -35590,7 +35617,7 @@ safe-buffer/index.js:
         : '<div class="wc-invbox" style="text-align:center"><div class="wc-codemsg">مستنيين صاحب الغرفة يبدأ…</div></div>') +
       '<div class="wc-seats" data-n="' + Math.max(2, Math.min(MAXP, list.length)) + '">' + seats + '</div>' +
       '<div class="wc-codemsg" id="whTtl"></div>' +
-      '<div class="wc-fair"><span class="ic">🎯</span><p>الكل بيشوف <b>نفس المطر</b> في نفس اللحظة. ' +
+      '<div class="wc-fair"><span class="ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></svg></span><p>الكل بيشوف <b>نفس المطر</b> في نفس اللحظة. ' +
         'أول واحد يلمس الكلمة الصح ياخدها، والباقي بيكملوا للسؤال اللي بعده.</p></div>' +
       '<div style="height:14px"></div>' +
       (isHostRole
@@ -35726,18 +35753,9 @@ safe-buffer/index.js:
   function act(a, b) {
     if (a === 'close') return close();
     if (a === 'solo') {
+      window.__whSoloPend = 1;
       pickScope(function (unit, group) {
-        window.__whSolo = 1;
-        window.__whSkip = 1;
-        try { if (window.mhpApplyScope) window.mhpApplyScope(unit, group, null); } catch (e) { }
-        close();
-        setTimeout(function () {
-          try { if (window.gmEnter) window.gmEnter(); } catch (e) { }
-          setTimeout(function () {
-            try { if (window.gmStart) window.gmStart(); } catch (e) { }
-            try { var w = document.getElementById('gameWrap'); if (w) w.scrollIntoView({ block: 'center' }); } catch (e) { }
-          }, 700);
-        }, 400);
+        startSoloNow(unit, group);
       });
       return;
     }
