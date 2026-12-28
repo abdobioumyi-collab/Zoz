@@ -32661,9 +32661,9 @@ body.wc-game-open #wcLaunchBtn{display:none}
       p.diff = Math.min(3, (p.diff || 1) + 1);
     } else {
       p.diff = Math.max(1, (p.diff || 1) - 1);
-      S.wrong.push({ en: q.word.w, ar: q.word.ar, player: p.name });
+      (S.wrong || (S.wrong = [])).push({ en: q.word.w, ar: q.word.ar, player: p.name });
     }
-    S.history.push({ player: p.name, type: q.type, ok: ok, word: q.word.w });
+    (S.history || (S.history = [])).push({ player: p.name, type: q.type, ok: ok, word: q.word.w });
     return { ok: ok, gained: gained };
   }
 
@@ -32994,7 +32994,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
   }
 
   function startMatch() {
-    S.round = 0; S.finished = false; S.wrong = []; S.asked = {};
+    S.round = 0; S.finished = false; S.wrong = []; S.history = []; S.asked = {};
     S.players.forEach(function (p) { p.score = 0; p.correct = 0; p.total = 0; p.diff = 1; });
     if (isHost()) { if (S.room) S.room.started = true; netBroadcast({ t: 'start' }); }
     if (liveOn()) { if (isHost()) autoRoundIntro(); return; }
@@ -33264,7 +33264,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12280231';
+  var BUILD_ID = '12280235';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
