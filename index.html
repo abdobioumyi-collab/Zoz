@@ -31845,6 +31845,9 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 #stageView > .controls-card{order:2;margin-top:18px}
 /* ٤) زر «الرئيسية» العايم كان بيقعد فوق كارت الكلمة — رجوع موجود في شريط الأعلى */
 #floatingBackBtn{display:none!important}
+/* ٥) الهيدر العايم كان بيغطي شريحة اسم الوحدة */
+#wordsSectionWrap{padding-top:58px!important}
+#activeUnitTitle{margin-top:6px!important}
 /* قايمة الكلمات متظهرش خالص في مسار اللعب الجماعي (القاعدة لازم تكون في الصفحة مش في shadow) */
 body.whNoWords #wordsSectionWrap,
 body.whNoWords #wordsGrid,
@@ -33454,7 +33457,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282137';
+  var BUILD_ID = '12282138';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
