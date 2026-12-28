@@ -33338,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281321';
+  var BUILD_ID = '12281328';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -33724,7 +33724,7 @@ safe-buffer/index.js:
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (AC) { WC_AC = WC_AC || new AC(); if (WC_AC.state === 'suspended') WC_AC.resume(); }
-      if (window.speechSynthesis) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); }
+      /* مفيش أي صوت جهاز — العدّ من الملفات المسجلة بس */
     } catch (e) { }
   }
   function speak(txt) {
