@@ -33371,7 +33371,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282112';
+  var BUILD_ID = '12282115';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35142,6 +35142,7 @@ safe-buffer/index.js:
     '.wh-turn b{font-weight:900}' +
     '.wh-chip.spect{pointer-events:none;filter:grayscale(.35) opacity(.75)}' +
     '.wh-lvl{margin:6px 2px 0;text-align:center;font-size:11.5px;font-weight:800;color:#6A5A8C}' +
+    'body.whNoWords #wordsSectionWrap,body.whNoWords #wordsGrid{display:none!important;visibility:hidden!important}' +
     '.wh-lvl b{color:#7C4DFF;font-weight:900}' +
     '.wh-cert-ov{position:fixed;inset:0;z-index:60;background:rgba(24,12,48,.55);backdrop-filter:blur(4px);' +
       'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}' +
@@ -35688,6 +35689,7 @@ safe-buffer/index.js:
     window.__whSolo = 1; window.__whSkip = 1; window.__whSoloPend = 0; window.__whSoloRun = 1;
     close();
     showStageView();
+    hideWords(false);
     if (apply) { try { if (window.mhpApplyScope) window.mhpApplyScope(unit, group, null); } catch (e) { } }
     setTimeout(function () {
       showStageView();
@@ -36041,7 +36043,9 @@ safe-buffer/index.js:
     if (a === 'friends') {
       pickScope(function (unit, group) {
         window.__whSkip = true;
-        if (window.mhpApplyScope) window.mhpApplyScope(unit, group, function () { screenGate(); });
+        /* قايمة الكلمات متترسمش ولا لثانية في مسار اللعب الجماعي */
+        hideWords(true);
+        if (window.mhpApplyScope) window.mhpApplyScope(unit, group, function () { hideWords(true); screenGate(); });
         else screenGate();
       });
       return;
@@ -36091,8 +36095,13 @@ safe-buffer/index.js:
     if (preCode || linkCode()) { screenGate(); var c0 = el('whCode'); if (c0 && (preCode || linkCode())) c0.value = preCode || linkCode(); }
     else screenChoice();
   }
+  function hideWords(on) {
+    try { document.body.classList.toggle('whNoWords', !!on); } catch (e) { }
+  }
+
   function close() {
     window.__whSkip = true;   // المستخدم قفل الطبقة — مانفتحهاش تاني لوحده
+    hideWords(false);
     netClose();
     if (host) host.style.display = 'none';
     try { if (String(location.hash).indexOf('whunt=') >= 0) history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
