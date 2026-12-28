@@ -32788,6 +32788,7 @@ safe-buffer/index.js:
 
   function podiumHTML() {
     var r = S.ranked;
+    var tieTop = r.length > 1 && ((r[1].score || 0) === (r[0].score || 0));
     var order = [1, 0, 2]; // 2nd, 1st, 3rd
     var classes = ['p2', 'p1', 'p3'], medals = ['2', '1', '3'];
     var out = '<div class="wc-podium">';
@@ -32795,7 +32796,7 @@ safe-buffer/index.js:
       var p = r[idx];
       if (!p) { out += '<div class="wc-pod ' + classes[i] + '"><div class="bar">' + (idx + 1) + '</div></div>'; return; }
       out += '<div class="wc-pod ' + classes[i] + '">' +
-        '<div class="av">' + (idx === 0 ? '<span class="crown">' + ico('crown') + '</span>' : '') +
+        '<div class="av">' + (idx === 0 && !tieTop ? '<span class="crown">' + ico('crown') + '</span>' : '') +
           (p.avatar ? '<img src="' + esc(p.avatar) + '" alt="">' : esc(initials(p.name) || '🎯')) + '</div>' +
         '<div class="nm">' + esc(p.name) + '</div>' +
         '<div class="pt">' + fmt(p.score) + '</div>' +
@@ -33300,7 +33301,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12280354';
+  var BUILD_ID = '12280356';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
