@@ -33364,7 +33364,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281940';
+  var BUILD_ID = '12281941';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35802,22 +35802,40 @@ safe-buffer/index.js:
   function screenEnd() {
     clearTimeout(uiT);
     var ranked = S.ranked || [];
-    var rows = ranked.map(function (p, i) {
-      return '<div class="wh-r' + (p.isMe ? ' me' : '') + '"><div class="i">' + (i + 1) + '</div>' +
-        '<div class="n">' + esc(p.name) + (p.isMe ? ' (أنت)' : '') + '</div>' +
-        '<div class="s">' + fmt(p.score) + '</div></div>';
-    }).join('');
+    var me = ranked.filter(function (p) { return p.isMe; })[0] || ranked[0];
     var top = ranked[0];
-    var mine = ranked.filter(function (p) { return p.isMe; })[0];
     var tieTop = ranked.length > 1 && ((ranked[1].score || 0) === (top.score || 0));
-    var head = !top ? 'خلصت الجولة'
-      : tieTop ? 'تعادل!'
-      : (mine && mine === top ? 'كسبت!' : 'مبروك يا ' + esc(firstName(top.name)) + '!');
+    var head = !top ? 'خلصت الجولة' : tieTop ? 'تعادل!' : (me && me === top ? 'كسبت المباراة!' : 'مبروك يا ' + esc(firstName(top.name)) + '!');
+    var order = [1, 0, 2], cls = ['p2', 'p1', 'p3'], medal = ['2', '1', '3'];
+    var pod = '<div class="wc-podium">';
+    order.forEach(function (idx, i) {
+      var p = ranked[idx];
+      if (!p) { pod += '<div class="wc-pod ' + cls[i] + '"><div class="bar">' + (idx + 1) + '</div></div>'; return; }
+      pod += '<div class="wc-pod ' + cls[i] + '">' +
+        '<div class="av">' + (idx === 0 && !tieTop ? '<span class="crown"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 8l4 3 5-6 5 6 4-3-2 11H5L3 8z"/></svg></span>' : '') +
+        esc(initials(p.name) || '?') + '</div>' +
+        '<div class="nm">' + esc(p.name) + '</div>' +
+        '<div class="pt">' + fmt(p.score) + '</div>' +
+        '<div class="bar">' + medal[i] + '</div></div>';
+    });
+    pod += '</div>';
+    var rest = ranked.slice(3);
     var isHostRole = S.net && S.net.role === 'host';
     screen('' +
-      '<div class="wc-kicker" style="text-align:center">النتيجة النهائية</div>' +
-      '<h2 class="wc-h2" style="text-align:center;font-size:26px">' + head + '</h2>' +
-      '<div class="wh-rank">' + rows + '</div>' +
+      '<div style="height:4px"></div>' +
+      '<div class="wc-kicker">النتيجة النهائية</div>' +
+      '<h2 class="wc-h2" style="font-size:26px">' + head + '</h2>' +
+      pod +
+      (rest.length ? '<div class="wc-rest">' + rest.map(function (p) {
+        return '<div class="r"><div class="nm">' + esc(p.name) + '<div class="cr">' + (p.caught || 0) + ' صح</div></div>' +
+          '<div class="pt">' + fmt(p.score) + '</div></div>';
+      }).join('') + '</div>' : '') +
+      '<div class="wc-glass" style="margin-top:12px">' +
+        '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#5B447F">' +
+          '<span>إجاباتك الصح</span><span style="color:#7C4DFF">' + ((me && me.caught) || 0) + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#5B447F;margin-top:8px">' +
+          '<span>نقطك</span><span style="color:#7C4DFF">' + fmt((me && me.score) || 0) + '</span></div>' +
+      '</div>' +
       '<div style="height:14px"></div>' +
       (isHostRole
         ? '<button class="wc-btn" data-act="start">العب تاني</button>'
