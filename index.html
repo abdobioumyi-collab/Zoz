@@ -33371,7 +33371,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282028';
+  var BUILD_ID = '12282112';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35000,6 +35000,11 @@ safe-buffer/index.js:
   var MAXP = 5;
   var N_Q = 20;                      // عدد الأسئلة في الجولة
   var Q_MS = 9000;                   // وقت كل سؤال (الكلمة بتنزل فيهم)
+  var LV_MAX = 5;                    // درجات الصعوبة
+  /* كل درجة أسرع ثانية، وبحد أدنى ٥ ثواني */
+  function qMsFor(lvl) { return Math.max(5000, Q_MS - (Math.max(1, Math.min(LV_MAX, lvl)) - 1) * 1000); }
+  /* الكلمة تقطع الصندوق في وقت السؤال نفسه */
+  function fallFor(lvl) { return Math.max(4.5, qMsFor(lvl) / 1000 * 1.08); }
   var FALL_S = 8;                    // الكلمة بتقطع الصندوق في كام ثانية
   var BASE = 100, BONUS = 50, PENALTY = 25;
 
@@ -35136,6 +35141,16 @@ safe-buffer/index.js:
     '.wh-turn.me{background:linear-gradient(135deg,#7C4DFF,#FF5FA2);color:#fff;border-color:transparent}' +
     '.wh-turn b{font-weight:900}' +
     '.wh-chip.spect{pointer-events:none;filter:grayscale(.35) opacity(.75)}' +
+    '.wh-lvl{margin:6px 2px 0;text-align:center;font-size:11.5px;font-weight:800;color:#6A5A8C}' +
+    '.wh-lvl b{color:#7C4DFF;font-weight:900}' +
+    '.wh-cert-ov{position:fixed;inset:0;z-index:60;background:rgba(24,12,48,.55);backdrop-filter:blur(4px);' +
+      'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}' +
+    '.wh-cert-ov img{width:min(92vw,420px);max-height:64vh;object-fit:contain;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.35);background:#fff}' +
+    '.wh-certbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}' +
+    '.wh-certbar button{border:0;border-radius:14px;padding:11px 16px;font:900 13px Cairo,sans-serif;color:#fff;cursor:pointer;' +
+      'background:linear-gradient(135deg,#7C4DFF,#FF5FA2);box-shadow:0 8px 18px rgba(124,77,255,.35)}' +
+    '.wh-certbar button.alt{background:#fff;color:#4A2A8F;box-shadow:0 6px 14px rgba(74,42,143,.18)}' +
+    '.wh-certbar button:active{transform:scale(.96)}' +
     '.wh-p.cur{border-color:#7C4DFF;box-shadow:0 0 0 2px rgba(124,77,255,.35)}' +
     /* شاشة النتيجة */
     '.wh-r{background:#fff;border:1px solid rgba(124,77,255,.16);box-shadow:0 8px 18px rgba(91,68,127,.08)}' +
@@ -35325,6 +35340,39 @@ safe-buffer/index.js:
     try { if (typeof window.gmDiff === 'function') return Number(window.gmDiff(w, pool, {})) || 0; } catch (e) { }
     return String(w.en).length;
   }
+  /* خمس درجات صعوبة: بنرتب كلمات الوحدة بدرجة gmDiff وبنقسمهم خمس شرائح متساوية */
+  function buildBands(pool) {
+    var arr = pool.map(function (w) { return { en: w.en, ar: w.ar, d: difficulty(w, pool) }; })
+      .sort(function (a, b) { return a.d - b.d; });
+    var bands = [[], [], [], [], []], n = arr.length;
+    for (var i = 0; i < n; i++) {
+      var lvl = Math.min(LV_MAX, 1 + Math.floor(i * LV_MAX / n));
+      arr[i].lvl = lvl;
+      bands[lvl - 1].push(arr[i]);
+    }
+    return bands;
+  }
+  /* اختيار كلمة الدرجة الحالية، ولو خلصت نوسّع للدرجة اللي جنبها */
+  function pickWord(pool) {
+    var st = S.st;
+    if (!st || !st.bands || !st.bands.length) return pool[rnd(pool.length)];
+    var used = st.used || (st.used = {});
+    var lvl = st.lvl || 1;
+    for (var step = 0; step < LV_MAX; step++) {
+      var L = lvl + step;
+      if (L > LV_MAX) L = lvl - (L - LV_MAX);
+      if (L < 1) continue;
+      var band = (st.bands[L - 1] || []).filter(function (w) { return !used[String(w.en).toLowerCase()]; });
+      if (band.length) {
+        var pick2 = band[rnd(band.length)];
+        used[String(pick2.en).toLowerCase()] = 1;
+        return { en: pick2.en, ar: pick2.ar, lvl: L };
+      }
+    }
+    st.used = {};
+    return pool[rnd(pool.length)];
+  }
+
   /* تسلسل الجولة: أسهل كلمة الأول، وكل ما اللاعب يجاوب صح اللي بعدها أصعب */
   function buildSeq(pool) {
     var arr = pool.slice().sort(function (a, b) { return difficulty(a, pool) - difficulty(b, pool); });
@@ -35345,8 +35393,7 @@ safe-buffer/index.js:
   function buildQ(idx) {
     var pool = unitPool();
     if (pool.length < 4) return null;
-    var seq = (S.st && S.st.seq) || [];
-    var w = seq[idx] || pool[rnd(pool.length)];
+    var w = pickWord(pool);
     var others = [], tries = 0;
     while (others.length < 3 && tries < 300) {
       tries++;
@@ -35398,7 +35445,8 @@ safe-buffer/index.js:
     if (!q) return endGame();
     S.qLock = false;
     S.st.q = q; S.st.taken = null; S.st.out = {};
-    S.st.qStart = Date.now(); S.st.qEndsAt = Date.now() + Q_MS;
+    S.st.qMs = qMsFor(S.st.lvl || 1); S.st.fall = fallFor(S.st.lvl || 1);
+    S.st.qStart = Date.now(); S.st.qEndsAt = Date.now() + S.st.qMs;
     hostState();
   }
 
@@ -35418,6 +35466,9 @@ safe-buffer/index.js:
       var gained = BASE + Math.round(BONUS * (left / Q_MS));
       p.score = (p.score || 0) + gained; p.caught = (p.caught || 0) + 1;
       S.st.taken = { word: chip.t, pid: pid, name: p.name };
+      /* إجابتين صح ورا بعض = درجة أصعب، والغلط ينزّل درجة */
+      S.st.streak = (S.st.streak || 0) + 1;
+      if (S.st.streak >= 2 && (S.st.lvl || 1) < LV_MAX) { S.st.lvl = (S.st.lvl || 1) + 1; S.st.streak = 0; }
       pub({ t: 'hit', word: chip.t, pid: pid, ok: true, gained: gained, players: roster() });
       try {
         var ns = root.querySelectorAll('.wh-chip');
@@ -35430,6 +35481,7 @@ safe-buffer/index.js:
     } else {
       if (!S.st.out) S.st.out = {};
       S.st.out[pid] = 1;
+      S.st.lvl = Math.max(1, (S.st.lvl || 1) - 1); S.st.streak = 0;
       pub({ t: 'miss', pid: pid, word: chip.t });
       hostState();
     }
@@ -35444,7 +35496,9 @@ safe-buffer/index.js:
     S.st = {
       phase: 'play', title: (window.currentUnit && window.currentUnit.title) || '',
       seq: seq, idx: 0, turn: 0, total: seq.length, q: null, taken: null, out: {},
-      qStart: Date.now(), qEndsAt: Date.now() + Q_MS, players: roster()
+      bands: buildBands(pool), lvl: 1, streak: 0, used: {},
+      qMs: qMsFor(1), fall: fallFor(1),
+      qStart: Date.now(), qEndsAt: Date.now() + qMsFor(1), players: roster()
     };
     S.st.q = buildQ(0);
     clearInterval(loopT);
@@ -35721,6 +35775,7 @@ safe-buffer/index.js:
       '<div class="wc-fair"><span class="ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></svg></span><p>الكل بيشوف <b>نفس المطر</b> في نفس اللحظة. ' +
         'أول واحد يلمس الكلمة الصح ياخدها، والباقي بيكملوا للسؤال اللي بعده.</p></div>' +
       '<div style="height:14px"></div>' +
+      '<button class="wc-btn" data-act="cert" style="margin-bottom:10px">🎓 شهادتي</button>' +
       (isHostRole
         ? (list.length >= 2
             ? '<button class="wc-btn" data-act="start">ابدأ الجولة · ' + list.length + ' لاعبين</button>'
@@ -35751,6 +35806,7 @@ safe-buffer/index.js:
     screen('' +
       '<div class="wh-head"><span class="wc-kicker" style="margin:0">سؤال ' + ((st.idx || 0) + 1) + ' من ' + (st.total || N_Q) + '</span>' +
         '<span class="wc-chip gold" id="whClock">' + Math.ceil(left / 1000) + 'ث</span></div>' +
+      '<div class="wh-lvl" id="whLvl">مستوى الصعوبة <b>' + (st.lvl || 1) + '</b> من ' + LV_MAX + ' · ' + Math.round((st.qMs || Q_MS) / 1000) + ' ثانية للسؤال</div>' +
       '<div class="wh-turn' + (mine ? ' me' : '') + '">دور <b>' + esc(ownerName) + '</b>' + (mine ? ' — جاوب انت' : ' — شوف سؤاله وبس') + '</div>' +
       '<div class="wh-prompt"><small>اختار الكلمة الإنجليزي اللي معناها</small><b>' + esc(st.q.ar || '') + '</b></div>' +
       '<div class="wh-sky" id="whSky">' + chips + '</div>' +
@@ -35799,7 +35855,7 @@ safe-buffer/index.js:
       var nodes = box.querySelectorAll('.wh-chip');
       for (var i = 0; i < chips.length && i < nodes.length; i++) {
         var c = chips[i], n = nodes[i];
-        var pct = (el2 - c.d) / FALL_S;                 // 0 = أول الصندوق، 1 = آخره
+        var pct = (el2 - c.d) / ((S.st && S.st.fall) || FALL_S);   // 0 = أول الصندوق، 1 = آخره
         if (pct < 0 || pct > 1) { n.style.opacity = '0'; continue; }
         var bh = box.clientHeight || 400, ch = n.offsetHeight || 34;
         var room = Math.max(0, bh - ch);
@@ -35827,6 +35883,93 @@ safe-buffer/index.js:
       S.st.out[MY_ID] = 1;
       if (elx) elx.classList.add('bad');
       toast('الكلمة دي مش المطلوبة');
+    }
+  }
+
+  function unitTitleNow() {
+    try {
+      if (window.currentUnit && window.currentUnit.title) return String(window.currentUnit.title);
+      if (S.st && S.st.title) return String(S.st.title);
+    } catch (e) { }
+    return '';
+  }
+  function certName() {
+    var me = (S.ranked || []).filter(function (p) { return p.isMe; })[0] || (S.ranked || [])[0];
+    return String((S.me && S.me.name) || (me && me.name) || '').trim();
+  }
+  function certIdNow() {
+    if (!S.certId) S.certId = 'CERT-WORDMASTER-' + String(Date.now()).slice(-6) + '-' + new Date().getFullYear();
+    return S.certId;
+  }
+  /* شهادة صائد الكلمات: بنستخدم شهادة المنصة نفسها (نوع wordmaster) */
+  function openCert() {
+    var name = certName(), title = unitTitleNow(), cid = certIdNow();
+    var cv = document.getElementById('certCanvas');
+    if (!cv || typeof window.drawCertificate !== 'function') { toast('الشهادة مش متاحة دلوقتي'); return; }
+    try { window.drawCertificate(name, '', title, 0, 0, 0, cid, 'wordmaster'); }
+    catch (e) { toast('مقدرتش أجهز الشهادة'); return; }
+    var img = '';
+    try { img = cv.toDataURL('image/png'); } catch (e) { img = ''; }
+    var ov = document.getElementById('whCertOv');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'whCertOv';
+      document.body.appendChild(ov);
+      ov.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-cact]'); if (!b) return;
+        certAct(b.getAttribute('data-cact'), img, name, title, cid);
+      });
+    }
+    ov.innerHTML = '<div class="wh-cert-ov">' +
+      (img ? '<img src="' + img + '" alt="شهادة">' : '<div class="wc-sub">الشهادة مش جاهزة</div>') +
+      '<div class="wh-certbar">' +
+        '<button type="button" data-cact="dl">تحميل الشهادة</button>' +
+        '<button type="button" class="alt" data-cact="wa">واتساب</button>' +
+        '<button type="button" class="alt" data-cact="save">حفظ في حسابي</button>' +
+        '<button type="button" class="alt" data-cact="close">إغلاق</button>' +
+      '</div></div>';
+  }
+  function certAct(a, img, name, title, cid) {
+    var ov = document.getElementById('whCertOv');
+    if (a === 'close') { if (ov) { ov.innerHTML = ''; ov.remove(); } return; }
+    if (a === 'dl') {
+      if (typeof window.downloadCertificate === 'function') { window.downloadCertificate('pdf'); return; }
+      var link = document.createElement('a');
+      link.download = 'word-hunter-certificate.png'; link.href = img; link.click();
+      return;
+    }
+    if (a === 'wa') {
+      var txt = 'شهادة صائد الكلمات — ' + name + (title ? ' · ' + title : '');
+      var go = function () {
+        var u = 'https://wa.me/?text=' + encodeURIComponent(txt);
+        try { window.open(u, '_blank'); } catch (e) { }
+      };
+      if (img && navigator.canShare) {
+        try {
+          var cv = document.getElementById('certCanvas');
+          cv.toBlob(function (blob) {
+            if (!blob) { go(); return; }
+            var f = new File([blob], 'certificate.png', { type: 'image/png' });
+            if (navigator.canShare({ files: [f] })) {
+              navigator.share({ files: [f], text: txt }).catch(go);
+            } else { go(); }
+          }, 'image/png');
+          return;
+        } catch (e) { }
+      }
+      go();
+      return;
+    }
+    if (a === 'save') {
+      var st = window.myStudent;
+      var uid = (window.currentUnit && window.currentUnit.id) || null;
+      if (!st || !st.phone) { toast('سجّل دخولك بحسابك على المنصة الأول عشان الشهادة تتحفظ'); return; }
+      if (typeof window.logCertificate !== 'function') { toast('الحفظ مش متاح دلوقتي'); return; }
+      toast('بنحفظ الشهادة في حسابك…');
+      Promise.resolve(window.logCertificate(st.phone, name, 'wordmaster', cid, uid)).then(function (ok) {
+        toast(ok ? '✅ الشهادة اتحفظت في حسابك' : 'المنصة رفضت الحفظ — لازم تكون خلّصت كلمات الوحدة الأول');
+      }).catch(function () { toast('مقدرتش أحفظ الشهادة'); });
+      return;
     }
   }
 
@@ -35872,6 +36015,7 @@ safe-buffer/index.js:
           '<span>نقطك</span><span style="color:#7C4DFF">' + fmt((me && me.score) || 0) + '</span></div>' +
       '</div>' +
       '<div style="height:14px"></div>' +
+      '<button class="wc-btn" data-act="cert" style="margin-bottom:10px">🎓 شهادتي</button>' +
       (isHostRole
         ? '<button class="wc-btn" data-act="start">العب تاني</button>'
         : '<div class="wc-btn" style="opacity:.6;pointer-events:none">استنى صاحب الغرفة يبدأ جولة جديدة</div>'), true);
@@ -35905,6 +36049,7 @@ safe-buffer/index.js:
     if (a === 'host') return doHost();
     if (a === 'join') return doJoin();
     if (a === 'start') { if (S.net && S.net.role === 'host') hostStart(); return; }
+    if (a === 'cert') return openCert();
     if (a === 'tap' || a === 'pick') return pick(b.getAttribute('data-word'), b);
     if (a === 'copy') {
       try { navigator.clipboard.writeText(inviteURL(S.net && S.net.code)); toast('اتنسخ اللينك ✅'); } catch (e) { toast('مش قادر أنسخ'); }
