@@ -31991,7 +31991,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
   function shellHTML() {
     return '' +
       '<style>' + FONT_CSS + '</style>' +
-      '<style>/* ===== تحدي الكلمات — لعبة منصة مس زينب التعليمية =====\n   كل الأنماط محصورة داخل shadow root اللعبة، فمفيش أي تعارض مع المنصة. */\n:host{all:initial}\n*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n.wc-app{\n  --navy-900:#061626; --navy-800:#0A2036; --navy-700:#0D2B45; --navy-600:#123A5A;\n  --teal:#15AFA5; --teal-deep:#0C8C86; --teal-soft:#E6F7F5;\n  --gold:#E7B54A; --gold-2:#F7D98A; --gold-deep:#C89329;\n  --paper:#F7F9FC; --ink:#0F2033; --ink-soft:#4A5D72; --muted:#7C8CA0;\n  --line:rgba(10,32,54,.10); --ok:#18A97B; --bad:#E05561;\n  --r-lg:26px; --r-md:20px; --r-sm:14px;\n  --shadow:0 20px 44px rgba(3,14,26,.34);\n  position:fixed; inset:0; z-index:2147483000; display:flex; flex-direction:column;\n  font-family:\'Cairo\',system-ui,-apple-system,\'Segoe UI\',Tahoma,sans-serif;\n  color:#fff; direction:rtl; overflow:hidden;\n  background:\n    radial-gradient(120% 70% at 100% 0%, rgba(21,175,165,.30) 0%, rgba(21,175,165,0) 55%),\n    radial-gradient(100% 60% at 0% 100%, rgba(231,181,74,.16) 0%, rgba(231,181,74,0) 60%),\n    linear-gradient(168deg,#061626 0%,#0A2036 42%,#0B3040 78%,#0C3A46 100%);\n  -webkit-font-smoothing:antialiased;\n}\n.wc-app[hidden]{display:none}\n.wc-glow{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none}\n.wc-glow.a{width:280px;height:280px;top:-90px;left:-70px;background:rgba(21,175,165,.35)}\n.wc-glow.b{width:240px;height:240px;bottom:-110px;right:-80px;background:rgba(231,181,74,.22)}\n\n/* ---------- shell ---------- */\n.wc-top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;\n  gap:10px;padding:14px 16px 6px;flex:none}\n.wc-brand{display:flex;align-items:center;gap:9px;min-width:0}\n.wc-mz{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;overflow:hidden;\n  background:linear-gradient(150deg,var(--gold-2),var(--gold-deep));color:#0A2036;\n  font-family:\'Cairo\',sans-serif;font-weight:900;font-size:14px;letter-spacing:.5px;\n  box-shadow:0 6px 16px rgba(231,181,74,.35), inset 0 1px 0 rgba(255,255,255,.6)}\n.wc-brand b{display:block;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.72);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.wc-brand i{display:block;font-size:13.5px;font-weight:800;font-style:normal;color:#fff;line-height:1.3}\n.wc-x{width:38px;height:38px;flex:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);\n  color:#fff;border-radius:50%;font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer;\n  transition:transform .18s, background .18s}\n.wc-x:active{transform:scale(.92);background:rgba(255,255,255,.16)}\n\n.wc-body{position:relative;z-index:4;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;\n  -webkit-overflow-scrolling:touch;padding:0 16px calc(18px + env(safe-area-inset-bottom,0px))}\n.wc-screen{display:none;animation:wcIn .34s cubic-bezier(.19,1,.22,1) both;padding-top:6px;min-height:100%;flex-direction:column}\n.wc-screen.on{display:flex}\n.wc-screen.center{justify-content:center;padding-bottom:10px}\n@keyframes wcIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}\n\n/* ---------- typography ---------- */\n.wc-kicker{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:rgba(255,255,255,.55);text-align:center;margin:6px 0 2px}\n.wc-h1{font-size:34px;font-weight:900;line-height:1.25;text-align:center;margin:2px 0 0;\n  background:linear-gradient(180deg,#FFFFFF 30%,#F7D98A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;\n  filter:drop-shadow(0 6px 18px rgba(231,181,74,.18))}\n.wc-h2{font-size:22px;font-weight:900;line-height:1.4;text-align:center;margin:0;color:#fff}\n.wc-sub{font-size:13px;line-height:1.85;text-align:center;color:rgba(255,255,255,.66);margin:10px auto 0;max-width:320px}\n.wc-rule{width:56px;height:3px;border-radius:99px;margin:14px auto 0;\n  background:linear-gradient(90deg,var(--gold-deep),var(--gold-2),var(--gold-deep))}\n\n/* ---------- card ---------- */\n.wc-card{background:#fff;color:var(--ink);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow);\n  border:1px solid rgba(255,255,255,.6)}\n.wc-card.tight{padding:14px}\n.wc-glass{background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);border-radius:var(--r-md);\n  padding:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}\n.wc-label{font-size:12px;font-weight:800;color:var(--ink-soft);margin:0 0 8px;display:flex;align-items:center;gap:6px}\n\n/* ---------- input ---------- */\n.wc-input{width:100%;height:56px;border-radius:16px;border:1.5px solid #E3E9F1;background:#F8FAFD;\n  padding:0 14px;font-family:\'Cairo\',sans-serif;font-size:17px;font-weight:800;color:var(--ink);\n  text-align:center;direction:ltr;letter-spacing:.3px;transition:border-color .2s, background .2s, box-shadow .2s}\n.wc-input::placeholder{color:#AEBBCB;font-weight:700;letter-spacing:0}\n.wc-input:focus{outline:none;border-color:var(--teal);background:#fff;box-shadow:0 0 0 4px rgba(21,175,165,.12)}\n.wc-input.bad{border-color:var(--bad);background:#FFF6F6;box-shadow:0 0 0 4px rgba(224,85,97,.10)}\n.wc-hint{font-size:11.5px;line-height:1.8;color:var(--muted);margin:9px 2px 0;display:flex;gap:6px;align-items:flex-start}\n.wc-hint b{color:var(--ink-soft)}\n.wc-err{display:none;font-size:12px;font-weight:800;color:var(--bad);margin:9px 2px 0;line-height:1.7}\n.wc-err.on{display:block;animation:wcShake .32s}\n@keyframes wcShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}\n\n/* ---------- buttons ---------- */\n.wc-btn{width:100%;height:54px;border:0;border-radius:99px;font-family:\'Cairo\',sans-serif;font-size:16px;\n  font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;\n  background:linear-gradient(135deg,var(--gold-2),var(--gold) 55%,var(--gold-deep));color:#0A2036;\n  box-shadow:0 14px 26px rgba(231,181,74,.28), inset 0 1px 0 rgba(255,255,255,.55);\n  transition:transform .16s, box-shadow .16s, filter .16s;letter-spacing:.2px}\n.wc-btn:active{transform:scale(.975)}\n.wc-btn:disabled{filter:grayscale(.5) brightness(.92);opacity:.55;cursor:not-allowed;box-shadow:none}\n.wc-btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.26);box-shadow:none;font-weight:800}\n.wc-btn.teal{background:linear-gradient(135deg,#2BC6BA,var(--teal) 60%,var(--teal-deep));color:#04231F;\n  box-shadow:0 14px 26px rgba(21,175,165,.28), inset 0 1px 0 rgba(255,255,255,.4)}\n.wc-btn.sm{height:44px;font-size:13.5px;border-radius:99px}\n.wc-btn.plain{background:#F1F5FA;color:var(--ink);box-shadow:none;border:1px solid #E3E9F1}\n.wc-row{display:flex;gap:10px}\n.wc-row>*{flex:1}\n\n/* ---------- entry ---------- */\n.wc-hero{position:relative;margin:10px auto 0;text-align:center}\n.wc-swords{width:66px;height:66px;margin:0 auto 10px;border-radius:21px;display:grid;place-items:center;color:#F7D98A;\n  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));\n  border:1px solid rgba(255,255,255,.18);box-shadow:0 16px 30px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.25)}\n.wc-swords .wc-ico{width:32px;height:32px}\n.wc-logobox{background:none;border:0;box-shadow:none;width:74px;height:74px;border-radius:0}\n.wc-logobox svg{width:74px;height:74px;display:block;border-radius:22px}\n.wc-chips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:14px 0 0}\n.wc-chip{font-size:10.5px;font-weight:800;padding:6px 11px;border-radius:99px;color:rgba(255,255,255,.82);\n  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14)}\n.wc-chip.gold{color:#F7D98A;border-color:rgba(231,181,74,.4);background:rgba(231,181,74,.12)}\n.wc-codebox{margin-top:12px}\n.wc-codelab{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:var(--ink-soft);margin-bottom:9px}\n.wc-codelab .wc-ico{width:15px;height:15px;color:var(--teal-deep);flex:none}\n.wc-coderow{display:flex;gap:9px;align-items:stretch}\n.wc-codeinp{flex:1;min-width:0;height:46px;font-size:17px;font-weight:900;letter-spacing:.22em;direction:ltr;padding:0 10px}\n.wc-coderow .wc-btn{width:auto;flex:none;height:46px;padding:0 16px;font-size:13px}\n.wc-waitring{width:52px;height:52px;border-radius:50%;border:4px solid rgba(255,255,255,.14);\n  border-top-color:#E7B54A;animation:wcspin 1s linear infinite;flex:none}\n@keyframes wcspin{to{transform:rotate(360deg)}}\n.wc-waitnote{text-align:center;font-size:12.5px;font-weight:800;color:rgba(255,255,255,.76);margin:16px 0 0;line-height:1.8}\n.wc-codemsg{font-size:11px;font-weight:700;line-height:1.7;margin-top:9px;color:rgba(255,255,255,.62)}\n.wc-codemsg.warn{color:#F7D98A}\n.wc-codemsg.bad{color:#FF9A9A}\n.wc-codemsg.ok{color:#7DE2A8}\n.wc-codebox .wc-codemsg{color:var(--muted)}\n.wc-codebox .wc-codemsg.warn{color:#8A5A00}\n.wc-codebox .wc-codemsg.bad{color:var(--bad)}\n.wc-form{margin-top:18px}\n.wc-foot{font-size:10.5px;color:rgba(255,255,255,.45);text-align:center;margin:14px 0 0;line-height:1.8}\n\n/* ---------- choice cards (grade / mode) ---------- */\n.wc-choices{display:flex;flex-direction:column;gap:11px;margin-top:16px}\n.wc-choice.off{opacity:.62;filter:grayscale(.25)}\n.wc-choice .soon{font-size:10px;font-weight:900;color:#0A2036;background:linear-gradient(135deg,#F7D98A,#E7B54A);\n  padding:5px 9px;border-radius:99px;flex:none}\n.wc-choice{display:flex;align-items:center;gap:13px;padding:15px 16px;border-radius:var(--r-md);cursor:pointer;\n  background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.15);transition:transform .16s, background .2s, border-color .2s}\n.wc-choice:active{transform:scale(.985)}\n.wc-choice.on{background:rgba(231,181,74,.14);border-color:rgba(231,181,74,.55);box-shadow:0 0 0 1px rgba(231,181,74,.25) inset}\n.wc-choice .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:21px;flex:none;\n  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14)}\n.wc-choice .tx{min-width:0;flex:1}\n.wc-choice .tx b{display:block;font-size:15px;font-weight:900;color:#fff}\n.wc-choice .tx span{display:block;font-size:11px;color:rgba(255,255,255,.55);margin-top:2px;line-height:1.6}\n.wc-choice .go{color:rgba(255,255,255,.4);font-size:16px;flex:none}\n\n/* ---------- lobby ---------- */\n.wc-roombar{display:flex;align-items:center;gap:9px;margin:10px 0 12px}\n.wc-code{flex:1;display:flex;align-items:center;gap:8px;padding:10px 13px;border-radius:14px;\n  background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.24);min-width:0}\n.wc-code b{font-family:\'Cairo\',sans-serif;font-size:16px;font-weight:900;letter-spacing:.18em;color:#F7D98A;direction:ltr}\n.wc-code span{font-size:10.5px;color:rgba(255,255,255,.55);white-space:nowrap}\n.wc-invbox{margin:0 0 14px;padding:12px 13px 13px;border-radius:18px;\n  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15)}\n.wc-invlab{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.74);margin-bottom:9px}\n.wc-invlab .wc-ico{width:14px;height:14px;color:#F7D98A;flex:none}\n.wc-invurl{font-family:\'Cairo\',sans-serif;font-size:11.5px;font-weight:700;line-height:1.6;color:#fff;\n  direction:ltr;text-align:left;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.3);\n  border:1px solid rgba(255,255,255,.17);word-break:break-all;cursor:text;\n  user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}\n.wc-invbtns{display:flex;gap:9px;margin-top:10px}\n.wc-invbtns .wc-btn{height:48px;font-size:13px;flex:1;min-width:0;padding:0 8px;gap:7px}\n.wc-invbtns .wc-btn .wc-ico{width:17px;height:17px;flex:none}\n.wc-btn.wa{background:linear-gradient(135deg,#3EDC86,#25D366 55%,#0E8C6A);color:#04291A;\n  box-shadow:0 12px 22px rgba(37,211,102,.24), inset 0 1px 0 rgba(255,255,255,.5)}\n.wc-seats{display:grid;gap:10px;margin-top:4px}\n.wc-seats[data-n="2"]{grid-template-columns:repeat(2,1fr)}\n.wc-seats[data-n="3"]{grid-template-columns:repeat(3,1fr)}\n.wc-seats[data-n="4"]{grid-template-columns:repeat(2,1fr)}\n.wc-seats[data-n="5"]{grid-template-columns:repeat(6,1fr)}\n.wc-seats[data-n="5"] .wc-seat{grid-column:span 2}\n.wc-seats[data-n="5"] .wc-seat:nth-child(4){grid-column:2/4}\n.wc-seats[data-n="5"] .wc-seat:nth-child(5){grid-column:4/6}\n.wc-seat{position:relative;border-radius:20px;padding:14px 8px 12px;text-align:center;\n  background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);min-height:148px;\n  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden}\n.wc-seats[data-n="2"] .wc-seat{min-height:186px;padding:18px 10px 16px}\n.wc-seat.me{background:rgba(21,175,165,.14);border-color:rgba(43,198,186,.5)}\n.wc-seat.host{border-color:rgba(231,181,74,.45)}\n.wc-seat.empty{background:transparent;border:1.5px dashed rgba(255,255,255,.22)}\n.wc-av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:23px;flex:none;\n  background:linear-gradient(160deg,#1E4B6B,#12314C);border:2px solid rgba(255,255,255,.22);overflow:hidden}\n.wc-seats[data-n="2"] .wc-av{width:70px;height:70px;font-size:28px}\n.wc-av img{width:100%;height:100%;object-fit:cover}\n.wc-seat .nm{font-size:12px;font-weight:900;color:#fff;line-height:1.35;max-width:100%;word-break:break-word}\n.wc-seats[data-n="2"] .wc-seat .nm{font-size:14px}\n.wc-seat .meta{font-size:9.5px;font-weight:700;color:rgba(255,255,255,.5);white-space:nowrap}\n.wc-seat .meta2{font-size:9.5px;font-weight:700;color:rgba(255,255,255,.45);white-space:nowrap}\n.wc-seat .meta2 b{color:#F7D98A;font-weight:900;font-size:11px}\n.wc-live{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:800;color:#5BE3B0}\n.wc-live i{width:6px;height:6px;border-radius:50%;background:#2BE59B;box-shadow:0 0 0 3px rgba(43,229,155,.18)}\n.wc-crown{position:absolute;top:8px;right:9px;font-size:15px}\n.wc-you{position:absolute;top:8px;left:8px;font-size:8.5px;font-weight:900;padding:2px 7px;border-radius:99px;\n  background:rgba(21,175,165,.9);color:#03231F}\n.wc-plus{width:44px;height:44px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.3);display:grid;place-items:center;\n  font-size:19px;color:rgba(255,255,255,.45)}\n.wc-seat.empty span{font-size:10px;color:rgba(255,255,255,.4);font-weight:700}\n.wc-invite{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding:11px 12px;\n  border-radius:16px;border:1.5px dashed rgba(255,255,255,.22);background:transparent;cursor:pointer;\n  font-size:11px;font-weight:800;color:rgba(255,255,255,.55)}\n.wc-invite .wc-ico{width:14px;height:14px;color:#F7D98A}\n.wc-fair{display:flex;gap:9px;align-items:flex-start;margin:14px 0 0;padding:11px 13px;border-radius:16px;\n  background:rgba(21,175,165,.10);border:1px solid rgba(43,198,186,.24)}\n.wc-fair .ic{font-size:14px;line-height:1.5}\n.wc-fair p{margin:0;font-size:10.5px;line-height:1.85;color:rgba(255,255,255,.72);font-weight:600}\n.wc-fair b{color:#7FE9DF}\n.wc-note{font-size:10.5px;color:rgba(255,255,255,.45);text-align:center;margin:10px 0 0;line-height:1.8}\n\n/* ---------- round intro ---------- */\n.wc-roundhero{text-align:center;margin:8px 0 0}\n.wc-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:99px;font-size:11px;font-weight:900;\n  background:rgba(231,181,74,.14);border:1px solid rgba(231,181,74,.42);color:#F7D98A}\n.wc-scopeb{margin-inline-start:6px;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);color:#CFEFEA;\n  max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.wc-roundhero .big{font-size:30px;font-weight:900;color:#fff;margin:12px 0 0;line-height:1.3}\n.wc-roundhero .desc{font-size:13px;line-height:1.95;color:rgba(255,255,255,.66);margin:10px auto 0;max-width:300px}\n.wc-stat3{display:flex;gap:8px;margin:16px 0 0}\n.wc-stat3 div{flex:1;text-align:center;padding:11px 6px;border-radius:16px;background:rgba(255,255,255,.07);\n  border:1px solid rgba(255,255,255,.12)}\n.wc-stat3 b{display:block;font-size:17px;font-weight:900;color:#F7D98A}\n.wc-stat3 span{display:block;font-size:9.5px;color:rgba(255,255,255,.5);margin-top:2px;font-weight:700}\n\n/* ---------- countdown ---------- */\n.wc-count{position:absolute;inset:0;z-index:20;display:none;place-items:center;\n  background:radial-gradient(circle at 50% 45%, rgba(10,32,54,.86), rgba(4,14,24,.97))}\n.wc-count.on{display:grid}\n.wc-count b{font-family:\'Cairo\',sans-serif;font-size:96px;font-weight:900;letter-spacing:-2px;\n  background:linear-gradient(180deg,#fff,#F7D98A);-webkit-background-clip:text;background-clip:text;color:transparent;\n  animation:wcPop .55s cubic-bezier(.19,1,.22,1)}\n@keyframes wcPop{0%{transform:scale(.55);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}\n\n/* ---------- play ---------- */\n.wc-playtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}\n.wc-dots{display:flex;gap:5px}\n.wc-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2)}\n.wc-dots i.done{background:var(--teal)}\n.wc-dots i.now{background:var(--gold);box-shadow:0 0 0 3px rgba(231,181,74,.22)}\n.wc-timer{position:relative;width:52px;height:52px;flex:none}\n.wc-timer svg{transform:rotate(-90deg);display:block}\n.wc-timer circle{fill:none;stroke-width:4.5;stroke-linecap:round}\n.wc-timer .bg{stroke:rgba(255,255,255,.16)}\n.wc-timer .fg{stroke:url(#wcGrad);transition:stroke-dashoffset .35s linear}\n.wc-timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:900;color:#fff}\n.wc-timer.warn .fg{stroke:var(--bad)}\n.wc-turn{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:16px;margin-bottom:10px;\n  background:rgba(21,175,165,.13);border:1px solid rgba(43,198,186,.3)}\n.wc-turn .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;\n  background:linear-gradient(160deg,#1E4B6B,#12314C);border:1.5px solid rgba(255,255,255,.25);overflow:hidden}\n.wc-turn .av img{width:100%;height:100%;object-fit:cover}\n.wc-turn span{font-size:11px;color:rgba(255,255,255,.6);font-weight:700}\n.wc-turn b{font-size:13px;font-weight:900;color:#fff}\n.wc-qcard{background:#fff;border-radius:24px;padding:20px 16px;box-shadow:var(--shadow);color:var(--ink);text-align:center;margin:auto 0}\n.wc-qtype{font-size:10.5px;font-weight:900;letter-spacing:.08em;color:var(--teal-deep);\n  background:var(--teal-soft);display:inline-block;padding:5px 11px;border-radius:99px}\n.wc-qask{font-size:12.5px;font-weight:700;color:var(--ink-soft);margin:12px 0 0;line-height:1.8}\n.wc-qword{font-family:\'Cairo\',sans-serif;font-size:30px;font-weight:900;color:var(--navy-800);margin:8px 0 0;\n  direction:ltr;letter-spacing:.5px;line-height:1.35;word-break:break-word}\n.wc-qword.ar{font-size:26px;direction:rtl;letter-spacing:0}\n.wc-qword .blank{color:var(--gold-deep);letter-spacing:.12em}\n.wc-answers{display:flex;flex-direction:column;gap:9px;margin-top:12px}\n.wc-ans{width:100%;min-height:54px;border-radius:16px;border:1.5px solid #E3E9F1;background:#F8FAFD;\n  padding:10px 14px;font-family:\'Cairo\',sans-serif;font-size:15px;font-weight:800;color:var(--ink);\n  cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:right;\n  transition:transform .14s, border-color .18s, background .18s}\n.wc-ans:active{transform:scale(.985)}\n.wc-ans .k{width:24px;height:24px;border-radius:8px;background:#EAF0F7;color:var(--muted);font-size:11px;\n  display:grid;place-items:center;flex:none;font-weight:900}\n.wc-ans.en{direction:ltr;text-align:left}\n.wc-ans.correct{background:#E9FBF3;border-color:var(--ok);color:#0C6B4C}\n.wc-ans.correct .k{background:var(--ok);color:#fff}\n.wc-ans.wrong{background:#FEF1F2;border-color:var(--bad);color:#9E2A33}\n.wc-ans.wrong .k{background:var(--bad);color:#fff}\n.wc-ans.dim{opacity:.5}\n.wc-letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}\n.wc-letter{width:46px;height:52px;border-radius:13px;border:1.5px solid #DEE6F0;background:#F8FAFD;\n  font-family:\'Cairo\',sans-serif;font-size:20px;font-weight:900;color:var(--navy-800);cursor:pointer;\n  display:grid;place-items:center;transition:transform .14s, background .18s;text-transform:uppercase}\n.wc-letter:active{transform:translateY(-2px) scale(.97)}\n.wc-letter.used{opacity:.28;pointer-events:none}\n.wc-slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:16px;min-height:52px}\n.wc-slot{width:38px;height:50px;border-radius:11px;border:1.5px dashed #D3DDE9;background:#FBFCFE;\n  display:grid;place-items:center;font-size:19px;font-weight:900;color:var(--navy-800)}\n.wc-slot.filled{border-style:solid;border-color:var(--teal);background:#EFFBF9}\n.wc-slotrow{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:16px}\n.wc-slotrow .wc-slots{margin-top:0;flex:1;min-width:0}\n.wc-back{flex:none;width:46px;height:46px;border-radius:14px;border:1.5px solid rgba(23,44,74,.18);\n  background:#F1F5FA;color:var(--navy-800);display:grid;place-items:center;cursor:pointer;padding:0;\n  transition:transform .14s, background .18s}\n.wc-back svg{width:22px;height:22px}\n.wc-back:active{transform:scale(.94);background:#E7EEF7}\n.wc-clearrow{display:flex;justify-content:center;margin-top:20px}\n.wc-clearrow .wc-btn{width:auto;height:40px;padding:0 24px;font-size:11.5px;font-weight:800;letter-spacing:0;\n  color:var(--muted);border:1.5px dashed rgba(10,32,54,.24);background:transparent;box-shadow:none}\n.wc-feedback{margin-top:12px;padding:11px 13px;border-radius:16px;font-size:12px;font-weight:800;line-height:1.8;display:none}\n.wc-feedback.on{display:block;animation:wcIn .25s}\n.wc-feedback.ok{background:#E9FBF3;color:#0C6B4C;border:1px solid rgba(24,169,123,.3)}\n.wc-feedback.no{background:#FEF1F2;color:#9E2A33;border:1px solid rgba(224,85,97,.3)}\n.wc-strip{display:flex;flex-wrap:wrap;gap:7px;margin-top:0;padding-top:14px;padding-bottom:4px;justify-content:center}\n.wc-strip::-webkit-scrollbar{display:none}\n.wc-pill{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;flex:none;\n  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}\n.wc-pill.turn{background:rgba(21,175,165,.18);border-color:rgba(43,198,186,.4)}\n.wc-pill .av{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10px;overflow:hidden;\n  background:#1E4B6B;border:1px solid rgba(255,255,255,.25)}\n.wc-pill .av img{width:100%;height:100%;object-fit:cover}\n.wc-pill .n{font-size:9.5px;font-weight:800;color:rgba(255,255,255,.8);max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.wc-pill .p{font-size:10px;font-weight:900;color:#F7D98A}\n\n/* ---------- result ---------- */\n.wc-podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:30px 0 0;direction:ltr}\n.wc-pod{flex:1;max-width:104px;text-align:center;direction:rtl}\n.wc-pod .av{width:52px;height:52px;margin:0 auto 7px;border-radius:50%;display:grid;place-items:center;font-size:22px;\n  background:linear-gradient(160deg,#1E4B6B,#12314C);border:2px solid rgba(255,255,255,.25);position:relative}\n.wc-pod .av img{width:100%;height:100%;object-fit:cover}\n.wc-pod .crown{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:19px}\n.wc-pod .nm{font-size:10.5px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.wc-pod .pt{font-size:11px;font-weight:900;color:#F7D98A}\n.wc-pod .bar{border-radius:14px 14px 0 0;margin-top:7px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;\n  padding-top:7px;font-size:15px;font-weight:900;color:#0A2036}\n.wc-pod.p1 .bar{height:104px;background:linear-gradient(180deg,#F7D98A,#E7B54A)}\n.wc-pod.p2 .bar{height:78px;background:linear-gradient(180deg,#E8EEF6,#C9D6E5)}\n.wc-pod.p3 .bar{height:60px;background:linear-gradient(180deg,#F0CBA8,#D9A97E)}\n.wc-rest{display:flex;flex-direction:column;gap:8px;margin-top:12px}\n.wc-rest .r{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;\n  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}\n.wc-rest .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;overflow:hidden;\n  background:#1E4B6B;border:1px solid rgba(255,255,255,.2);flex:none}\n.wc-rest .av img{width:100%;height:100%;object-fit:cover}\n.wc-rest .nm{flex:1;min-width:0;font-size:12px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.wc-rest .cr{font-size:10px;color:rgba(255,255,255,.5);font-weight:700}\n.wc-rest .pt{font-size:13px;font-weight:900;color:#F7D98A}\n.wc-review{display:flex;flex-direction:column;gap:7px;margin-top:10px}\n.wc-review .rw{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:13px;background:#fff;\n  border:1px solid var(--line);color:var(--ink)}\n.wc-review .en{font-size:12.5px;font-weight:900;direction:ltr}\n.wc-review .ar{font-size:11.5px;color:var(--ink-soft);font-weight:700;margin-right:auto}\n\n/* ---------- story / cert ---------- */\n.wc-frame{border-radius:20px;overflow:hidden;box-shadow:0 22px 44px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.14);\n  background:#0A2036;margin-top:12px}\n.wc-frame img,.wc-frame canvas{display:block;width:100%;height:auto}\n.wc-actions{display:flex;flex-direction:column;gap:9px;margin-top:14px}\n.wc-tiny{font-size:10px;color:rgba(255,255,255,.45);text-align:center;line-height:1.8;margin-top:10px}\n\n\n/* ---------- icons ---------- */\n.wc-ico{width:16px;height:16px;flex:none;display:inline-block;vertical-align:-3px}\n.wc-chip{display:inline-flex;align-items:center;gap:5px}\n.wc-chip .wc-ico{width:13px;height:13px}\n.wc-label{display:flex;align-items:center;gap:6px}\n.wc-label .wc-ico{width:15px;height:15px;color:var(--teal-deep)}\n.wc-btn .wc-ico{width:18px;height:18px}\n.wc-hint .wc-ico{width:14px;height:14px;color:var(--gold-deep);margin-top:3px}\n.wc-crown{position:absolute;top:7px;right:9px;color:#F7D98A;line-height:0}\n.wc-crown .wc-ico{width:15px;height:15px}\n.wc-plus .wc-ico{width:17px;height:17px}\n.wc-fair .ic{line-height:0;color:#7FE9DF}\n.wc-fair .ic .wc-ico{width:16px;height:16px}\n.wc-feedback .wc-ico{width:14px;height:14px;vertical-align:-2px;margin-left:2px}\n.wc-choice .ic .wc-ico{width:21px;height:21px;color:#F7D98A}\n.wc-choice .ic{color:#F7D98A;font-weight:900;font-size:17px}\n.wc-roundic{width:78px;height:78px;margin:16px auto 0;border-radius:24px;display:grid;place-items:center;\n  color:#F7D98A;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));\n  border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 34px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.22)}\n.wc-roundic.wc-logobox{width:78px;height:78px;margin:16px auto 0;background:none;border:0;box-shadow:none;border-radius:0}\n.wc-roundic.wc-logobox svg{width:78px;height:78px;display:block;border-radius:0}\n.wc-roundic .wc-ico{width:38px;height:38px}\n.wc-x .wc-ico{width:16px;height:16px}\n.wc-pod .crown{position:absolute;top:-24px;left:50%;transform:translateX(-50%);line-height:0;color:#F7D98A}\n.wc-pod .crown .wc-ico{width:19px;height:19px}\n.wc-pod .bar{font-family:\'Cairo\',sans-serif;letter-spacing:0}\n\n/* ---------- toast ---------- */\n.wc-toast{position:absolute;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:40;opacity:0;pointer-events:none;\n  background:rgba(8,22,36,.95);color:#fff;font-size:12px;font-weight:800;padding:11px 18px;border-radius:99px;\n  border:1px solid rgba(255,255,255,.16);transition:opacity .25s, transform .25s;max-width:88%;text-align:center}\n.wc-toast.on{opacity:1;transform:translate(-50%,0)}\n\n/* ---------- floating launcher (real DOM, lives in the platform) ---------- */\n@media (max-width:360px){.wc-h1{font-size:30px}.wc-qword{font-size:26px}}\n\n.wc-mz img{width:100%;height:100%;object-fit:cover;object-position:55% 14%;display:block}\n\n/* ===== وضع اللايف: حلقة وقت حوالين اسم كل لاعب ===== */\n.wc-lgrid{display:grid;gap:6px;width:100%;align-items:start}\n.wc-lcell{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}\n.wc-lcell .wc-lring{width:38px;height:38px}\n.wc-lcell .ini{position:absolute;font-size:10px;font-weight:900;color:rgba(255,255,255,.85)}\n.wc-lcell .n{font-size:9px;font-weight:800;color:rgba(255,255,255,.75);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.wc-lcell .p{font-size:10px;font-weight:900;color:#F7D98A}\n.wc-lcell.me .n{color:#fff}\n.wc-lcell.me .wc-lring .bg{stroke:rgba(43,198,186,.35)}\n.wc-lcell.done .ini{display:none}\n.wc-livestrip .wc-pill{position:relative;padding-right:6px}\n.wc-lring{position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px}\n.wc-lring svg{position:absolute;inset:0;transform:rotate(-90deg)}\n.wc-lring circle{fill:none;stroke-width:3.2}\n.wc-lring .bg{stroke:rgba(255,255,255,.14)}\n.wc-lring .fg{stroke:#2BC6BA;transition:stroke-dashoffset .09s linear,stroke .2s linear}\n.wc-lring .ok{position:absolute;font-size:15px;font-weight:900;color:#3BD07F;background:rgba(6,22,38,.55);border-radius:50%;width:20px;height:20px;display:grid;place-items:center}\n.wc-pill.done .wc-lring .fg{stroke:#3BD07F}\n.wc-pill.done .wc-lring .bg{stroke:rgba(59,208,127,.25)}\n</style>' +
+      '<style>/* ===== تحدي الكلمات — لعبة منصة مس زينب التعليمية =====\n   كل الأنماط محصورة داخل shadow root اللعبة، فمفيش أي تعارض مع المنصة. */\n:host{all:initial}\n*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n.wc-app{\n  --navy-900:#061626; --navy-800:#0A2036; --navy-700:#0D2B45; --navy-600:#123A5A;\n  --teal:#15AFA5; --teal-deep:#0C8C86; --teal-soft:#E6F7F5;\n  --gold:#E7B54A; --gold-2:#F7D98A; --gold-deep:#C89329;\n  --paper:#F7F9FC; --ink:#0F2033; --ink-soft:#4A5D72; --muted:#7C8CA0;\n  --line:rgba(10,32,54,.10); --ok:#18A97B; --bad:#E05561;\n  --r-lg:26px; --r-md:20px; --r-sm:14px;\n  --shadow:0 20px 44px rgba(3,14,26,.34);\n  position:fixed; inset:0; z-index:2147483000; display:flex; flex-direction:column;\n  font-family:\'Cairo\',system-ui,-apple-system,\'Segoe UI\',Tahoma,sans-serif;\n  color:#fff; direction:rtl; overflow:hidden;\n  background:\n    radial-gradient(120% 70% at 100% 0%, rgba(21,175,165,.30) 0%, rgba(21,175,165,0) 55%),\n    radial-gradient(100% 60% at 0% 100%, rgba(231,181,74,.16) 0%, rgba(231,181,74,0) 60%),\n    linear-gradient(168deg,#061626 0%,#0A2036 42%,#0B3040 78%,#0C3A46 100%);\n  -webkit-font-smoothing:antialiased;\n}\n.wc-app[hidden]{display:none}\n.wc-glow{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none}\n.wc-glow.a{width:280px;height:280px;top:-90px;left:-70px;background:rgba(21,175,165,.35)}\n.wc-glow.b{width:240px;height:240px;bottom:-110px;right:-80px;background:rgba(231,181,74,.22)}\n\n/* ---------- shell ---------- */\n.wc-top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;\n  gap:10px;padding:14px 16px 6px;flex:none}\n.wc-brand{display:flex;align-items:center;gap:9px;min-width:0}\n.wc-mz{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;overflow:hidden;\n  background:linear-gradient(150deg,var(--gold-2),var(--gold-deep));color:#0A2036;\n  font-family:\'Cairo\',sans-serif;font-weight:900;font-size:14px;letter-spacing:.5px;\n  box-shadow:0 6px 16px rgba(231,181,74,.35), inset 0 1px 0 rgba(255,255,255,.6)}\n.wc-brand b{display:block;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.72);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.wc-brand i{display:block;font-size:13.5px;font-weight:800;font-style:normal;color:#fff;line-height:1.3}\n.wc-x{width:38px;height:38px;flex:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);\n  color:#fff;border-radius:50%;font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer;\n  transition:transform .18s, background .18s}\n.wc-x:active{transform:scale(.92);background:rgba(255,255,255,.16)}\n\n.wc-body{position:relative;z-index:4;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;\n  -webkit-overflow-scrolling:touch;padding:0 16px calc(18px + env(safe-area-inset-bottom,0px))}\n.wc-screen{display:none;animation:wcIn .34s cubic-bezier(.19,1,.22,1) both;padding-top:6px;min-height:100%;flex-direction:column}\n.wc-screen.on{display:flex}\n.wc-screen.center{justify-content:center;padding-bottom:10px}\n@keyframes wcIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}\n\n/* ---------- typography ---------- */\n.wc-kicker{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:rgba(255,255,255,.55);text-align:center;margin:6px 0 2px}\n.wc-h1{font-size:34px;font-weight:900;line-height:1.25;text-align:center;margin:2px 0 0;\n  background:linear-gradient(180deg,#FFFFFF 30%,#F7D98A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;\n  filter:drop-shadow(0 6px 18px rgba(231,181,74,.18))}\n.wc-h2{font-size:22px;font-weight:900;line-height:1.4;text-align:center;margin:0;color:#fff}\n.wc-sub{font-size:13px;line-height:1.85;text-align:center;color:rgba(255,255,255,.66);margin:10px auto 0;max-width:320px}\n.wc-rule{width:56px;height:3px;border-radius:99px;margin:14px auto 0;\n  background:linear-gradient(90deg,var(--gold-deep),var(--gold-2),var(--gold-deep))}\n\n/* ---------- card ---------- */\n.wc-card{background:#fff;color:var(--ink);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow);\n  border:1px solid rgba(255,255,255,.6)}\n.wc-card.tight{padding:14px}\n.wc-glass{background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);border-radius:var(--r-md);\n  padding:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}\n.wc-label{font-size:12px;font-weight:800;color:var(--ink-soft);margin:0 0 8px;display:flex;align-items:center;gap:6px}\n\n/* ---------- input ---------- */\n.wc-input{width:100%;height:56px;border-radius:16px;border:1.5px solid #E3E9F1;background:#F8FAFD;\n  padding:0 14px;font-family:\'Cairo\',sans-serif;font-size:17px;font-weight:800;color:var(--ink);\n  text-align:center;direction:ltr;letter-spacing:.3px;transition:border-color .2s, background .2s, box-shadow .2s}\n.wc-input::placeholder{color:#AEBBCB;font-weight:700;letter-spacing:0}\n.wc-input:focus{outline:none;border-color:var(--teal);background:#fff;box-shadow:0 0 0 4px rgba(21,175,165,.12)}\n.wc-input.bad{border-color:var(--bad);background:#FFF6F6;box-shadow:0 0 0 4px rgba(224,85,97,.10)}\n.wc-hint{font-size:11.5px;line-height:1.8;color:var(--muted);margin:9px 2px 0;display:flex;gap:6px;align-items:flex-start}\n.wc-hint b{color:var(--ink-soft)}\n.wc-err{display:none;font-size:12px;font-weight:800;color:var(--bad);margin:9px 2px 0;line-height:1.7}\n.wc-err.on{display:block;animation:wcShake .32s}\n@keyframes wcShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}\n\n/* ---------- buttons ---------- */\n.wc-btn{width:100%;height:54px;border:0;border-radius:99px;font-family:\'Cairo\',sans-serif;font-size:16px;\n  font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;\n  background:linear-gradient(135deg,var(--gold-2),var(--gold) 55%,var(--gold-deep));color:#0A2036;\n  box-shadow:0 14px 26px rgba(231,181,74,.28), inset 0 1px 0 rgba(255,255,255,.55);\n  transition:transform .16s, box-shadow .16s, filter .16s;letter-spacing:.2px}\n.wc-btn:active{transform:scale(.975)}\n.wc-btn:disabled{filter:grayscale(.5) brightness(.92);opacity:.55;cursor:not-allowed;box-shadow:none}\n.wc-btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.26);box-shadow:none;font-weight:800}\n.wc-btn.teal{background:linear-gradient(135deg,#2BC6BA,var(--teal) 60%,var(--teal-deep));color:#04231F;\n  box-shadow:0 14px 26px rgba(21,175,165,.28), inset 0 1px 0 rgba(255,255,255,.4)}\n.wc-btn.sm{height:44px;font-size:13.5px;border-radius:99px}\n.wc-btn.plain{background:#F1F5FA;color:var(--ink);box-shadow:none;border:1px solid #E3E9F1}\n.wc-row{display:flex;gap:10px}\n.wc-row>*{flex:1}\n\n/* ---------- entry ---------- */\n.wc-hero{position:relative;margin:10px auto 0;text-align:center}\n.wc-swords{width:66px;height:66px;margin:0 auto 10px;border-radius:21px;display:grid;place-items:center;color:#F7D98A;\n  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));\n  border:1px solid rgba(255,255,255,.18);box-shadow:0 16px 30px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.25)}\n.wc-swords .wc-ico{width:32px;height:32px}\n.wc-logobox{background:none;border:0;box-shadow:none;width:74px;height:74px;border-radius:0}\n.wc-logobox svg{width:74px;height:74px;display:block;border-radius:22px}\n.wc-chips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:14px 0 0}\n.wc-chip{font-size:10.5px;font-weight:800;padding:6px 11px;border-radius:99px;color:rgba(255,255,255,.82);\n  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14)}\n.wc-chip.gold{color:#F7D98A;border-color:rgba(231,181,74,.4);background:rgba(231,181,74,.12)}\n.wc-codebox{margin-top:12px}\n.wc-codelab{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:var(--ink-soft);margin-bottom:9px}\n.wc-codelab .wc-ico{width:15px;height:15px;color:var(--teal-deep);flex:none}\n.wc-coderow{display:flex;gap:9px;align-items:stretch}\n.wc-codeinp{flex:1;min-width:0;height:46px;font-size:17px;font-weight:900;letter-spacing:.22em;direction:ltr;padding:0 10px}\n.wc-coderow .wc-btn{width:auto;flex:none;height:46px;padding:0 16px;font-size:13px}\n.wc-waitring{width:52px;height:52px;border-radius:50%;border:4px solid rgba(255,255,255,.14);\n  border-top-color:#E7B54A;animation:wcspin 1s linear infinite;flex:none}\n@keyframes wcspin{to{transform:rotate(360deg)}}\n.wc-waitnote{text-align:center;font-size:12.5px;font-weight:800;color:rgba(255,255,255,.76);margin:16px 0 0;line-height:1.8}\n.wc-codemsg{font-size:11px;font-weight:700;line-height:1.7;margin-top:9px;color:rgba(255,255,255,.62)}\n.wc-codemsg.warn{color:#F7D98A}\n.wc-codemsg.bad{color:#FF9A9A}\n.wc-codemsg.ok{color:#7DE2A8}\n.wc-codebox .wc-codemsg{color:var(--muted)}\n.wc-codebox .wc-codemsg.warn{color:#8A5A00}\n.wc-codebox .wc-codemsg.bad{color:var(--bad)}\n.wc-form{margin-top:18px}\n.wc-foot{font-size:10.5px;color:rgba(255,255,255,.45);text-align:center;margin:14px 0 0;line-height:1.8}\n\n/* ---------- choice cards (grade / mode) ---------- */\n.wc-choices{display:flex;flex-direction:column;gap:11px;margin-top:16px}\n.wc-choice.off{opacity:.62;filter:grayscale(.25)}\n.wc-choice .soon{font-size:10px;font-weight:900;color:#0A2036;background:linear-gradient(135deg,#F7D98A,#E7B54A);\n  padding:5px 9px;border-radius:99px;flex:none}\n.wc-choice{display:flex;align-items:center;gap:13px;padding:15px 16px;border-radius:var(--r-md);cursor:pointer;\n  background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.15);transition:transform .16s, background .2s, border-color .2s}\n.wc-choice:active{transform:scale(.985)}\n.wc-choice.on{background:rgba(231,181,74,.14);border-color:rgba(231,181,74,.55);box-shadow:0 0 0 1px rgba(231,181,74,.25) inset}\n.wc-choice .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:21px;flex:none;\n  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14)}\n.wc-choice .tx{min-width:0;flex:1}\n.wc-choice .tx b{display:block;font-size:15px;font-weight:900;color:#fff}\n.wc-choice .tx span{display:block;font-size:11px;color:rgba(255,255,255,.55);margin-top:2px;line-height:1.6}\n.wc-choice .go{color:rgba(255,255,255,.4);font-size:16px;flex:none}\n\n/* ---------- lobby ---------- */\n.wc-roombar{display:flex;align-items:center;gap:9px;margin:10px 0 12px}\n.wc-code{flex:1;display:flex;align-items:center;gap:8px;padding:10px 13px;border-radius:14px;\n  background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.24);min-width:0}\n.wc-code b{font-family:\'Cairo\',sans-serif;font-size:16px;font-weight:900;letter-spacing:.18em;color:#F7D98A;direction:ltr}\n.wc-code span{font-size:10.5px;color:rgba(255,255,255,.55);white-space:nowrap}\n.wc-invbox{margin:0 0 14px;padding:12px 13px 13px;border-radius:18px;\n  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15)}\n.wc-invlab{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.74);margin-bottom:9px}\n.wc-invlab .wc-ico{width:14px;height:14px;color:#F7D98A;flex:none}\n.wc-invurl{font-family:\'Cairo\',sans-serif;font-size:11.5px;font-weight:700;line-height:1.6;color:#fff;\n  direction:ltr;text-align:left;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.3);\n  border:1px solid rgba(255,255,255,.17);word-break:break-all;cursor:text;\n  user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}\n.wc-invbtns{display:flex;gap:9px;margin-top:10px}\n.wc-invbtns .wc-btn{height:48px;font-size:13px;flex:1;min-width:0;padding:0 8px;gap:7px}\n.wc-invbtns .wc-btn .wc-ico{width:17px;height:17px;flex:none}\n.wc-btn.wa{background:linear-gradient(135deg,#3EDC86,#25D366 55%,#0E8C6A);color:#04291A;\n  box-shadow:0 12px 22px rgba(37,211,102,.24), inset 0 1px 0 rgba(255,255,255,.5)}\n.wc-seats{display:grid;gap:10px;margin-top:4px}\n.wc-seats[data-n="2"]{grid-template-columns:repeat(2,1fr)}\n.wc-seats[data-n="3"]{grid-template-columns:repeat(3,1fr)}\n.wc-seats[data-n="4"]{grid-template-columns:repeat(2,1fr)}\n.wc-seats[data-n="5"]{grid-template-columns:repeat(6,1fr)}\n.wc-seats[data-n="5"] .wc-seat{grid-column:span 2}\n.wc-seats[data-n="5"] .wc-seat:nth-child(4){grid-column:2/4}\n.wc-seats[data-n="5"] .wc-seat:nth-child(5){grid-column:4/6}\n.wc-seat{position:relative;border-radius:20px;padding:14px 8px 12px;text-align:center;\n  background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);min-height:148px;\n  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden}\n.wc-seats[data-n="2"] .wc-seat{min-height:186px;padding:18px 10px 16px}\n.wc-seat.me{background:rgba(21,175,165,.14);border-color:rgba(43,198,186,.5)}\n.wc-seat.host{border-color:rgba(231,181,74,.45)}\n.wc-seat.empty{background:transparent;border:1.5px dashed rgba(255,255,255,.22)}\n.wc-av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:23px;flex:none;\n  background:linear-gradient(160deg,#1E4B6B,#12314C);border:2px solid rgba(255,255,255,.22);overflow:hidden}\n.wc-seats[data-n="2"] .wc-av{width:70px;height:70px;font-size:28px}\n.wc-av img{width:100%;height:100%;object-fit:cover}\n.wc-seat .nm{font-size:12px;font-weight:900;color:#fff;line-height:1.35;max-width:100%;word-break:break-word}\n.wc-seats[data-n="2"] .wc-seat .nm{font-size:14px}\n.wc-seat .meta{font-size:9.5px;font-weight:700;color:rgba(255,255,255,.5);white-space:nowrap}\n.wc-seat .meta2{font-size:9.5px;font-weight:700;color:rgba(255,255,255,.45);white-space:nowrap}\n.wc-seat .meta2 b{color:#F7D98A;font-weight:900;font-size:11px}\n.wc-live{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:800;color:#5BE3B0}\n.wc-live i{width:6px;height:6px;border-radius:50%;background:#2BE59B;box-shadow:0 0 0 3px rgba(43,229,155,.18)}\n.wc-crown{position:absolute;top:8px;right:9px;font-size:15px}\n.wc-you{position:absolute;top:8px;left:8px;font-size:8.5px;font-weight:900;padding:2px 7px;border-radius:99px;\n  background:rgba(21,175,165,.9);color:#03231F}\n.wc-plus{width:44px;height:44px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.3);display:grid;place-items:center;\n  font-size:19px;color:rgba(255,255,255,.45)}\n.wc-seat.empty span{font-size:10px;color:rgba(255,255,255,.4);font-weight:700}\n.wc-invite{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding:11px 12px;\n  border-radius:16px;border:1.5px dashed rgba(255,255,255,.22);background:transparent;cursor:pointer;\n  font-size:11px;font-weight:800;color:rgba(255,255,255,.55)}\n.wc-invite .wc-ico{width:14px;height:14px;color:#F7D98A}\n.wc-fair{display:flex;gap:9px;align-items:flex-start;margin:14px 0 0;padding:11px 13px;border-radius:16px;\n  background:rgba(21,175,165,.10);border:1px solid rgba(43,198,186,.24)}\n.wc-fair .ic{font-size:14px;line-height:1.5}\n.wc-fair p{margin:0;font-size:10.5px;line-height:1.85;color:rgba(255,255,255,.72);font-weight:600}\n.wc-fair b{color:#7FE9DF}\n.wc-note{font-size:10.5px;color:rgba(255,255,255,.45);text-align:center;margin:10px 0 0;line-height:1.8}\n\n/* ---------- round intro ---------- */\n.wc-roundhero{text-align:center;margin:8px 0 0}\n.wc-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:99px;font-size:11px;font-weight:900;\n  background:rgba(231,181,74,.14);border:1px solid rgba(231,181,74,.42);color:#F7D98A}\n.wc-scopeb{margin-inline-start:6px;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);color:#CFEFEA;\n  max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.wc-roundhero .big{font-size:30px;font-weight:900;color:#fff;margin:12px 0 0;line-height:1.3}\n.wc-roundhero .desc{font-size:13px;line-height:1.95;color:rgba(255,255,255,.66);margin:10px auto 0;max-width:300px}\n.wc-stat3{display:flex;gap:8px;margin:16px 0 0}\n.wc-stat3 div{flex:1;text-align:center;padding:11px 6px;border-radius:16px;background:rgba(255,255,255,.07);\n  border:1px solid rgba(255,255,255,.12)}\n.wc-stat3 b{display:block;font-size:17px;font-weight:900;color:#F7D98A}\n.wc-stat3 span{display:block;font-size:9.5px;color:rgba(255,255,255,.5);margin-top:2px;font-weight:700}\n\n/* ---------- countdown ---------- */\n.wc-count{position:absolute;inset:0;z-index:20;display:none;place-items:center;\n  background:radial-gradient(circle at 50% 45%, rgba(10,32,54,.86), rgba(4,14,24,.97))}\n.wc-count.on{display:grid}\n.wc-count b{font-family:\'Cairo\',sans-serif;font-size:96px;font-weight:900;letter-spacing:-2px;\n  background:linear-gradient(180deg,#fff,#F7D98A);-webkit-background-clip:text;background-clip:text;color:transparent;\n  animation:wcPop .55s cubic-bezier(.19,1,.22,1)}\n@keyframes wcPop{0%{transform:scale(.55);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}\n\n/* ---------- play ---------- */\n.wc-playtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}\n.wc-dots{display:flex;gap:5px}\n.wc-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2)}\n.wc-dots i.done{background:var(--teal)}\n.wc-dots i.now{background:var(--gold);box-shadow:0 0 0 3px rgba(231,181,74,.22)}\n.wc-timer{position:relative;width:52px;height:52px;flex:none}\n.wc-timer svg{transform:rotate(-90deg);display:block}\n.wc-timer circle{fill:none;stroke-width:4.5;stroke-linecap:round}\n.wc-timer .bg{stroke:rgba(255,255,255,.16)}\n.wc-timer .fg{stroke:url(#wcGrad);transition:stroke-dashoffset .35s linear}\n.wc-timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:900;color:#fff}\n.wc-timer.warn .fg{stroke:var(--bad)}\n.wc-turn{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:16px;margin-bottom:10px;\n  background:rgba(21,175,165,.13);border:1px solid rgba(43,198,186,.3)}\n.wc-turn .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;\n  background:linear-gradient(160deg,#1E4B6B,#12314C);border:1.5px solid rgba(255,255,255,.25);overflow:hidden}\n.wc-turn .av img{width:100%;height:100%;object-fit:cover}\n.wc-turn span{font-size:11px;color:rgba(255,255,255,.6);font-weight:700}\n.wc-turn b{font-size:13px;font-weight:900;color:#fff}\n.wc-qcard{background:#fff;border-radius:24px;padding:20px 16px;box-shadow:var(--shadow);color:var(--ink);text-align:center;margin:auto 0}\n.wc-qtype{font-size:10.5px;font-weight:900;letter-spacing:.08em;color:var(--teal-deep);\n  background:var(--teal-soft);display:inline-block;padding:5px 11px;border-radius:99px}\n.wc-qask{font-size:12.5px;font-weight:700;color:var(--ink-soft);margin:12px 0 0;line-height:1.8}\n.wc-qword{font-family:\'Cairo\',sans-serif;font-size:30px;font-weight:900;color:var(--navy-800);margin:8px 0 0;\n  direction:ltr;letter-spacing:.5px;line-height:1.35;word-break:break-word}\n.wc-qword.ar{font-size:26px;direction:rtl;letter-spacing:0}\n.wc-qword .blank{color:var(--gold-deep);letter-spacing:.12em}\n.wc-answers{display:flex;flex-direction:column;gap:9px;margin-top:12px}\n.wc-ans{width:100%;min-height:54px;border-radius:16px;border:1.5px solid #E3E9F1;background:#F8FAFD;\n  padding:10px 14px;font-family:\'Cairo\',sans-serif;font-size:15px;font-weight:800;color:var(--ink);\n  cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:right;\n  transition:transform .14s, border-color .18s, background .18s}\n.wc-ans:active{transform:scale(.985)}\n.wc-ans .k{width:24px;height:24px;border-radius:8px;background:#EAF0F7;color:var(--muted);font-size:11px;\n  display:grid;place-items:center;flex:none;font-weight:900}\n.wc-ans.en{direction:ltr;text-align:left}\n.wc-ans.correct{background:#E9FBF3;border-color:var(--ok);color:#0C6B4C}\n.wc-ans.correct .k{background:var(--ok);color:#fff}\n.wc-ans.wrong{background:#FEF1F2;border-color:var(--bad);color:#9E2A33}\n.wc-ans.wrong .k{background:var(--bad);color:#fff}\n.wc-ans.dim{opacity:.5}\n.wc-letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}\n.wc-letter{width:46px;height:52px;border-radius:13px;border:1.5px solid #DEE6F0;background:#F8FAFD;\n  font-family:\'Cairo\',sans-serif;font-size:20px;font-weight:900;color:var(--navy-800);cursor:pointer;\n  display:grid;place-items:center;transition:transform .14s, background .18s;text-transform:uppercase}\n.wc-letter:active{transform:translateY(-2px) scale(.97)}\n.wc-letter.used{opacity:.28;pointer-events:none}\n.wc-slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:16px;min-height:52px}\n.wc-slot{width:38px;height:50px;border-radius:11px;border:1.5px dashed #D3DDE9;background:#FBFCFE;\n  display:grid;place-items:center;font-size:19px;font-weight:900;color:var(--navy-800)}\n.wc-slot.filled{border-style:solid;border-color:var(--teal);background:#EFFBF9}\n.wc-slotrow{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:16px}\n.wc-slotrow .wc-slots{margin-top:0;flex:1;min-width:0}\n.wc-back{flex:none;width:46px;height:46px;border-radius:14px;border:1.5px solid rgba(23,44,74,.18);\n  background:#F1F5FA;color:var(--navy-800);display:grid;place-items:center;cursor:pointer;padding:0;\n  transition:transform .14s, background .18s}\n.wc-back svg{width:22px;height:22px}\n.wc-back:active{transform:scale(.94);background:#E7EEF7}\n.wc-clearrow{display:flex;justify-content:center;margin-top:20px}\n.wc-clearrow .wc-btn{width:auto;height:40px;padding:0 24px;font-size:11.5px;font-weight:800;letter-spacing:0;\n  color:var(--muted);border:1.5px dashed rgba(10,32,54,.24);background:transparent;box-shadow:none}\n.wc-feedback{margin-top:12px;padding:11px 13px;border-radius:16px;font-size:12px;font-weight:800;line-height:1.8;display:none}\n.wc-feedback.on{display:block;animation:wcIn .25s}\n.wc-feedback.ok{background:#E9FBF3;color:#0C6B4C;border:1px solid rgba(24,169,123,.3)}\n.wc-feedback.no{background:#FEF1F2;color:#9E2A33;border:1px solid rgba(224,85,97,.3)}\n.wc-strip{display:flex;flex-wrap:wrap;gap:7px;margin-top:0;padding-top:14px;padding-bottom:4px;justify-content:center}\n.wc-strip::-webkit-scrollbar{display:none}\n.wc-pill{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;flex:none;\n  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}\n.wc-pill.turn{background:rgba(21,175,165,.18);border-color:rgba(43,198,186,.4)}\n.wc-pill .av{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10px;overflow:hidden;\n  background:#1E4B6B;border:1px solid rgba(255,255,255,.25)}\n.wc-pill .av img{width:100%;height:100%;object-fit:cover}\n.wc-pill .n{font-size:9.5px;font-weight:800;color:rgba(255,255,255,.8);max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.wc-pill .p{font-size:10px;font-weight:900;color:#F7D98A}\n\n/* ---------- result ---------- */\n.wc-podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:30px 0 0;direction:ltr}\n.wc-pod{flex:1;max-width:104px;text-align:center;direction:rtl}\n.wc-pod .av{width:52px;height:52px;margin:0 auto 7px;border-radius:50%;display:grid;place-items:center;font-size:22px;\n  background:linear-gradient(160deg,#1E4B6B,#12314C);border:2px solid rgba(255,255,255,.25);position:relative}\n.wc-pod .av img{width:100%;height:100%;object-fit:cover}\n.wc-pod .crown{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:19px}\n.wc-pod .nm{font-size:10.5px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.wc-pod .pt{font-size:11px;font-weight:900;color:#F7D98A}\n.wc-pod .bar{border-radius:14px 14px 0 0;margin-top:7px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;\n  padding-top:7px;font-size:15px;font-weight:900;color:#0A2036}\n.wc-pod.p1 .bar{height:104px;background:linear-gradient(180deg,#F7D98A,#E7B54A)}\n.wc-pod.p2 .bar{height:78px;background:linear-gradient(180deg,#E8EEF6,#C9D6E5)}\n.wc-pod.p3 .bar{height:60px;background:linear-gradient(180deg,#F0CBA8,#D9A97E)}\n.wc-rest{display:flex;flex-direction:column;gap:8px;margin-top:12px}\n.wc-rest .r{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;\n  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}\n.wc-rest .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;overflow:hidden;\n  background:#1E4B6B;border:1px solid rgba(255,255,255,.2);flex:none}\n.wc-rest .av img{width:100%;height:100%;object-fit:cover}\n.wc-rest .nm{flex:1;min-width:0;font-size:12px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.wc-rest .cr{font-size:10px;color:rgba(255,255,255,.5);font-weight:700}\n.wc-rest .pt{font-size:13px;font-weight:900;color:#F7D98A}\n.wc-review{display:flex;flex-direction:column;gap:7px;margin-top:10px}\n.wc-review .rw{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:13px;background:#fff;\n  border:1px solid var(--line);color:var(--ink)}\n.wc-review .en{font-size:12.5px;font-weight:900;direction:ltr}\n.wc-review .ar{font-size:11.5px;color:var(--ink-soft);font-weight:700;margin-right:auto}\n\n/* ---------- story / cert ---------- */\n.wc-frame{border-radius:20px;overflow:hidden;box-shadow:0 22px 44px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.14);\n  background:#0A2036;margin-top:12px}\n.wc-frame img,.wc-frame canvas{display:block;width:100%;height:auto}\n.wc-actions{display:flex;flex-direction:column;gap:9px;margin-top:14px}\n.wc-tiny{font-size:10px;color:rgba(255,255,255,.45);text-align:center;line-height:1.8;margin-top:10px}\n\n\n/* ---------- icons ---------- */\n.wc-ico{width:16px;height:16px;flex:none;display:inline-block;vertical-align:-3px}\n.wc-chip{display:inline-flex;align-items:center;gap:5px}\n.wc-chip .wc-ico{width:13px;height:13px}\n.wc-label{display:flex;align-items:center;gap:6px}\n.wc-label .wc-ico{width:15px;height:15px;color:var(--teal-deep)}\n.wc-btn .wc-ico{width:18px;height:18px}\n.wc-hint .wc-ico{width:14px;height:14px;color:var(--gold-deep);margin-top:3px}\n.wc-crown{position:absolute;top:7px;right:9px;color:#F7D98A;line-height:0}\n.wc-crown .wc-ico{width:15px;height:15px}\n.wc-plus .wc-ico{width:17px;height:17px}\n.wc-fair .ic{line-height:0;color:#7FE9DF}\n.wc-fair .ic .wc-ico{width:16px;height:16px}\n.wc-feedback .wc-ico{width:14px;height:14px;vertical-align:-2px;margin-left:2px}\n.wc-choice .ic .wc-ico{width:21px;height:21px;color:#F7D98A}\n.wc-choice .ic{color:#F7D98A;font-weight:900;font-size:17px}\n.wc-roundic{width:78px;height:78px;margin:16px auto 0;border-radius:24px;display:grid;place-items:center;\n  color:#F7D98A;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));\n  border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 34px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.22)}\n.wc-roundic.wc-logobox{width:78px;height:78px;margin:16px auto 0;background:none;border:0;box-shadow:none;border-radius:0}\n.wc-roundic.wc-logobox svg{width:78px;height:78px;display:block;border-radius:0}\n.wc-roundic .wc-ico{width:38px;height:38px}\n.wc-x .wc-ico{width:16px;height:16px}\n.wc-pod .crown{position:absolute;top:-24px;left:50%;transform:translateX(-50%);line-height:0;color:#F7D98A}\n.wc-pod .crown .wc-ico{width:19px;height:19px}\n.wc-pod .bar{font-family:\'Cairo\',sans-serif;letter-spacing:0}\n\n/* ---------- toast ---------- */\n.wc-toast{position:absolute;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:40;opacity:0;pointer-events:none;\n  background:rgba(8,22,36,.95);color:#fff;font-size:12px;font-weight:800;padding:11px 18px;border-radius:99px;\n  border:1px solid rgba(255,255,255,.16);transition:opacity .25s, transform .25s;max-width:88%;text-align:center}\n.wc-toast.on{opacity:1;transform:translate(-50%,0)}\n\n/* ---------- floating launcher (real DOM, lives in the platform) ---------- */\n@media (max-width:360px){.wc-h1{font-size:30px}.wc-qword{font-size:26px}}\n\n.wc-mz img{width:100%;height:100%;object-fit:cover;object-position:55% 14%;display:block}\n\n/* ===== وضع اللايف: حلقة وقت حوالين اسم كل لاعب ===== */\n.wc-lgrid{display:grid;gap:6px;width:100%;align-items:start}\n.wc-lcell{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}\n.wc-lcell .wc-lring{width:38px;height:38px}\n.wc-lcell .ini{position:absolute;font-size:10px;font-weight:900;color:rgba(255,255,255,.85)}\n.wc-lcell .n{font-size:9px;font-weight:800;color:rgba(255,255,255,.75);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.wc-lcell .p{font-size:10px;font-weight:900;color:#F7D98A}\n.wc-lcell.me .n{color:#fff}\n.wc-lcell.me .wc-lring .bg{stroke:rgba(43,198,186,.35)}\n.wc-lcell.done .ini{display:none}\n.wc-livestrip .wc-pill{position:relative;padding-right:6px}\n.wc-lring{position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px}\n.wc-lring svg{position:absolute;inset:0;transform:rotate(-90deg)}\n.wc-lring circle{fill:none;stroke-width:3.2}\n.wc-lring .bg{stroke:rgba(255,255,255,.14)}\n.wc-lring .fg{stroke:#2BC6BA;transition:stroke-dashoffset .09s linear,stroke .2s linear}\n.wc-lring .ok{position:absolute;font-size:15px;font-weight:900;color:#3BD07F;background:rgba(6,22,38,.55);border-radius:50%;width:20px;height:20px;display:grid;place-items:center}\n.wc-pill.done .wc-lring .fg{stroke:#3BD07F}\n.wc-pill.done .wc-lring .bg{stroke:rgba(59,208,127,.25)}\n\n/* ===== اللي عليه الدور ===== */\n.wc-turnbig{display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:10px 14px;border-radius:18px;\n  background:linear-gradient(135deg,rgba(43,198,186,.18),rgba(231,181,74,.12));border:1px solid rgba(43,198,186,.35)}\n.wc-turnbig .wc-bigring{position:relative;width:74px;height:74px;flex:none;display:grid;place-items:center}\n.wc-turnbig .wc-bigring svg{position:absolute;inset:0;transform:rotate(-90deg)}\n.wc-turnbig .wc-bigring circle{fill:none;stroke-width:5}\n.wc-turnbig .wc-bigring .bg{stroke:rgba(255,255,255,.14)}\n.wc-turnbig .wc-bigring .fg{stroke:#2BC6BA;transition:stroke-dashoffset .09s linear}\n.wc-turnbig .lbl{display:block;font-size:11px;font-weight:900;color:#F7D98A}\n.wc-turnbig .who{display:block;font-size:19px;font-weight:900;color:#fff;line-height:1.25}\n.wc-answers.spect{opacity:.55;pointer-events:none}\n.wc-fly{position:fixed;z-index:2147483646;font-size:15px;font-weight:900;color:#3BD07F;\n  background:rgba(6,22,38,.85);border:1px solid rgba(59,208,127,.5);border-radius:99px;padding:3px 10px;\n  transition:transform .75s cubic-bezier(.2,.8,.2,1),opacity .75s ease;pointer-events:none}\n</style>' +
       '<div class="wc-app" dir="rtl">' +
         '<div class="wc-glow a"></div><div class="wc-glow b"></div>' +
         '<header class="wc-top">' +
@@ -32189,8 +32189,8 @@ body.wc-game-open #wcLaunchBtn{display:none}
       '<div class="wc-seats" data-n="' + seats + '">' +
         list.map(function (p, i) { return seatHTML(p, i); }).join('') +
       '</div>' +
-      '<div class="wc-fair"><span class="ic">' + ico('shield') + '</span><p>الأسئلة كلها من <b>كلمات صاحب الغرفة</b>، ' +
-        'وكل اللاعبين بيجاوبوا على نفس الأسئلة بنفس الوقت.</p></div>' +
+      '<div class="wc-fair"><span class="ic">' + ico('shield') + '</span><p>كل لاعب بيتسأل من <b>كلمات منهجه هو</b> بس، ' +
+        'والكل بيشوف سؤاله وهو بيجاوب.</p></div>' +
       '<div style="height:14px"></div>' +
       '<button class="wc-btn" disabled>مستنيين صاحب الغرفة يبدأ…</button>', true);
   }
@@ -32221,8 +32221,8 @@ body.wc-game-open #wcLaunchBtn{display:none}
       '<div class="wc-codemsg" id="wcNetMsg" style="margin:0 0 4px"></div>' +
       '<div class="wc-codemsg" id="wcRoomTtl" style="margin:0 0 12px"></div>' +
       '<div class="wc-fair"><span class="ic">' + ico('shield') + '</span><p>' +
-        'الأسئلة كلها من <b>كلمات صاحب الغرفة</b>، وكل اللاعبين بيجاوبوا على نفس الأسئلة ' +
-        'بنفس الوقت. اللي يجمع نقط أكتر يكسب.</p></div>' +
+        'كل لاعب بيتسأل من <b>كلمات منهجه هو</b> بس، والكل بيشوف سؤاله وهو بيجاوب. ' +
+        'اللي يجمع نقط أكتر يكسب.</p></div>' +
       '<div style="height:14px"></div>' +
       (count >= 2
         ? '<button class="wc-btn" data-act="start">ابدأ المباراة · ' + count + ' لاعبين</button>'
@@ -32251,9 +32251,11 @@ body.wc-game-open #wcLaunchBtn{display:none}
         'الأدوار بالتساوي: كل لاعب بياخد سؤال، بس <b>نفس نوع السؤال</b> و<b>نفس الوقت</b>. ' +
         'الصعوبة بتزيد مع كل إجابة صح.</p></div>' +
       '<div style="height:16px"></div>' +
-      (isPlayerNet()
-        ? '<div class="wc-btn" style="opacity:.65;pointer-events:none">مستنيين صاحب الغرفة يبدأ الجولة ' + (S.round + 1) + '</div>'
-        : '<button class="wc-btn" data-act="round-start">ابدأ الجولة ' + (S.round + 1) + ' ' + ico('play') + '</button>'), true);
+      (liveOn()
+        ? '<div class="wc-btn" style="opacity:.7;pointer-events:none">الجولة هتبدأ لوحدها… ' + ico('play') + '</div>'
+        : (isPlayerNet()
+          ? '<div class="wc-btn" style="opacity:.65;pointer-events:none">مستنيين صاحب الغرفة يبدأ الجولة ' + (S.round + 1) + '</div>'
+          : '<button class="wc-btn" data-act="round-start">ابدأ الجولة ' + (S.round + 1) + ' ' + ico('play') + '</button>')), true);
   }
 
   /* ---------- 6) COUNTDOWN ---------- */
@@ -32278,6 +32280,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
   }
 
   function beginRound() {
+    if (liveOn()) { if (isHost()) autoRoundIntro(); return; }
     S.qIndex = 0; S.turn = 0; S.roundAsked = {};
     if (isHost()) netBroadcast({ t: 'go', round: S.round });
     countdown(function () {
@@ -32410,7 +32413,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
   }
 
   function makeQuestion(player, roundKey) {
-    var qStage = (S.me && S.me.stage) || player.stage;
+    var qStage = (player && player.stage) || (S.me && S.me.stage) || 'sec1';
     var pool = wordPool(qStage);
     var dpool = fullPool(qStage);
     var used = S.asked[qStage] || (S.asked[qStage] = {});
@@ -32591,7 +32594,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
         '</div>' +
         '<div class="wc-clearrow"><button class="wc-btn sm ghost" data-act="clear">مسح الكلمة كلها</button></div>';
     } else {
-      answersHTML = '<div class="wc-answers">' + q.options.map(function (o, i) {
+      answersHTML = '<div class="wc-answers' + (liveOn() && !myTurn() ? ' spect' : '') + '">' + q.options.map(function (o, i) {
         return '<button class="wc-ans' + (o.en ? ' en' : '') + '" data-act="answer" data-i="' + i + '">' +
           '<span>' + esc(o.text) + '</span><span class="k">' + (i + 1) + '</span></button>';
       }).join('') + '</div>';
@@ -32608,7 +32611,11 @@ body.wc-game-open #wcLaunchBtn{display:none}
           'stroke-dasharray="138.2" stroke-dashoffset="0"/></svg><b>10</b></div>' +
       '</div>' +
       (liveOn()
-        ? '<div class="wc-turn"><div><span>كل اللاعبين بيجاوبوا دلوقتي</span> <b>' + S.players.length + ' لاعبين</b></div></div>'
+        ? '<div class="wc-turnbig"><span class="wc-bigring"><svg width="74" height="74" viewBox="0 0 74 74">' +
+            '<circle class="bg" cx="37" cy="37" r="31"/>' +
+            '<circle class="fg" cx="37" cy="37" r="31" stroke-dasharray="194.8" stroke-dashoffset="0"/></svg></span>' +
+            '<div><b class="who">دور ' + esc(turnName()) + '</b>' +
+            '<span class="lbl">' + (myTurn() ? 'جاوب انت دلوقتي' : 'بيجاوب دلوقتي') + '</span></div></div>'
         : '<div class="wc-turn">' + avatarHTML(p) + '<div><span>الدور على</span> <b>' + esc(p.name) + '</b></div>' +
           '<div style="margin-right:auto;font-size:11px;font-weight:900;color:#F7D98A">' + fmt(p.score) + ' نقطة</div></div>') +
       '<div class="wc-qcard">' +
@@ -32695,13 +32702,13 @@ body.wc-game-open #wcLaunchBtn{display:none}
     var p = currentPlayer(), q = S.q;
     var ms = Date.now() - (S._qt0 || Date.now());
     if (liveOn()) {
+      if (!myTurn()) { toast('دور ' + turnName().split(' ')[0] + ' — استنى دورك'); return; }
       var meL = S.players.filter(function (x) { return x.isMe; })[0] || S.me;
       var am = liveAnsMap();
-      if (am[meL.id]) return;
       if (S.net) S.net.lastChoice = choice;
       markAnswerUI(q, choice, null);
       if (isHost()) {
-        hostLiveAnswer(meL, choice, ms);
+        hostTurnAnswer(choice, ms);
       } else {
         am[meL.id] = 1;
         refreshLiveStrip();
@@ -32989,6 +32996,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
     S.round = 0; S.finished = false; S.wrong = []; S.asked = {};
     S.players.forEach(function (p) { p.score = 0; p.correct = 0; p.total = 0; p.diff = 1; });
     if (isHost()) { if (S.room) S.room.started = true; netBroadcast({ t: 'start' }); }
+    if (liveOn()) { if (isHost()) autoRoundIntro(); return; }
     screenRoundIntro();
   }
 
@@ -33255,7 +33263,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12280125';
+  var BUILD_ID = '12280225';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -33282,10 +33290,39 @@ body.wc-game-open #wcLaunchBtn{display:none}
     });
   }
 
-  function netSend(conn, obj) { try { if (conn && conn.open) conn.send(obj); } catch (e) { } }
+  function clog(m) { try { console.log('WC|' + m); } catch (e) { } }
+  function netSend(conn, obj) { try { if (conn && conn.open) { clog('send:' + (obj && obj.t)); conn.send(obj); } } catch (e) { } }
+  function connList() {
+    if (!S.net || !S.net.conns) return [];
+    return Object.keys(S.net.conns).map(function (k) { return S.net.conns[k]; })
+      .filter(function (c) { return c && c.open; });
+  }
+  function fullState() {
+    if (!S.q || S.locked) return null;
+    return { t: 'tq', round: S.round, idx: S.qIndex, turn: S.turn, q: S.q,
+      msLeft: Math.max(0, (S._qDeadline || 0) - Date.now()), players: netPub() };
+  }
+  function sendState(conn) {
+    var st = fullState();
+    if (st && S.room && S.room.started) netSend(conn, st);
+  }
+  var HB = null;
+  function startHeartbeat() {
+    clearInterval(HB);
+    HB = setInterval(function () {
+      if (!S.net || !isHost()) return;
+      Object.keys(S.net.conns).forEach(function (k) {
+        var c = S.net.conns[k];
+        if (!c || !c.open) { delete S.net.conns[k]; return; }
+        if (c.__miss >= 2) { try { c.close(); } catch (e) { } delete S.net.conns[k]; return; }
+        c.__miss = (c.__miss || 0) + 1;
+        netSend(c, { t: 'ping' });
+      });
+    }, 3000);
+  }
   function netBroadcast(obj) {
     if (!isHost()) return;
-    Object.keys(S.net.conns).forEach(function (k) { netSend(S.net.conns[k], obj); });
+    connList().forEach(function (c) { netSend(c, obj); });
   }
   function netMsg(t, kind) {
     var el = root.getElementById('wcNetMsg');
@@ -33303,7 +33340,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
     clearInterval(S.ttlTimer); S.ttlTimer = null;
     try { if (isHost()) localStorage.removeItem('wc_host_room'); } catch (e) { }
     if (!S.net) return;
-    try { if (S.net.peer) S.net.peer.destroy(); } catch (e) { }
+    try { if (S.net.peer) { window.__destroyed = (window.__destroyed || 0) + 1; S.net.peer.destroy(); } } catch (e) { }
     S.net = null;
   }
 
@@ -33322,9 +33359,10 @@ body.wc-game-open #wcLaunchBtn{display:none}
     S.players = [makeMePlayer()];
     screenLobby();
     startTtl();
+    /* startHeartbeat();  // معطل مؤقتًا للتشخيص */
     netMsg('بنجهّز الغرفة…');
     var peer;
-    try { peer = new Peer(PEER_PREFIX + code, { debug: 0 }); }
+    try { clog('newpeer-host'); peer = new Peer(PEER_PREFIX + code, { debug: 0 }); }
     catch (e) { netFail('offline'); return; }
     S.net.peer = peer;
     function mine() { return !!S.net && S.net.peer === peer; }
@@ -33375,13 +33413,30 @@ body.wc-game-open #wcLaunchBtn{display:none}
   }
 
   function onHostConn(conn) {
-    conn.on('data', function (m) { try { onHostData(conn, m); } catch (e) { } });
-    conn.on('close', function () { hostDrop(conn); });
-    conn.on('error', function () { hostDrop(conn); });
+    var pid = conn.peer;
+    var old = S.net && S.net.conns ? S.net.conns[pid] : null;
+    if (old && old !== conn) { try { old.close(); } catch (e) { } }
+    if (S.net) S.net.conns[pid] = conn;
+    conn.__miss = 0;
+    conn.on('open', function () {
+      if (!S.net || S.net.conns[pid] !== conn) return;
+      conn.__miss = 0;
+      sendState(conn);
+    });
+    conn.on('data', function (m) {
+      try {
+        if (m && m.t === 'pong') { conn.__miss = 0; return; }
+        if (m && m.t === 'sync') { sendState(conn); return; }
+        onHostData(conn, m);
+      } catch (e) { }
+    });
+    conn.on('close', function () { try { window.__hClose = 'close'; } catch (x) { } hostDrop(conn); });
+    conn.on('error', function (er) { try { window.__hErr = String((er && (er.type || er.message)) || er).slice(0,80); } catch (x) { } hostDrop(conn); });
   }
 
   function hostDrop(conn) {
     if (!isHost()) return;
+    if (S.net.conns[conn.peer] && S.net.conns[conn.peer] !== conn) return;
     delete S.net.conns[conn.peer];
     var p = S.players.filter(function (x) { return x.id === conn.peer; })[0];
     if (S.net.waiting && S.net.waiting.id === conn.peer && S.net.waiting.choice === null) {
@@ -33402,7 +33457,8 @@ body.wc-game-open #wcLaunchBtn{display:none}
   function onHostData(conn, m) {
     if (!m || !m.t) return;
     if (m.t === 'join') {
-      if (S.room && S.room.started) { netSend(conn, { t: 'err', code: 'started' }); return; }
+      var known = S.players.filter(function (x) { return x.id === conn.peer; })[0];
+      if (S.room && S.room.started && !known) { netSend(conn, { t: 'err', code: 'started' }); return; }
       if (S.players.length >= 5) { netSend(conn, { t: 'err', code: 'full' }); return; }
       var p = {
         id: conn.peer, name: String(m.name || 'لاعب').slice(0, 28), stage: m.stage || (S.me && S.me.stage) || 'sec1',
@@ -33413,13 +33469,16 @@ body.wc-game-open #wcLaunchBtn{display:none}
       S.players.push(p);
       S.net.conns[conn.peer] = conn;
       netSend(conn, { t: 'joined', code: S.room.code, players: netPub(), exp: S.net.expiresAt });
+      if (S.q && !S.locked && S.room && S.room.started) {
+        netSend(conn, { t: 'tq', round: S.round, idx: S.qIndex, turn: S.turn, q: S.q, msLeft: Q_SECONDS * 1000, players: netPub() });
+      }
       netBroadcast({ t: 'roster', players: netPub() });
       screenLobby();
       return;
     }
-    if (m.t === 'a' && S.live && !S.live.ended) {
-      var pl2 = S.players.filter(function (x) { return x.id === conn.peer; })[0];
-      if (pl2) hostLiveAnswer(pl2, m.i, m.ms);
+    if (m.t === 'a') {
+      var tp = turnPlayer();
+      if (tp && tp.id === conn.peer && !S.locked) hostTurnAnswer(m.i, m.ms);
       return;
     }
     if (m.t === 'a' && S.net.waiting && S.net.waiting.id === conn.peer && S.net.waiting.choice === null) {
@@ -33483,17 +33542,20 @@ body.wc-game-open #wcLaunchBtn{display:none}
   function tickLiveRings(frac) {
     var el = root.getElementById('wcLiveStrip');
     if (!el) return;
-    var am = liveAnsMap();
-    var pills = el.querySelectorAll('.wc-lcell');
-    for (var i = 0; i < pills.length; i++) {
-      var pid = pills[i].getAttribute('data-pid');
-      var fg = pills[i].querySelector('.fg');
+    var tp = turnPlayer();
+    var cells = el.querySelectorAll('.wc-lcell');
+    for (var i = 0; i < cells.length; i++) {
+      var pid = cells[i].getAttribute('data-pid');
+      var fg = cells[i].querySelector('.fg');
       if (!fg) continue;
-      if (am[pid]) { fg.style.strokeDashoffset = '0'; pills[i].classList.add('done'); continue; }
+      var isTurn = !!(tp && String(tp.id) === String(pid));
+      if (!isTurn) { fg.style.strokeDashoffset = String(RING_C); cells[i].classList.remove('turn'); continue; }
+      cells[i].classList.add('turn');
       fg.style.strokeDashoffset = String(RING_C * (1 - frac));
       fg.style.stroke = frac > 0.5 ? '#2BC6BA' : (frac > 0.25 ? '#E7B54A' : '#F2635F');
     }
   }
+
   function startLiveTimer(msLeft, onEnd) {
     var total = Q_SECONDS * 1000;
     var deadline = Date.now() + Math.max(0, msLeft || total);
@@ -33507,6 +33569,8 @@ body.wc-game-open #wcLaunchBtn{display:none}
       if (num) num.textContent = String(Math.max(0, Math.ceil(left / 1000)));
       if (box) { if (left < 3000) box.classList.add('warn'); else box.classList.remove('warn'); }
       tickLiveRings(frac);
+      var br = root.querySelector('#wcTurnRingFg') || root.querySelector('.wc-bigring .fg');
+      if (br) br.style.strokeDashoffset = String(194.8 * (1 - frac));
       if (left <= 0) {
         clearInterval(S.timer); S.timer = null;
         if (onEnd) onEnd();
@@ -33515,45 +33579,74 @@ body.wc-game-open #wcLaunchBtn{display:none}
     tickLiveRings(1);
   }
 
-  /* صاحب الغرفة: يبدأ سؤال جديد للكل */
-  function liveNext() {
-    if (S.qIndex >= Q_PER_ROUND) { endRound(); return; }
-    S.q = makeQuestion(S.me, ROUNDS[S.round].k);
-    S.live = { ended: false, idx: S.qIndex };
-    S.liveAns = {};
+  /* ---------- محرك الدور التلقائي: السيستم هو الحكم ---------- */
+  function turnPlayer() { return S.players[S.turn % S.players.length]; }
+  function myTurn() { var p = turnPlayer(); return !!(p && p.isMe); }
+  function turnName() { var p = turnPlayer(); return p ? p.name : ''; }
+
+  function autoRoundIntro() {
+    S.qIndex = 0; S.turn = 0; S.locked = true;
+    if (isHost()) netBroadcast({ t: 'round', round: S.round });
+    screenRoundIntro();
+    if (isHost()) setTimeout(function () { if (liveOn() && S.round < ROUNDS.length) countdown(function () { autoQuestion(); }); }, 2200);
+  }
+
+  function autoQuestion() {
+    if (S.qIndex >= Q_PER_ROUND) { autoEndRound(); return; }
+    var p = turnPlayer();
+    S.q = makeQuestion(p, ROUNDS[S.round].k);
     S.locked = false;
-    netBroadcast({ t: 'lq', round: S.round, idx: S.qIndex, q: S.q, secs: Q_SECONDS, msLeft: Q_SECONDS * 1000 });
+    if (isHost()) {
+      S.net.qMs = Q_SECONDS * 1000;
+      netBroadcast({ t: 'tq', round: S.round, idx: S.qIndex, turn: S.turn, q: S.q, msLeft: Q_SECONDS * 1000, players: netPub() });
+    }
     renderPlay();
-    startLiveTimer(Q_SECONDS * 1000, hostLiveClose);
+    S._qDeadline = Date.now() + Q_SECONDS * 1000;
+    startLiveTimer(Q_SECONDS * 1000, function () {
+      if (isHost()) hostTurnAnswer(-1, Q_SECONDS * 1000);
+    });
   }
-  function liveAllAnswered() {
-    if (!S.liveAns) return false;
-    for (var i = 0; i < S.players.length; i++) { if (!S.liveAns[S.players[i].id]) return false; }
-    return true;
+
+  function flyPoints(gained, pid) {
+    try {
+      if (!gained) return;
+      var card = root.querySelector('.wc-qcard'), cell = root.querySelector('.wc-lcell[data-pid="' + String(pid).replace(/"/g, '') + '"]');
+      if (!card || !cell) return;
+      var a = card.getBoundingClientRect(), b = cell.getBoundingClientRect();
+      var chip = document.createElement('div');
+      chip.className = 'wc-fly';
+      chip.textContent = '+' + gained;
+      chip.style.left = (a.left + a.width / 2) + 'px';
+      chip.style.top = (a.top + 20) + 'px';
+      document.body.appendChild(chip);
+      requestAnimationFrame(function () {
+        chip.style.transform = 'translate(' + (b.left + b.width / 2 - (a.left + a.width / 2)) + 'px,' +
+          (b.top + b.height / 2 - (a.top + 20)) + 'px) scale(.7)';
+        chip.style.opacity = '0';
+      });
+      setTimeout(function () { try { chip.remove(); } catch (e) { } }, 900);
+    } catch (e) { }
   }
-  function hostLiveAnswer(p, choice, ms) {
-    if (!S.live || S.live.ended) return;
-    if (S.liveAns[p.id]) return;
-    S.liveAns[p.id] = 1;
-    var res = gradeAnswer(p, S.q, choice, ms);
-    if (p.id !== 'me') netSend(S.net.conns[p.id], { t: 'fb', ok: res.ok, correct: S.q.answer, gained: res.gained, score: p.score, choice: choice });
-    netBroadcast({ t: 'scores', players: netPub(), ans: Object.keys(S.liveAns) });
-    refreshLiveStrip();
-    if (liveAllAnswered()) hostLiveClose();
-  }
-  function hostLiveClose() {
-    if (!S.live || S.live.ended) return;
-    S.live.ended = true;
-    clearInterval(S.timer); S.timer = null;
-    S.players.forEach(function (pl) { if (!S.liveAns[pl.id]) { S.liveAns[pl.id] = -1; gradeAnswer(pl, S.q, -1, Q_SECONDS * 1000); } });
+
+  function hostTurnAnswer(choice, ms) {
+    if (!S.q || S.locked) return;
     S.locked = true;
-    netBroadcast({ t: 'scores', players: netPub(), ans: Object.keys(S.liveAns) });
-    netBroadcast({ t: 'lqe', correct: S.q.answer });
+    clearInterval(S.timer); S.timer = null;
+    var p = turnPlayer();
+    var res = gradeAnswer(p, S.q, choice, ms);
+    netBroadcast({ t: 'tfb', ok: res.ok, correct: S.q.answer, gained: res.gained, players: netPub(),
+      turn: S.turn, choice: choice, pid: p.id });
+    markAnswerUI(S.q, choice, res);
+    showFeedback(p, S.q, choice, res);
+    flyPoints(res.gained, p.id);
     refreshLiveStrip();
-    markAnswerUI(S.q, -2, null);
-    var fb = root.getElementById('wcFb');
-    if (fb && !fb.className.match(/\bok\b/)) { fb.className = 'wc-feedback no on'; fb.innerHTML = 'الصح: <b>' + esc(S.q.answer) + '</b>'; }
-    setTimeout(function () { S.qIndex++; liveNext(); }, 1900);
+    setTimeout(function () { S.turn++; S.qIndex++; autoQuestion(); }, 1900);
+  }
+
+  function autoEndRound() {
+    S.round++;
+    if (S.round >= ROUNDS.length) { finishGame(); return; }
+    autoRoundIntro();
   }
 
   /* ---------- رجوع الغرفة بعد ما التاب يتقفل أو الصفحة تتحمل ---------- */
@@ -33579,7 +33672,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
         netMsg('رجعت — بعيد الاتصال…', 'warn');
         S.net.peer.reconnect();
       }
-      if (isPlayerNet() && S.net && (!S.net.conn || !S.net.conn.open) && !S.net.dead) {
+      if (isPlayerNet() && S.net && !S.net.dead && S.net.joined && S.net.conn && !S.net.conn.open) {
         joinRoomNet(S.net.code);
       }
     } catch (e) { }
@@ -33642,7 +33735,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
       lastChoice: -1, step: 0, tok: 0, armed: false, joined: false, dead: false };
     joinMsg('بندور على الغرفة…');
     var peer;
-    try { peer = new Peer(null, { debug: 0 }); }
+    try { clog('newpeer-player'); peer = new Peer(null, { debug: 0 }); }
     catch (e) { netFail('offline'); return; }
     S.net.peer = peer;
 
@@ -33673,23 +33766,26 @@ body.wc-game-open #wcLaunchBtn{display:none}
     function tryOnce() {
       if (!alive()) return;
       var tok = ++S.net.tok;
+      if (S.net.conn) { try { S.net.conn.close(); } catch (e) { } S.net.conn = null; }
       var conn;
       try { conn = peer.connect(PEER_PREFIX + code, { reliable: true }); }
       catch (e) { nextTry(); return; }
       S.net.conn = conn;
       conn.on('open', function () {
+        clog('conn-open');
         if (!alive() || tok !== S.net.tok) return;
         S.net.joined = true;
         joinMsg('دخلنا الغرفة…');
         netSend(conn, { t: 'join', name: S.me.name, stage: S.me.stage,
           avatar: S.me.avatar || null, symbol: S.me.symbol || null, guest: !!S.me.guest });
       });
-      conn.on('data', function (m) { try { onPlayerData(m); } catch (e) { } });
+      conn.on('data', function (m) { try { window.__rxN = (window.__rxN || 0) + 1; window.__rxT = m && m.t; } catch (x) { } try { onPlayerData(m); } catch (e) { try { window.__err = String((e && e.stack) || e).slice(0, 220); } catch (x) { } } });
       conn.on('close', function () {
+        try { window.__gClose = 'close@' + Date.now() % 100000; } catch (x) { }
         if (S.net && S.net.joined) playerDrop();
         else if (alive()) nextTry();
       });
-      conn.on('error', function () { if (alive()) nextTry(); });
+      conn.on('error', function (er) { try { window.__gErr = String((er && (er.type || er.message)) || er).slice(0,80); } catch (x) { } if (alive()) nextTry(); });
       setTimeout(function () {
         if (!S.net || tok !== S.net.tok) return;
         if (alive()) nextTry();
@@ -33715,6 +33811,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
   }
 
   function playerDrop() {
+    try { window.__dropStack = String(new Error().stack).slice(0, 400); } catch (e) { }
     if (!isPlayerNet()) return;
     var wasLobby = S.net.phase === 'lobby';
     S.net = null;
@@ -33729,7 +33826,9 @@ body.wc-game-open #wcLaunchBtn{display:none}
   }
 
   function onPlayerData(m) {
+    clog('rx:' + (m && m.t));
     if (!m || !m.t) return;
+    if (m.t === 'ping') { netSend(S.net && S.net.conn, { t: 'pong' }); return; }
     if (m.t === 'joined') {
       S.room = { code: m.code, seats: 5, players: [] };
       if (m.exp) { S.net.expiresAt = m.exp; startTtl(); }
@@ -33745,13 +33844,31 @@ body.wc-game-open #wcLaunchBtn{display:none}
       refreshLiveStrip();
       return;
     }
-    if (m.t === 'lq') {
-      S.round = m.round; S.qIndex = m.idx; S.q = m.q; S.locked = false;
-      S.live = { ended: false, idx: m.idx };
-      S.liveAns = {};
+    if (m.t === 'tq') {
+      S.round = m.round; S.qIndex = m.idx; S.turn = m.turn; S.q = m.q; S.locked = false;
       if (S.net) S.net.phase = 'play';
+      if (m.players) S.players = netAdopt(m.players);
+      S.liveAns = {};
+      S._qDeadline = Date.now() + (m.msLeft || (m.secs || Q_SECONDS) * 1000);
       renderPlay();
       startLiveTimer(m.msLeft || (m.secs || Q_SECONDS) * 1000, null);
+      return;
+    }
+    if (m.t === 'tfb') {
+      clearInterval(S.timer); S.timer = null;
+      S.locked = true;
+      if (m.players) S.players = netAdopt(m.players);
+      markAnswerUI(S.q, m.choice, null);
+      var fbt = root.getElementById('wcFb');
+      if (fbt) {
+        if (m.ok) { fbt.className = 'wc-feedback ok on'; fbt.innerHTML = ico('check') + ' صح! +' + m.gained + ' نقطة'; }
+        else {
+          fbt.className = 'wc-feedback no on';
+          fbt.innerHTML = (m.choice === -1 ? 'الوقت خلص' : 'غلط') + ' · الصح: <b>' + esc(m.correct) + '</b>';
+        }
+      }
+      flyPoints(m.gained, m.pid);
+      refreshLiveStrip();
       return;
     }
     if (m.t === 'lqe') {
@@ -33809,6 +33926,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
     if (m.t === 'lobby') { if (S.net) S.net.phase = 'lobby'; S.players = netAdopt(m.players); screenLobby(); return; }
     if (m.t === 'closed') { netClose(); closedScreen(); return; }
     if (m.t === 'err') {
+      if (S.net && S.net.joined && m.code === 'started') return;
       var t = m.code === 'full' ? 'الغرفة مليانة (٥ لاعبين)'
         : (m.code === 'started' ? 'المباراة بدأت خلاص في الغرفة دي' : 'الكود مش صح أو الغرفة قفلت');
       codeMsg(t, 'bad');
@@ -33861,6 +33979,15 @@ body.wc-game-open #wcLaunchBtn{display:none}
     mount: mount,
     guestLink: function (code) { S.linkCode = String(code || '').toUpperCase(); screenGuestJoin(); },
     open: function (profile) {
+      /* لو اللينك فيه كود غرفة ومفيش نسخة في اللينك، نعيد التحميل مرة واحدة بنسخة جديدة
+         عشان أي موبايل فاتح نسخة قديمة من الكاش ياخد أحدث نسخة */
+      try {
+        if (/wchallenge=/.test(location.hash) && !/[?&]v=/.test(location.search)) {
+          var u = location.pathname + '?v=' + Date.now() + location.hash;
+          location.replace(u);
+          return api;
+        }
+      } catch (e) { }
       if (profile) mount({ profile: profile });
       host.style.display = 'block';
       document.documentElement.style.overflow = 'hidden';
@@ -33887,7 +34014,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
       if (onCloseCb) onCloseCb();
     },
     isOpen: function () { return host && host.style.display === 'block'; },
-    _debug: { S: S, screenEntry: screenEntry, screenGrade: screenGrade, screenMode: screenMode,
+    _debug: { S: S, onMsg: function (m) { return onPlayerData(m); }, screenEntry: screenEntry, screenGrade: screenGrade, screenMode: screenMode,
       screenLobby: screenLobby, screenRoundIntro: screenRoundIntro, screenResult: screenResult,
       screenStory: screenStory, openCert: openCert, renderPlay: renderPlay,
       setQ: function (q) { S.q = q; }, nextQuestion: nextQuestion, startTimer: startTimer,
