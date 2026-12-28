@@ -33338,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281453';
+  var BUILD_ID = '12281454';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34972,12 +34972,14 @@ safe-buffer/index.js:
     '.wh-tile.bad{background:rgba(224,85,97,.22);border-color:rgba(224,85,97,.6);animation:whShake .3s}' +
     '@keyframes whShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}' +
     '.wh-tile.dim{opacity:.45}' +
-    '.wh-strip{display:flex;gap:6px;margin:10px 0 4px;overflow-x:auto}' +
-    '.wh-p{flex:0 0 auto;min-width:64px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:5px 8px;text-align:center}' +
+    '.wh-strip{display:flex;gap:6px;margin:10px 0 4px;align-items:stretch}' +
+    '.wh-p{flex:1 1 0;min-width:0;max-width:104px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:5px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}' +
     '.wh-p.me{border-color:#15AFA5;background:rgba(21,175,165,.18)}' +
-    '.wh-you{display:block;font-size:9px;font-weight:900;color:#7FE9DF;font-style:normal;line-height:1.1}' +
-    '.wh-p b{display:block;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px}' +
-    '.wh-p span{font-size:14px;font-weight:900;color:#F7D98A}' +
+    '.wh-p.scored{border-color:#F7D98A;background:rgba(231,181,74,.2)}' +
+    '.wh-you{display:block;height:11px;font-size:9px;font-weight:900;color:#7FE9DF;font-style:normal;line-height:11px}' +
+    '.wh-p b{display:block;width:100%;font-size:11px;line-height:1.3;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.wh-p span{display:block;font-size:15px;font-weight:900;line-height:1.25;color:#F7D98A}' +
+    '.wh-got{display:block;margin-top:2px;font-size:8.5px;font-weight:900;line-height:1.4;color:#0E2A3B;background:#F7D98A;border-radius:99px;padding:0 6px;text-decoration:none}' +
     '.wh-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(6,22,38,.94);border:1px solid rgba(255,255,255,.2);' +
       'color:#fff;font-size:13px;font-weight:800;padding:9px 16px;border-radius:99px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}' +
     '.wh-toast.on{opacity:1}' +
@@ -35170,11 +35172,15 @@ safe-buffer/index.js:
   /* تسلسل الجولة: أسهل كلمة الأول، وكل ما اللاعب يجاوب صح اللي بعدها أصعب */
   function buildSeq(pool) {
     var arr = pool.slice().sort(function (a, b) { return difficulty(a, pool) - difficulty(b, pool); });
-    var out = [], seen = {};
-    for (var i = 0; i < arr.length && out.length < N_Q; i++) {
+    var uniq = [], seen = {};
+    for (var i = 0; i < arr.length; i++) {
       var k = String(arr[i].en).toLowerCase();
       if (seen[k]) continue;
-      seen[k] = 1; out.push({ en: arr[i].en, ar: arr[i].ar });
+      seen[k] = 1; uniq.push({ en: arr[i].en, ar: arr[i].ar });
+    }
+    var out = [];
+    while (uniq.length && out.length < N_Q) {
+      for (var j = 0; j < uniq.length && out.length < N_Q; j++) out.push(uniq[j]);
     }
     return out;
   }
