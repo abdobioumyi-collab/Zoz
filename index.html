@@ -32808,10 +32808,14 @@ safe-buffer/index.js:
   function screenResult() {
     var r = S.ranked, me = r.filter(function (p) { return p.isMe; })[0] || r[0];
     var rest = r.slice(3);
+    var top = r[0] || me;
+    var tieTop = r.length > 1 && ((r[1].score || 0) === (top.score || 0));
+    var head = tieTop ? 'تعادل!'
+      : (me === top ? 'كسبت المباراة!' : 'مبروك يا ' + esc(String(top.name || '').split(' ')[0]) + '!');
     screen('' +
       '<div style="height:4px"></div>' +
       '<div class="wc-kicker">النتيجة النهائية</div>' +
-      '<h2 class="wc-h2" style="font-size:26px">' + (me === r[0] ? 'كسبت المباراة!' : 'مبروك يا ' + esc(me.name.split(' ')[0])) + '</h2>' +
+      '<h2 class="wc-h2" style="font-size:26px">' + head + '</h2>' +
       podiumHTML() +
       (rest.length ? '<div class="wc-rest">' + rest.map(function (p, i) {
         return '<div class="r">' + avatarHTML(p) +
@@ -33296,7 +33300,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12280344';
+  var BUILD_ID = '12280354';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
