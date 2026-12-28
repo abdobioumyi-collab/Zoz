@@ -12839,7 +12839,7 @@ function showToast(msg, duration){
   toast.onclick = () => toast.classList.remove('show');
   toast.style.cursor = 'pointer';
   clearTimeout(toast._hideTimer);
-  toast._hideTimer = setTimeout(() => toast.classList.remove('show'), (/[⚠❌]|خطأ|فشل|مش قادر|مقدرتش|غلط|ممنوع|مرفوض|مش متاح/.test(String(msg)) ? Math.min(duration || 3000, 3000) : 1500));
+  toast._hideTimer = setTimeout(() => toast.classList.remove('show'), duration || 3000);
 }
 
 /* ============================================================
@@ -28752,8 +28752,6 @@ function vwmInit(root){
       + '</div>';
     document.body.appendChild(ov);
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ ov.classList.add('on'); }); });
-    /* قاعدة صاحبة المنصة: أي برومو يختفي في ١.٥ ثانية وميقعدش يغطي المحتوى */
-    setTimeout(function(){ try{ close(ov); }catch(e){ try{ ov.remove(); }catch(e2){} } }, 1500);
     ov.onclick = function(e){ if(e.target === ov) close(ov); };
     document.getElementById('mzVpX').onclick = function(){ close(ov); };
     document.getElementById('mzVpGo').onclick = function(){ close(ov); tryIt(); };
@@ -28887,8 +28885,6 @@ function vwmInit(root){
     ov.innerHTML = '<div class="mz-sg-c" role="dialog" aria-modal="true"><div id="mzSgForm"></div></div>';
     document.body.appendChild(ov);
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ ov.classList.add('on'); }); });
-    /* قاعدة صاحبة المنصة: أي برومو يختفي في ١.٥ ثانية وميقعدش يغطي المحتوى */
-    setTimeout(function(){ try{ close(ov); }catch(e){ try{ ov.remove(); }catch(e2){} } }, 1500);
     function close(){ ov.classList.remove('on'); setTimeout(function(){ try{ ov.remove(); }catch(e){} }, 280); }
     ov.onclick = function(e){ if(e.target === ov) close(); };
     var box = $('mzSgForm');
@@ -31830,52 +31826,10 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 .mhp-logo{flex:none;width:36px;height:36px;border-radius:12px;background:#fff;color:#7C4DFF;display:grid;place-items:center;
   font-family:Cairo,sans-serif;font-weight:900;font-size:13px}
 .mhp-x{border:0;background:rgba(255,255,255,.22);color:#fff;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
-/* ===== إصلاحات من المراجعة ===== */
-/* ١) أيقونة الصوت كانت بتركب على أول حرف من الكلمة */
-/* الأيقونة في ركن الكارت، فبنزق الكلمة تحتها بدل ما نضيّق عليها من الجنب */
-.word-card .word-en{margin-top:34px!important;padding-left:0!important;padding-right:0!important;
-  font-size:clamp(.92rem,4vw,1.08rem)!important;line-height:1.2;overflow-wrap:break-word;hyphens:none}
-.word-card .word-ar{padding-left:0!important;padding-right:0!important}
-/* ٢) شريط التسميع العايم كان بيقعد فوق المحتوى (التحكم كله موجود في بانل «التحكم في التسميع») */
-#mzDock .g.words{display:none!important}
-/* ٣) مسافة تحت البار العايم بس — من غير أي تغيير في ترتيب العناصر */
-#stageView{padding-top:62px!important}
-/* ٤) زر «الرئيسية» العايم كان بيقعد فوق كارت الكلمة — رجوع موجود في شريط الأعلى */
-#floatingBackBtn{display:none!important}
-/* ٥) الهيدر العايم كان بيغطي شريحة اسم الوحدة */
-#wordsSectionWrap{padding-top:0!important}
-#activeUnitTitle{margin-top:6px!important}
-html{scroll-padding-top:86px!important}
-/* ٦) صورة الهيرو بتسيب ٧٤٨px فراغ في شاشة الوحدة */
-body.mz-stage-open .hero{display:none!important}
-body.mz-stage-open #heroPhotoWrap{display:none!important}
-/* ٧) البار العايم ما ياخدش لمس بره شكله */
-#mzDock{pointer-events:none!important}
-#mzDock > *{pointer-events:auto}
-#mzDock .g.home{pointer-events:none!important}
-
-#wordsGrid{scroll-margin-top:86px!important}
-/* قايمة الكلمات متظهرش خالص في مسار اللعب الجماعي (القاعدة لازم تكون في الصفحة مش في shadow) */
+/* قايمة الكلمات متظهرش خالص في مسار اللعب الجماعي (قاعدة اللعبة نفسها) */
 body.whNoWords #wordsSectionWrap,
 body.whNoWords #wordsGrid,
 body.whNoWords #stageView .words-grid{display:none!important;visibility:hidden!important;height:0!important;overflow:hidden!important}
-/* ===== بانر الرسائل: ميغطيش صف الستوريز، وبيختفي لوحده بعد ~٣.٥ ثانية ===== */
-#studentNotifBanner{
-  top:auto!important;
-  bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;
-  left:50%!important;right:auto!important;
-  transform:translateX(-50%);
-  animation:mzNotifOut .45s cubic-bezier(.4,0,.2,1) 1.5s forwards, notifPulse 1.8s ease-in-out infinite!important}
-@keyframes mzNotifOut{
-  0%{opacity:1;transform:translateX(-50%) translateY(0)}
-  100%{opacity:0;transform:translateX(-50%) translateY(140%);pointer-events:none}}
-@media (prefers-reduced-motion:reduce){
-  #studentNotifBanner{animation:mzNotifOut .3s linear 1.5s forwards!important}}
-/* إخفاء شريط التنقل العايم اللي كان بيغطي المحتوى (طلب صاحبة المنصة) */
-#floatingUnitNav{display:none!important}
-/* توحيد مقاس شيب اللعبتين في صفحة الوحدة */
-#gameTabBtn,#wcUnitBtn{width:150px!important;min-width:150px!important;height:46px!important;
-  justify-content:center!important;padding:0 10px!important}
 .mhp-body{overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:12px;padding-bottom:6px;justify-content:center}
 .mhp-body .mhp-q{flex:none}
 .mhp-body .mhp-item{flex:0 0 auto;min-height:96px}
@@ -33464,7 +33418,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282252';
+  var BUILD_ID = '12282253';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -36274,18 +36228,6 @@ safe-buffer/index.js:
   }, 600);
 })();
 
-</script><script>
-(function(){
-  function sync(){
-    var v=document.getElementById('stageView');
-    var on=!!(v && v.classList && v.classList.contains('show'));
-    if(on!==document.body.classList.contains('mz-stage-open')){
-      document.body.classList.toggle('mz-stage-open', on);
-    }
-  }
-  sync(); setInterval(sync, 700);
-  document.addEventListener('click', function(){ setTimeout(sync, 350); }, true);
-})();
 </script>
 </body>
 </html>
