@@ -32557,6 +32557,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
     var p = currentPlayer();
     S.q = makeQuestion(p, ROUNDS[S.round].k);
     S.locked = false;
+    S.turnState = 'answering';
     if (isHost() && !p.isMe) { askRemote(p); return; }
     if (isPlayerNet()) return;
     renderPlay();
@@ -32615,7 +32616,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
             '<circle class="bg" cx="37" cy="37" r="31"/>' +
             '<circle class="fg" cx="37" cy="37" r="31" stroke-dasharray="194.8" stroke-dashoffset="0"/></svg></span>' +
             '<div><b class="who">دور ' + esc(turnName()) + '</b>' +
-            '<span class="lbl">' + (myTurn() ? 'جاوب انت دلوقتي' : 'بيجاوب دلوقتي') + '</span></div></div>'
+            '<span class="lbl">' + turnLabel() + '</span></div></div>'
         : '<div class="wc-turn">' + avatarHTML(p) + '<div><span>الدور على</span> <b>' + esc(p.name) + '</b></div>' +
           '<div style="margin-right:auto;font-size:11px;font-weight:900;color:#F7D98A">' + fmt(p.score) + ' نقطة</div></div>') +
       '<div class="wc-qcard">' +
@@ -33263,7 +33264,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12280225';
+  var BUILD_ID = '12280231';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -33583,6 +33584,16 @@ body.wc-game-open #wcLaunchBtn{display:none}
   function turnPlayer() { return S.players[S.turn % S.players.length]; }
   function myTurn() { var p = turnPlayer(); return !!(p && p.isMe); }
   function turnName() { var p = turnPlayer(); return p ? p.name : ''; }
+  function turnLabel() {
+    var st = S.turnState || 'answering';
+    if (st === 'answered') return 'جاوبت ✓';
+    if (st === 'timeout') return 'خلص وقتها';
+    return 'بتجاوب دلوقتي';
+  }
+  function refreshTurnLabel() {
+    var l = root.querySelector('.wc-turnbig .lbl');
+    if (l) l.textContent = turnLabel();
+  }
 
   function autoRoundIntro() {
     S.qIndex = 0; S.turn = 0; S.locked = true;
@@ -33596,6 +33607,7 @@ body.wc-game-open #wcLaunchBtn{display:none}
     var p = turnPlayer();
     S.q = makeQuestion(p, ROUNDS[S.round].k);
     S.locked = false;
+    S.turnState = 'answering';
     if (isHost()) {
       S.net.qMs = Q_SECONDS * 1000;
       netBroadcast({ t: 'tq', round: S.round, idx: S.qIndex, turn: S.turn, q: S.q, msLeft: Q_SECONDS * 1000, players: netPub() });
@@ -33633,9 +33645,11 @@ body.wc-game-open #wcLaunchBtn{display:none}
     S.locked = true;
     clearInterval(S.timer); S.timer = null;
     var p = turnPlayer();
+    S.turnState = (choice === -1 ? 'timeout' : 'answered');
+    refreshTurnLabel();
     var res = gradeAnswer(p, S.q, choice, ms);
     netBroadcast({ t: 'tfb', ok: res.ok, correct: S.q.answer, gained: res.gained, players: netPub(),
-      turn: S.turn, choice: choice, pid: p.id });
+      turn: S.turn, choice: choice, pid: p.id, st: S.turnState });
     markAnswerUI(S.q, choice, res);
     showFeedback(p, S.q, choice, res);
     flyPoints(res.gained, p.id);
@@ -33857,6 +33871,8 @@ body.wc-game-open #wcLaunchBtn{display:none}
     if (m.t === 'tfb') {
       clearInterval(S.timer); S.timer = null;
       S.locked = true;
+      S.turnState = m.st || (m.choice === -1 ? 'timeout' : 'answered');
+      refreshTurnLabel();
       if (m.players) S.players = netAdopt(m.players);
       markAnswerUI(S.q, m.choice, null);
       var fbt = root.getElementById('wcFb');
