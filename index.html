@@ -31758,10 +31758,10 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 <style id="wcGameStyle">
 
 /* ===== بيكر صائد الكلمات ===== */
-.mhp-ov{position:fixed;inset:0;z-index:2147482900;background:rgba(6,22,38,.62);backdrop-filter:blur(6px);
-  display:flex;align-items:flex-end;justify-content:center;direction:rtl}
-.mhp-sheet{width:100%;max-width:520px;background:#fff;border-radius:26px 26px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));
-  box-shadow:0 -18px 50px rgba(4,16,30,.35);animation:mhpUp .28s cubic-bezier(.19,1,.22,1);max-height:88vh;display:flex;flex-direction:column}
+.mhp-ov{position:fixed;inset:0;z-index:2147482900;background:#fff;
+  display:flex;align-items:stretch;justify-content:center;direction:rtl}
+.mhp-sheet{width:100%;max-width:560px;background:#fff;border-radius:0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));
+  box-shadow:none;animation:mhpUp .28s cubic-bezier(.19,1,.22,1);height:100%;display:flex;flex-direction:column}
 @keyframes mhpUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .mhp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 12px}
 .mhp-ttl{font-family:Cairo,sans-serif;font-weight:900;font-size:16px;color:#0A2036}
@@ -33338,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281415';
+  var BUILD_ID = '12281417';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34854,6 +34854,7 @@ safe-buffer/index.js:
     return out;
   }
   function mhpLessons(unit){
+    var st = mhpStage();
     var ov = mhpShell('<div class="mhp-q">بنجهّز دروس الوحدة…</div>');
     (async function(){
       try {
