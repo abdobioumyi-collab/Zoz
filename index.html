@@ -31826,6 +31826,18 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 .mhp-logo{flex:none;width:36px;height:36px;border-radius:12px;background:#fff;color:#7C4DFF;display:grid;place-items:center;
   font-family:Cairo,sans-serif;font-weight:900;font-size:13px}
 .mhp-x{border:0;background:rgba(255,255,255,.22);color:#fff;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
+/* ===== بانر الرسائل: ميغطيش صف الستوريز، وبيختفي لوحده بعد ~٣.٥ ثانية ===== */
+#studentNotifBanner{
+  top:auto!important;
+  bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;
+  left:50%!important;right:auto!important;
+  transform:translateX(-50%);
+  animation:mzNotifOut .5s cubic-bezier(.4,0,.2,1) 3.4s forwards, notifPulse 1.8s ease-in-out infinite!important}
+@keyframes mzNotifOut{
+  0%{opacity:1;transform:translateX(-50%) translateY(0)}
+  100%{opacity:0;transform:translateX(-50%) translateY(140%);pointer-events:none}}
+@media (prefers-reduced-motion:reduce){
+  #studentNotifBanner{animation:mzNotifOut .3s linear 3.4s forwards!important}}
 /* إخفاء شريط التنقل العايم اللي كان بيغطي المحتوى (طلب صاحبة المنصة) */
 #floatingUnitNav{display:none!important}
 /* توحيد مقاس شيب اللعبتين في صفحة الوحدة */
@@ -33416,7 +33428,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282124';
+  var BUILD_ID = '12282126';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
