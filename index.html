@@ -31782,6 +31782,11 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 .mhp-logo{flex:none;width:36px;height:36px;border-radius:12px;background:#fff;color:#7C4DFF;display:grid;place-items:center;
   font-family:Cairo,sans-serif;font-weight:900;font-size:13px}
 .mhp-x{border:0;background:rgba(255,255,255,.22);color:#fff;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
+/* إخفاء شريط التنقل العايم اللي كان بيغطي المحتوى (طلب صاحبة المنصة) */
+#floatingUnitNav{display:none!important}
+/* توحيد مقاس شيب اللعبتين في صفحة الوحدة */
+#gameTabBtn,#wcUnitBtn{width:150px!important;min-width:150px!important;height:46px!important;
+  justify-content:center!important;padding:0 10px!important}
 .mhp-body{overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:12px;padding-bottom:6px;justify-content:center}
 .mhp-body .mhp-q{flex:none}
 .mhp-body .mhp-item{flex:0 0 auto;min-height:96px}
@@ -33364,7 +33369,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281957';
+  var BUILD_ID = '12282011';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35199,6 +35204,8 @@ safe-buffer/index.js:
   }
 
   function screen(html, center) {
+    var h = document.getElementById('whRootHost');
+    if (h && h.style.display !== 'block') h.style.display = 'block';   // الطبقة تفضل ظاهرة بعد شيت الاختيار
     el('whBody').innerHTML = '<section class="wc-screen on' + (center ? ' center' : '') + '">' + html + '</section>';
     el('whBody').scrollTop = 0;
   }
