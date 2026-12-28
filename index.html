@@ -31782,9 +31782,9 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 .mhp-logo{flex:none;width:36px;height:36px;border-radius:12px;background:#fff;color:#7C4DFF;display:grid;place-items:center;
   font-family:Cairo,sans-serif;font-weight:900;font-size:13px}
 .mhp-x{border:0;background:rgba(255,255,255,.22);color:#fff;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
-.mhp-body{overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:10px;padding-bottom:6px}
+.mhp-body{overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:12px;padding-bottom:6px;justify-content:center}
 .mhp-body .mhp-q{flex:none}
-.mhp-body .mhp-item{flex:1 1 0;min-height:54px;max-height:110px}
+.mhp-body .mhp-item{flex:0 0 auto;min-height:96px}
 .mhp-body .mhp-err{flex:none}
 .mhp-two .mhp-item{flex:1 1 auto;min-height:72px}
 .mhp-q{font-family:Cairo,sans-serif;font-size:12.5px;font-weight:800;color:#4A5D72;margin:2px 4px 10px}
@@ -31797,7 +31797,8 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 .mhp-item .mid{flex:1;min-width:0}
 .mhp-item .t{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mhp-item .sub{display:block;font-size:11px;font-weight:700;color:#7C6E96;margin-top:3px}
-.mhp-item .c{flex:none;font-size:22px;font-weight:900;color:#7C4DFF;line-height:1}
+.mhp-item .c{flex:none;color:#7C4DFF;line-height:0}
+.mhp-item .c svg{width:24px;height:24px}
 .mhp-two{display:flex;flex-direction:column;gap:14px;margin:auto 0;flex:1 1 auto;justify-content:center}
 .mhp-two .mhp-item{margin:0;flex:0 0 auto;min-height:96px}
 .mhp-mode .ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#F1ECFF;color:#7C4DFF}
@@ -33363,7 +33364,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281938';
+  var BUILD_ID = '12281940';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34829,8 +34830,8 @@ safe-buffer/index.js:
     MHP_STAGES.forEach(function(s, i){
       h += '<button class="mhp-item" type="button" data-st="' + s[0] + '">' +
            '<span class="n">' + (i + 1) + '</span>' +
-           '<span class="mid"><span class="t">' + s[1] + '</span><span class="sub">اضغط للدخول على وحدات الصف</span></span>' +
-           '<span class="c">‹</span></button>';
+           '<span class="mid"><span class="t">' + s[1] + '</span></span>' +
+           '<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>'</button>';
     });
     var ov = mhpShell(h);
     ov.querySelectorAll('[data-st]').forEach(function(b){
@@ -34855,11 +34856,11 @@ safe-buffer/index.js:
           if (!n && u && u[k] != null) n = (typeof u[k] === 'number') ? u[k] : (u[k].length || 0);
         });
         var nm = u.title || ('Unit ' + (i + 1));
-        var sub = n ? (n + ' كلمة') : (isStory(u) ? 'قصة الوحدة' : 'وحدات الكلمات');
+        var sub = n ? (n + ' كلمة') : (isStory(u) ? 'قصة الوحدة' : '');
         h += '<button class="mhp-item" type="button" data-u="' + i + '">' +
              '<span class="n">' + (isStory(u) ? '★' : (i + 1)) + '</span>' +
-             '<span class="mid"><span class="t">' + nm + '</span><span class="sub">' + sub + '</span></span>' +
-             '<span class="c">‹</span></button>';
+             '<span class="mid"><span class="t">' + nm + '</span>' + (sub ? '<span class="sub">' + sub + '</span>' : '') + '</span>' +
+             '<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>'</button>';
       });
       var ov = mhpShell(h);
       ov.querySelectorAll('[data-u]').forEach(function(b){
@@ -34873,11 +34874,11 @@ safe-buffer/index.js:
       '<button class="mhp-item mhp-mode" type="button" id="mhpAll">' +
         '<span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>' +
         '<span class="mid"><span class="t">الوحدة كلها</span><span class="sub">كل كلمات الوحدة في جولة واحدة</span></span>' +
-        '<span class="c">‹</span></button>' +
+        '<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>'</button>' +
       '<button class="mhp-item mhp-mode" type="button" id="mhpLes">' +
         '<span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></span>' +
         '<span class="mid"><span class="t">درس معين</span><span class="sub">اختار درس واحد بس من الوحدة</span></span>' +
-        '<span class="c">‹</span></button>' +
+        '<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>'</button>' +
       '</div>');
     ov.querySelector('#mhpAll').onclick = function(){ mhpStart(unit, null); };
     ov.querySelector('#mhpLes').onclick = function(){ mhpLessons(unit); };
@@ -35123,6 +35124,12 @@ safe-buffer/index.js:
     '.wh-strip .wh-p.scored .wh-got{background:#E7B54A;color:#3B2A05}' +
     '.wc-foot{color:#8E82A8}' +
     '.wh-toast{background:#2A1B4A;color:#fff}' +
+    '.wh-turn{text-align:center;font-size:12.5px;font-weight:800;color:#5B447F;background:#F1ECFF;' +
+      'border:1.5px solid rgba(124,77,255,.22);border-radius:14px;padding:7px 10px;margin:0 0 8px}' +
+    '.wh-turn.me{background:linear-gradient(135deg,#7C4DFF,#FF5FA2);color:#fff;border-color:transparent}' +
+    '.wh-turn b{font-weight:900}' +
+    '.wh-chip.spect{pointer-events:none;filter:grayscale(.35) opacity(.75)}' +
+    '.wh-p.cur{border-color:#7C4DFF;box-shadow:0 0 0 2px rgba(124,77,255,.35)}' +
     /* شاشة النتيجة */
     '.wh-r{background:#fff;border:1px solid rgba(124,77,255,.16);box-shadow:0 8px 18px rgba(91,68,127,.08)}' +
     '.wh-r.me{background:#F1ECFF;border-color:#7C4DFF}' +
@@ -35352,13 +35359,14 @@ safe-buffer/index.js:
         d: ok ? 0 : +(0.15 + Math.random() * 0.75).toFixed(2)         // الكلمة الصح تنزل الأول
       };
     });
-    return { ar: w.ar, en: w.en, chips: chips };
+    return { ar: w.ar, en: w.en, chips: chips, owner: (S.st && S.st.players && S.st.players[idx % S.st.players.length] ? S.st.players[idx % S.st.players.length].id : '') };
   }
 
   function nextQ() {
     if (!S.st || S.st.phase !== 'play') return;
     S.st.idx = (S.st.idx || 0) + 1;
     if (S.st.idx >= (S.st.total || N_Q)) return endGame();
+    S.st.turn = S.st.idx;
     var q = buildQ(S.st.idx);
     if (!q) return endGame();
     S.qLock = false;
@@ -35370,6 +35378,7 @@ safe-buffer/index.js:
   /* الحاكم: بيتأكد إن الكلمة في الشبكة ولسه محدش خدها */
   function judge(pid, word) {
     if (!S.st || S.st.phase !== 'play' || S.st.taken) return;
+    if (S.st.q && S.st.q.owner && pid !== S.st.q.owner) return;   // ممنوع تجاوب في سؤال غيرك
     var p = null;
     for (var i = 0; i < S.players.length; i++) if (S.players[i].id === pid) p = S.players[i];
     if (!p) return;
@@ -35407,7 +35416,7 @@ safe-buffer/index.js:
     S.qLock = false;
     S.st = {
       phase: 'play', title: (window.currentUnit && window.currentUnit.title) || '',
-      seq: seq, idx: 0, total: seq.length, q: null, taken: null, out: {},
+      seq: seq, idx: 0, turn: 0, total: seq.length, q: null, taken: null, out: {},
       qStart: Date.now(), qEndsAt: Date.now() + Q_MS, players: roster()
     };
     S.st.q = buildQ(0);
@@ -35437,7 +35446,8 @@ safe-buffer/index.js:
   function stripHTML(st) {
     return (st.players || []).map(function (p) {
       var got = st.taken && st.taken.pid === p.id;
-      return '<div class="wh-p' + (p.id === MY_ID ? ' me' : '') + (got ? ' scored' : '') + '">' +
+      var cur = st.q && st.q.owner === p.id;
+      return '<div class="wh-p' + (p.id === MY_ID ? ' me' : '') + (got ? ' scored' : '') + (cur ? ' cur' : '') + '">' +
         '<b>' + esc(shortName(p, st.players)) + '</b>' +
         (p.id === MY_ID ? '<i class="wh-you">أنت</i>' : '<i class="wh-you"> </i>') +
         '<span>' + fmt(p.score) + '</span>' +
@@ -35703,16 +35713,20 @@ safe-buffer/index.js:
     var left = Math.min(Q_MS, Math.max(0, S.deadline - Date.now()));
     var strip = stripHTML(st);
     S.rq = qKey(st);
+    var owner = st.q.owner || '';
+    var mine = owner && owner === MY_ID;
+    var ownerName = mine ? 'أنت' : (nameOf(owner) || 'صاحبك');
     var chips = (st.q.chips || []).map(function (c, ci) {
-      return '<button class="wh-chip c' + (ci % 4) + '" data-act="tap" data-word="' + esc(c.t) + '" style="left:' + c.x + '%">' + esc(c.t) + '</button>';
+      return '<button class="wh-chip c' + (ci % 4) + (mine ? '' : ' spect') + '" data-act="tap" data-word="' + esc(c.t) + '" style="left:' + c.x + '%">' + esc(c.t) + '</button>';
     }).join('');
     screen('' +
       '<div class="wh-head"><span class="wc-kicker" style="margin:0">سؤال ' + ((st.idx || 0) + 1) + ' من ' + (st.total || N_Q) + '</span>' +
         '<span class="wc-chip gold" id="whClock">' + Math.ceil(left / 1000) + 'ث</span></div>' +
+      '<div class="wh-turn' + (mine ? ' me' : '') + '">دور <b>' + esc(ownerName) + '</b>' + (mine ? ' — جاوب انت' : ' — شوف سؤاله وبس') + '</div>' +
       '<div class="wh-prompt"><small>اختار الكلمة الإنجليزي اللي معناها</small><b>' + esc(st.q.ar || '') + '</b></div>' +
       '<div class="wh-sky" id="whSky">' + chips + '</div>' +
       '<div class="wh-strip" id="whStrip">' + strip + '</div>' +
-      '<p class="wc-foot">الكلمات بتنزل زي المطر · أول واحد يلمس الصح ياخده</p>');
+      '<p class="wc-foot">كل لاعب له سؤاله · ممنوع تجاوب في سؤال صاحبك</p>');
     startRain();
     clearTimeout(uiT);
     (function tickClock() {
@@ -35766,6 +35780,10 @@ safe-buffer/index.js:
 
   function pick(word, elx) {
     if (!S.st || S.st.phase !== 'play' || S.st.taken) return;
+    if (S.st.q && S.st.q.owner && S.st.q.owner !== MY_ID) {
+      toast('ده سؤال ' + (nameOf(S.st.q.owner) || 'صاحبك') + ' — استنى دورك');
+      return;
+    }
     if (S.st.out && S.st.out[MY_ID]) return;
     if (S.qLock) return;
     if (S.net && S.net.role === 'host') judge(MY_ID, word);
