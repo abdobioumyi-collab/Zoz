@@ -33369,7 +33369,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282011';
+  var BUILD_ID = '12282016';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35355,6 +35355,15 @@ safe-buffer/index.js:
       if (dup) continue;
       others.push(x.en);
     }
+    if (others.length < 3) {                 // شبكة أمان: نكمّل من الوحدة بالترتيب بدل ما السؤال يفشل
+      for (var pi = 0; pi < pool.length && others.length < 3; pi++) {
+        var e2 = pool[pi].en;
+        if (!e2 || String(e2).toLowerCase() === String(w.en).toLowerCase()) continue;
+        var dup2 = false;
+        for (var qi = 0; qi < others.length; qi++) if (String(others[qi]).toLowerCase() === String(e2).toLowerCase()) dup2 = true;
+        if (!dup2) others.push(e2);
+      }
+    }
     if (others.length < 3) return null;
     var texts = shuffle([w.en].concat(others));
     var lanes = shuffle([0, 1, 2, 3]);
@@ -35363,7 +35372,7 @@ safe-buffer/index.js:
       return {
         t: t, ok: isOk,
         x: Math.max(10, Math.min(90, Math.round(lanes[i] * 26 + 10 + Math.random() * 3))),  // % من عرض الصندوق
-        d: ok ? 0 : +(0.15 + Math.random() * 0.75).toFixed(2)         // الكلمة الصح تنزل الأول
+        d: isOk ? 0 : +(0.15 + Math.random() * 0.75).toFixed(2)       // الكلمة الصح تنزل الأول
       };
     });
     return { ar: w.ar, en: w.en, chips: chips, owner: (S.st && S.st.players && S.st.players[idx % S.st.players.length] ? S.st.players[idx % S.st.players.length].id : '') };
