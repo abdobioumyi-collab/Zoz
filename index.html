@@ -33418,7 +33418,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282324';
+  var BUILD_ID = '12282332';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35188,10 +35188,29 @@ safe-buffer/index.js:
     '.wh-strip .wh-p.scored .wh-got{background:#E7B54A;color:#3B2A05}' +
     '.wc-foot{color:#8E82A8}' +
     '.wh-toast{background:#2A1B4A;color:#fff}' +
-    '.wh-turn{text-align:center;font-size:12.5px;font-weight:800;color:#5B447F;background:#F1ECFF;' +
-      'border:1.5px solid rgba(124,77,255,.22);border-radius:14px;padding:7px 10px;margin:0 0 8px}' +
-    '.wh-turn.me{background:linear-gradient(135deg,#7C4DFF,#FF5FA2);color:#fff;border-color:transparent}' +
-    '.wh-turn b{font-weight:900}' +
+    '.wh-turn{display:flex;align-items:center;gap:10px;justify-content:center;text-align:right;' +
+      'background:linear-gradient(135deg,#F5EEFF,#FFF1F7);border:2px solid rgba(124,77,255,.38);' +
+      'border-radius:18px;padding:8px 12px;margin:0 0 10px;box-shadow:0 8px 20px rgba(124,77,255,.18)}' +
+    '.wh-tav{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:flex;align-items:center;justify-content:center;' +
+      'background:linear-gradient(135deg,#7C4DFF,#FF5FA2);color:#fff;font:900 16px Cairo,sans-serif;' +
+      'box-shadow:0 0 0 3px rgba(124,77,255,.25);animation:whPulse 1.15s ease-in-out infinite}' +
+    '@keyframes whPulse{0%,100%{box-shadow:0 0 0 3px rgba(124,77,255,.25),0 0 0 0 rgba(255,95,162,.55)}' +
+      '50%{box-shadow:0 0 0 3px rgba(124,77,255,.25),0 0 0 11px rgba(255,95,162,0)}}' +
+    '.wh-ttxt{min-width:0}' +
+    '.wh-ttxt i{display:block;font-style:normal;font-size:11px;font-weight:900;color:#7C4DFF;letter-spacing:.2px}' +
+    '.wh-ttxt b{display:block;font-size:22px;font-weight:900;color:#2A1B4A;line-height:1.2;max-width:210px;' +
+      'white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.wh-ttxt s{display:block;text-decoration:none;font-size:10.5px;font-weight:800;color:#8E82A8}' +
+    '.wh-turn.me{background:linear-gradient(135deg,#7C4DFF,#FF5FA2);border-color:transparent;box-shadow:0 10px 24px rgba(124,77,255,.34)}' +
+    '.wh-turn.me .wh-ttxt i{color:#FFE6A8}' +
+    '.wh-turn.me .wh-ttxt b{color:#fff}' +
+    '.wh-turn.me .wh-ttxt s{color:rgba(255,255,255,.85)}' +
+    '.wh-turn.me .wh-tav{background:#fff;color:#7C4DFF;box-shadow:0 0 0 3px rgba(255,255,255,.65)}' +
+    '.wh-p.cur{background:linear-gradient(135deg,#7C4DFF,#FF5FA2)!important;border-color:transparent!important;' +
+      'box-shadow:0 6px 16px rgba(124,77,255,.35);transform:translateY(-2px)}' +
+    '.wh-p.cur b{color:#fff!important;font-size:12px}' +
+    '.wh-p.cur span{color:#FFE9A8!important}' +
+    '.wh-p.cur .wh-you{color:#FFE6A8!important}' +
     '.wh-chip.spect{pointer-events:none;filter:grayscale(.35) opacity(.75)}' +
     '.wh-lvl{margin:6px 2px 0;text-align:center;font-size:11.5px;font-weight:800;color:#6A5A8C}' +
     '.wh-lvl b{color:#7C4DFF;font-weight:900}' +
@@ -35268,7 +35287,15 @@ safe-buffer/index.js:
         '<div class="wc-body" id="whBody"></div>' +
         '<div class="wh-toast" id="whToast"></div>' +
       '</div>';
+    /* أول لمسة في اللعبة تفتح الصوت (شرط المتصفحات على الموبايل) */
+    try {
+      document.addEventListener('pointerdown', unlockAudio, true);
+      document.addEventListener('touchstart', unlockAudio, true);
+      document.addEventListener('click', unlockAudio, true);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) unlockAudio(); });
+    } catch (e) { }
     root.addEventListener('click', function (e) {
+      unlockAudio();
       var b = e.target.closest('[data-act]'); if (!b) return;
       var a = b.getAttribute('data-act');
       try { act(a, b); } catch (err) { }
@@ -35491,19 +35518,57 @@ safe-buffer/index.js:
     return { ar: w.ar, en: w.en, chips: chips, owner: (S.st && S.st.players && S.st.players[idx % S.st.players.length] ? S.st.players[idx % S.st.players.length].id : '') };
   }
 
-  var AC = null;
-  function beep(freq, dur, type) {
+  /* ---------- الصوت ---------- */
+  /* قاعدة الموبايل: الصوت مايشتغلش غير لو الـAudioContext اتعمل واتفتح جوه لمسة من المستخدم */
+  var AC = null, MASTER = null, SND_ON = true;
+  function audioCtx() {
     try {
-      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-      var o = AC.createOscillator(), g = AC.createGain();
-      o.type = type || 'sine'; o.frequency.value = freq;
-      g.gain.value = 0.05;
-      o.connect(g); g.connect(AC.destination);
-      o.start();
-      g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + (dur || 0.09));
-      o.stop(AC.currentTime + (dur || 0.09) + 0.02);
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      if (!AC) {
+        AC = new C();
+        MASTER = AC.createGain();
+        MASTER.gain.value = 1.0;
+        MASTER.connect(AC.destination);
+      }
+      if (AC.state === 'suspended') { try { AC.resume(); } catch (e) { } }
+      return AC;
+    } catch (e) { return null; }
+  }
+  function unlockAudio() {
+    var c = audioCtx(); if (!c) return;
+    try {
+      var b = c.createBuffer(1, 1, 22050), src = c.createBufferSource();
+      src.buffer = b; src.connect(MASTER); src.start(0);
+    } catch (e) { }
+    try { if (c.state === 'suspended') c.resume(); } catch (e) { }
+  }
+  function tone(freq, delay, dur, type, vol, toFreq) {
+    if (!SND_ON) return;
+    var c = audioCtx(); if (!c) return;
+    try {
+      var t0 = c.currentTime + (delay || 0);
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      if (toFreq) o.frequency.exponentialRampToValueAtTime(Math.max(40, toFreq), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.02, vol || 0.3), t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(MASTER);
+      o.start(t0); o.stop(t0 + dur + 0.06);
     } catch (e) { }
   }
+  /* الأصوات: تكة الدايرة، آخر ٣ ثواني، انتهاء الوقت، إجابة صح، إجابة غلط، بداية */
+  function snd(kind) {
+    if (kind === 'tick') { tone(700, 0, 0.055, 'square', 0.16); return; }
+    if (kind === 'tickHot') { tone(980, 0, 0.075, 'square', 0.24); return; }
+    if (kind === 'timeup') { tone(300, 0, 0.30, 'sawtooth', 0.26, 150); return; }
+    if (kind === 'right') { tone(784, 0, 0.10, 'triangle', 0.32); tone(1047, 0.10, 0.10, 'triangle', 0.32); tone(1568, 0.20, 0.18, 'sine', 0.26); return; }
+    if (kind === 'wrong') { tone(230, 0, 0.14, 'sawtooth', 0.28, 170); tone(160, 0.15, 0.24, 'sawtooth', 0.26, 105); return; }
+    if (kind === 'go') { tone(660, 0, 0.10, 'sine', 0.26); tone(990, 0.11, 0.16, 'sine', 0.28); return; }
+  }
+  function beep(freq, dur, type) { tone(freq, 0, dur || 0.09, type || 'sine', 0.2); }
 
   function nextQ() {
     if (!S.st || S.st.phase !== 'play') return;
@@ -35537,6 +35602,7 @@ safe-buffer/index.js:
       /* إجابتين صح ورا بعض = درجة أصعب، والغلط ينزّل درجة */
       S.st.streak = (S.st.streak || 0) + 1;
       if (S.st.streak >= 2 && (S.st.lvl || 1) < LV_MAX) { S.st.lvl = (S.st.lvl || 1) + 1; S.st.streak = 0; }
+      snd('right');
       pub({ t: 'hit', word: chip.t, pid: pid, ok: true, gained: gained, players: roster() });
       try {
         var ns = root.querySelectorAll('.wh-chip');
@@ -35550,6 +35616,7 @@ safe-buffer/index.js:
       if (!S.st.out) S.st.out = {};
       S.st.out[pid] = 1;
       S.st.lvl = Math.max(1, (S.st.lvl || 1) - 1); S.st.streak = 0;
+      snd('wrong');
       pub({ t: 'miss', pid: pid, word: chip.t, players: roster() });
       hostState();
     }
@@ -35671,6 +35738,7 @@ safe-buffer/index.js:
       return;
     }
     if (m.t === 'hit') {
+      snd('right');
       adoptPlayers();
       if (m.ok && m.pid === MY_ID) toast('+' + m.gained + ' نقطة 🎯');
       else if (m.ok) toast((nameOf(m.pid) || 'لاعب') + ' لقط «' + m.word + '»');
@@ -35683,6 +35751,7 @@ safe-buffer/index.js:
       return;
     }
     if (m.t === 'miss') {
+      snd('wrong');
       adoptPlayers();
       if (m.pid === MY_ID) S.qLock = true;
       else toast((nameOf(m.pid) || 'لاعب') + ' جاوب «' + m.word + '» — غلط');
@@ -35912,7 +35981,12 @@ safe-buffer/index.js:
           '<circle class="fg" id="whRingFg" cx="20" cy="20" r="17" transform="rotate(-90 20 20)"/>' +
         '</svg><b id="whClock">' + Math.ceil(left / 1000) + '</b></span></div>' +
       '<div class="wh-lvl" id="whLvl">مستوى الصعوبة <b>' + (st.lvl || 1) + '</b> من ' + LV_MAX + ' · ' + Math.round((st.qMs || Q_MS) / 1000) + ' ثانية للسؤال</div>' +
-      '<div class="wh-turn' + (mine ? ' me' : '') + '">دور <b>' + esc(ownerName) + '</b>' + (mine ? ' — جاوب انت' : ' — شوف سؤاله وبس') + '</div>' +
+      '<div class="wh-turn' + (mine ? ' me' : '') + '">' +
+        '<div class="wh-tav">' + esc(initials(mine ? S.me.name : ownerName)) + '</div>' +
+        '<div class="wh-ttxt"><i>' + (mine ? 'دورك انت دلوقتي' : 'دلوقتي بيلعب') + '</i>' +
+        '<b>' + esc(ownerName) + '</b>' +
+        '<s>' + (mine ? 'جاوب قبل الوقت ما يخلص' : 'شوف سؤاله وسيبه يجاوب') + '</s></div>' +
+      '</div>' +
       '<div class="wh-prompt"><small>اختار الكلمة الإنجليزي اللي معناها</small><b>' + esc(st.q.ar || '') + '</b></div>' +
       '<div class="wh-sky" id="whSky">' + chips + '</div>' +
       '<div class="wh-strip" id="whStrip">' + strip + '</div>' +
@@ -35933,8 +36007,8 @@ safe-buffer/index.js:
       }
       if (secs !== S.lastSec) {
         S.lastSec = secs;
-        if (secs > 0) beep(secs <= 3 ? 900 : 640, 0.06, 'square');
-        else beep(220, 0.28, 'sawtooth');
+        if (secs > 0) snd(secs <= 3 ? 'tickHot' : 'tick');
+        else snd('timeup');
       }
       var next = (l % 1000) || 1000;
       uiT = setTimeout(tickClock, Math.max(20, next + 5));
