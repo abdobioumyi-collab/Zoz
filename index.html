@@ -31778,7 +31778,11 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 .mhp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 12px}
 .mhp-ttl{font-family:Cairo,sans-serif;font-weight:900;font-size:16px;color:#0A2036}
 .mhp-x{border:0;background:#F1F5FA;color:#0A2036;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
-.mhp-body{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.mhp-body{overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:10px;padding-bottom:6px}
+.mhp-body .mhp-q{flex:none}
+.mhp-body .mhp-item{flex:1 1 0;min-height:54px;max-height:110px}
+.mhp-body .mhp-err{flex:none}
+.mhp-two .mhp-item{flex:1 1 auto;min-height:72px}
 .mhp-q{font-family:Cairo,sans-serif;font-size:12.5px;font-weight:800;color:#4A5D72;margin:2px 4px 10px}
 .mhp-item{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:#F7F9FC;border:1.5px solid #E3E9F1;
   border-radius:16px;padding:13px 14px;margin-bottom:9px;cursor:pointer;font-family:Cairo,sans-serif;font-size:13.5px;font-weight:800;color:#0A2036}
@@ -33350,7 +33354,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281722';
+  var BUILD_ID = '12281933';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35559,8 +35563,16 @@ safe-buffer/index.js:
       try { if (window.gmEnter) window.gmEnter(); } catch (e) { }
       setTimeout(function () {
         try { if (window.gmStart) window.gmStart(); } catch (e) { }
-        setTimeout(function () {
-          try { var w = document.getElementById('gameWrap'); if (w) w.scrollIntoView({ block: 'center' }); } catch (e) { }
+        var tries = 0;
+        var pin = setInterval(function () {
+          tries++;
+          try {
+            var w = document.getElementById('gameWrap');
+            if (w && String(w.className).indexOf('on') < 0 && window.gmEnter) { try { window.gmEnter(); } catch (e) { } }
+            var box = document.getElementById('gmBox');
+            if (box) box.scrollIntoView({ block: 'center' });
+          } catch (e) { }
+          if (tries > 12) clearInterval(pin);
         }, 500);
       }, 900);
     }, apply ? 2400 : 500);
@@ -35766,7 +35778,7 @@ safe-buffer/index.js:
     if (a === 'solo') {
       window.__whSoloPend = 1;
       pickScope(function (unit, group) {
-        startSoloNow(unit, group, false);
+        startSoloNow(unit, group, true);
       });
       return;
     }
