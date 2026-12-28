@@ -31839,7 +31839,7 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 /* ٢) شريط التسميع العايم كان بيقعد فوق المحتوى (التحكم كله موجود في بانل «التحكم في التسميع») */
 #mzDock .g.words{display:none!important}
 /* ٣) أول حاجة الطالب يشوفها في الوحدة هي الكلمات، والتحكم في التسميع يبقى تحتها */
-#stageView{display:flex!important;flex-direction:column;padding-top:96px!important}
+#stageView{display:flex!important;flex-direction:column;padding-top:62px!important}
 #stageView > .crumb-bar{order:0}
 #stageView > #wordsSectionWrap{order:1}
 #stageView > .controls-card{order:2;margin-top:18px}
@@ -31850,6 +31850,7 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 #activeUnitTitle{margin-top:6px!important}
 html{scroll-padding-top:86px!important}
 /* ٦) صورة الهيرو بتسيب ٧٤٨px فراغ في شاشة الوحدة */
+body.mz-stage-open .hero{display:none!important}
 body.mz-stage-open #heroPhotoWrap{display:none!important}
 /* ٧) البار العايم ما ياخدش لمس بره شكله */
 #mzDock{pointer-events:none!important}
@@ -33465,7 +33466,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282150';
+  var BUILD_ID = '12282151';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
