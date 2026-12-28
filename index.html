@@ -18482,8 +18482,20 @@ function gmNext(){
   g.chips = []; g.lock = false; g.frozen = false; g.last = 0; g.H = H;
   opts.forEach((o, j) => {
     const el = document.createElement('div'); el.className = 'gm-chip c' + (j % 4); el.textContent = o.t; box.appendChild(el);
-    const cw = el.offsetWidth, ch = el.offsetHeight, x = Math.max(4, Math.min(W - cw - 4, zones[j] * zw + Math.random() * Math.max(0, zw - cw)));
-    const c = { el, ok:o.ok, x, cw, ch, t:0, ph:Math.random() * 6, gone:false };
+    let cw = el.offsetWidth, ch = el.offsetHeight;
+    const PADX = 4, SWAY = 9;
+    const inner = Math.max(40, W - 2 * (PADX + SWAY + 2));
+    if(cw > inner){                     // كلمة أطول من الملعب: نصغّرها بدل ما تتقص
+      const fs0 = parseFloat(getComputedStyle(el).fontSize) || 14;
+      el.style.fontSize = Math.max(9, Math.floor(fs0 * inner / cw * 10) / 10) + 'px';
+      cw = el.offsetWidth; ch = el.offsetHeight;
+    }
+    const rotx = Math.ceil((cw * Math.cos(4 * Math.PI / 180) + ch * Math.sin(4 * Math.PI / 180) - cw) / 2) + 1;
+    const mx = PADX + SWAY + Math.max(0, rotx);
+    const loose = (cw + 2 * mx) > W;
+    const x = loose ? Math.max(0, (W - cw) / 2)
+      : Math.max(mx, Math.min(W - cw - mx, zones[j] * zw + Math.random() * Math.max(0, zw - cw)));
+    const c = { el, ok:o.ok, x, cw, ch, t:0, ph:Math.random() * 6, gone:false, sw: loose ? 0 : SWAY };
     el.onpointerdown = e => { e.preventDefault(); gmHit(c); };
     g.chips.push(c);
   });
@@ -18501,7 +18513,7 @@ function gmTick(ts){
     const y = -c.ch + c.t * g.v;
     if(y > g.H){ c.gone = true; c.el.remove(); alive--; return; } // عدّت المربع = اختفت
     c.el.style.opacity = 1;
-    c.el.style.transform = `translate3d(${c.x + Math.sin(c.t * 1.6 + c.ph) * 9}px,${y}px,0) rotate(${Math.sin(c.t * 1.3 + c.ph) * 4}deg)`;
+    c.el.style.transform = `translate3d(${c.x + Math.sin(c.t * 1.6 + c.ph) * (c.sw || 0)}px,${y}px,0) rotate(${Math.sin(c.t * 1.3 + c.ph) * 4}deg)`;
   });
   if(!alive) return gmMiss();
   gm.raf = requestAnimationFrame(gmTick);
@@ -33338,7 +33350,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281506';
+  var BUILD_ID = '12281514';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
