@@ -33364,7 +33364,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281941';
+  var BUILD_ID = '12281957';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34831,7 +34831,7 @@ safe-buffer/index.js:
       h += '<button class="mhp-item" type="button" data-st="' + s[0] + '">' +
            '<span class="n">' + (i + 1) + '</span>' +
            '<span class="mid"><span class="t">' + s[1] + '</span></span>' +
-           '<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>'</button>';
+           '<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span></button>';
     });
     var ov = mhpShell(h);
     ov.querySelectorAll('[data-st]').forEach(function(b){
@@ -34860,7 +34860,7 @@ safe-buffer/index.js:
         h += '<button class="mhp-item" type="button" data-u="' + i + '">' +
              '<span class="n">' + (isStory(u) ? '★' : (i + 1)) + '</span>' +
              '<span class="mid"><span class="t">' + nm + '</span>' + (sub ? '<span class="sub">' + sub + '</span>' : '') + '</span>' +
-             '<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>'</button>';
+             '<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span></button>';
       });
       var ov = mhpShell(h);
       ov.querySelectorAll('[data-u]').forEach(function(b){
@@ -34874,11 +34874,11 @@ safe-buffer/index.js:
       '<button class="mhp-item mhp-mode" type="button" id="mhpAll">' +
         '<span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>' +
         '<span class="mid"><span class="t">الوحدة كلها</span><span class="sub">كل كلمات الوحدة في جولة واحدة</span></span>' +
-        '<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>'</button>' +
+        '<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span></button>' +
       '<button class="mhp-item mhp-mode" type="button" id="mhpLes">' +
         '<span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></span>' +
         '<span class="mid"><span class="t">درس معين</span><span class="sub">اختار درس واحد بس من الوحدة</span></span>' +
-        '<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>'</button>' +
+        '<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span></button>' +
       '</div>');
     ov.querySelector('#mhpAll').onclick = function(){ mhpStart(unit, null); };
     ov.querySelector('#mhpLes').onclick = function(){ mhpLessons(unit); };
