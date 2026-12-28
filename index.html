@@ -32331,7 +32331,8 @@ safe-buffer/index.js:
   /* كلمات الوحدة المفتوحة على المنصة — مفيش كلمة من بره المنهج */
   function platformWords() {
     try {
-      var L = window.currentWordsList;
+      var L = null;
+      try { L = (typeof currentWordsList !== 'undefined' && currentWordsList) ? currentWordsList : window.currentWordsList; } catch (e) { L = window.currentWordsList; }
       if (!L || !L.length) return null;
       var out = [];
       for (var i = 0; i < L.length; i++) {
@@ -33337,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281316';
+  var BUILD_ID = '12281319';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
