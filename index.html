@@ -33301,7 +33301,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12280704';
+  var BUILD_ID = '12280711';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35070,6 +35070,8 @@ safe-buffer/index.js:
     if (!S.st) return;
     S.st.players = roster();
     S.st.serverNow = Date.now();
+    S.st.qMsLeft = Math.max(0, (S.st.qEndsAt || 0) - Date.now());
+    S.st.msLeft = Math.max(0, (S.st.endsAt || 0) - Date.now());
     pub({ t: 'st', st: S.st });
     if (S.st.phase === 'play' && el('whGrid')) renderPlay();
   }
@@ -35249,7 +35251,10 @@ safe-buffer/index.js:
     var st = S.st; if (!st) return;
     var me = null;
     (st.players || []).forEach(function (p) { if (p.id === MY_ID) me = p; });
-    var left = Math.max(0, (st.qEndsAt || 0) - Date.now());
+    // الوقت المتبقي جاي من الحاكم؛ كل جهاز بيحسب نهايته بساعته هو
+    var rem = (typeof st.qMsLeft === 'number') ? st.qMsLeft : Math.max(0, (st.qEndsAt || 0) - Date.now());
+    S.deadline = Date.now() + rem;
+    var left = Math.max(0, S.deadline - Date.now());
     var tgt = st.board[st.target] || {};
     var tiles = st.board.map(function (b, i) {
       var cls = 'wh-tile' + (b.by ? ' ok' : '');
@@ -35272,7 +35277,7 @@ safe-buffer/index.js:
     clearInterval(uiT);
     uiT = setInterval(function () {
       if (!S.st || S.st.phase !== 'play') { clearInterval(uiT); return; }
-      var l = Math.max(0, (S.st.qEndsAt || 0) - Date.now());
+      var l = Math.max(0, (S.deadline || 0) - Date.now());
       var c = el('whClock'), b = el('whBar');
       if (c) c.textContent = Math.ceil(l / 1000) + 'ث';
       if (b) b.style.width = Math.round(l / Q_MS * 100) + '%';
