@@ -33350,7 +33350,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281720';
+  var BUILD_ID = '12281722';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35540,10 +35540,21 @@ safe-buffer/index.js:
   }
 
 
-  function startSoloNow(unit, group) {
-    window.__whSolo = 1; window.__whSkip = 1; window.__whSoloPend = 0;
-    try { if (window.mhpApplyScope) window.mhpApplyScope(unit, group, null); } catch (e) { }
+  (function hookEnd() {
+    try {
+      if (typeof window.gmEnd === 'function' && !window.gmEnd.__whEnd) {
+        var oe = window.gmEnd;
+        window.gmEnd = function () { window.__whSoloRun = 0; return oe.apply(this, arguments); };
+        window.gmEnd.__whEnd = 1;
+      }
+    } catch (e) { }
+    setTimeout(hookEnd, 1500);
+  })();
+
+  function startSoloNow(unit, group, apply) {
+    window.__whSolo = 1; window.__whSkip = 1; window.__whSoloPend = 0; window.__whSoloRun = 1;
     close();
+    if (apply) { try { if (window.mhpApplyScope) window.mhpApplyScope(unit, group, null); } catch (e) { } }
     setTimeout(function () {
       try { if (window.gmEnter) window.gmEnter(); } catch (e) { }
       setTimeout(function () {
@@ -35551,8 +35562,8 @@ safe-buffer/index.js:
         setTimeout(function () {
           try { var w = document.getElementById('gameWrap'); if (w) w.scrollIntoView({ block: 'center' }); } catch (e) { }
         }, 500);
-      }, 800);
-    }, 500);
+      }, 900);
+    }, apply ? 2400 : 500);
   }
 
   /* لو الشيت اتقفل من غير ما ينادي علينا، نكمّل احنا */
@@ -35562,7 +35573,7 @@ safe-buffer/index.js:
     if (!window.__whScope) return;
     var u = null;
     try { u = window.currentUnit || null; } catch (e) { }
-    startSoloNow(u, null);
+    startSoloNow(u, null, false);
   }, 700);
 
   function screenGate() {
@@ -35755,7 +35766,7 @@ safe-buffer/index.js:
     if (a === 'solo') {
       window.__whSoloPend = 1;
       pickScope(function (unit, group) {
-        startSoloNow(unit, group);
+        startSoloNow(unit, group, false);
       });
       return;
     }
@@ -35876,6 +35887,7 @@ safe-buffer/index.js:
   // أي مدخل للعبة (وحدة، درس، تبويب) بيعدي من هنا: أول ما شاشة اللعبة تفتح نعرض الاختيار
   setInterval(function () {
     try {
+      if (window.__whSoloRun) return;
       var w = document.getElementById('gameWrap');
       if (!w) return;
       var on = String(w.className).indexOf('on') >= 0 && w.innerHTML.length > 40;
