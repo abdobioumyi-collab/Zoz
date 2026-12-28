@@ -33338,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281412';
+  var BUILD_ID = '12281415';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34792,9 +34792,26 @@ safe-buffer/index.js:
     var x = ov.querySelector('.mhp-x'); if (x) x.onclick = mhpClose;
     return ov;
   }
+  var MHP_STAGES = [['sec1','أولى ثانوي'],['sec2','تانية ثانوي'],['sec3','تالتة ثانوي']];
   function mhpUnits(){
     var st = mhpStage();
-    if (!st) { mhpShell('<div class="mhp-err">اختار صفك الأول من المنصة، وبعدها ارجع للعبة.</div>'); return; }
+    if (!st) { mhpPickStage(); return; }   // الأدمن/غير المربوط بصف: يختار بنفسه
+    mhpLoadUnits(st);
+  }
+  function mhpPickStage(){
+    var h = '<div class="mhp-q">اختار الصف الأول</div>';
+    MHP_STAGES.forEach(function(s){
+      h += '<button class="mhp-item" type="button" data-st="' + s[0] + '"><span class="t">' + s[1] + '</span><span class="c">›</span></button>';
+    });
+    var ov = mhpShell(h);
+    ov.querySelectorAll('[data-st]').forEach(function(b){
+      b.onclick = function(){
+        try { localStorage.setItem('mz_push_stage', b.getAttribute('data-st')); } catch(e){}
+        mhpLoadUnits(b.getAttribute('data-st'));
+      };
+    });
+  }
+  function mhpLoadUnits(st){
     mhpShell('<div class="mhp-q">بندوّر على وحداتك…</div>');
     Promise.resolve(typeof fetchUnits === 'function' ? fetchUnits(st) : []).then(function(units){
       if (!units || !units.length) { mhpShell('<div class="mhp-err">مفيش وحدات متاحة لصفك دلوقتي.</div>'); return; }
@@ -35649,6 +35666,7 @@ safe-buffer/index.js:
       var on = String(w.className).indexOf('on') >= 0 && w.innerHTML.length > 40;
       if (!on) { window.__whSkip = false; return; }   // اللعبة اتقفلت → نسمح بالاختيار تاني
       if (window.__whSolo || window.__whSkip) return;
+      if (document.getElementById('mzHuntPick')) return;   // المنصة لسه بتسأل عن الصف/الوحدة
       var h = document.getElementById('whRootHost');
       if (h && h.style.display === 'block') return;
       window.MZHunt.open();
