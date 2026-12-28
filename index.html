@@ -33338,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281454';
+  var BUILD_ID = '12281500';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35176,7 +35176,7 @@ safe-buffer/index.js:
     for (var i = 0; i < arr.length; i++) {
       var k = String(arr[i].en).toLowerCase();
       if (seen[k]) continue;
-      seen[k] = 1; uniq.push({ en: arr[i].en, ar: arr[i].ar });
+      seen[k] = 1; uniq.push({ en: arr[i].en, ar: arr[i].ar, d: Math.round(difficulty(arr[i], pool) * 10) / 10 });
     }
     var out = [];
     while (uniq.length && out.length < N_Q) {
@@ -35220,6 +35220,7 @@ safe-buffer/index.js:
     if (S.st.idx >= (S.st.total || N_Q)) return endGame();
     var q = buildQ(S.st.idx);
     if (!q) return endGame();
+    S.qLock = false;
     S.st.q = q; S.st.taken = null; S.st.out = {};
     S.st.qStart = Date.now(); S.st.qEndsAt = Date.now() + Q_MS;
     hostState();
@@ -35241,6 +35242,12 @@ safe-buffer/index.js:
       p.score = (p.score || 0) + gained; p.caught = (p.caught || 0) + 1;
       S.st.taken = { word: chip.t, pid: pid, name: p.name };
       pub({ t: 'hit', word: chip.t, pid: pid, ok: true, gained: gained, players: roster() });
+      try {
+        var ns = root.querySelectorAll('.wh-chip');
+        for (var z = 0; z < ns.length; z++) {
+          if (String(ns[z].getAttribute('data-word')).toLowerCase() === String(chip.t).toLowerCase()) ns[z].classList.add('hit');
+        }
+      } catch (e) { }
       hostState();
       setTimeout(function () { nextQ(); }, 1200);
     } else {
@@ -35256,6 +35263,7 @@ safe-buffer/index.js:
     if (pool.length < 4) { toast('كلمات الوحدة قليلة — افتح وحدة فيها كلمات أكتر'); return; }
     var seq = buildSeq(pool);
     if (seq.length < 4) { toast('مش قادر أجهز أسئلة من كلمات الوحدة'); return; }
+    S.qLock = false;
     S.st = {
       phase: 'play', title: (window.currentUnit && window.currentUnit.title) || '',
       seq: seq, idx: 0, total: seq.length, q: null, taken: null, out: {},
@@ -35278,7 +35286,27 @@ safe-buffer/index.js:
     S.st.qMsLeft = Math.max(0, (S.st.qEndsAt || 0) - Date.now());
     S.st.msLeft = Math.max(0, (S.st.endsAt || 0) - Date.now());
     pub({ t: 'st', st: S.st });
-    if (S.st.phase === 'play' && el('whGrid')) renderPlay();
+    if (S.st.phase !== 'play') return;
+    if (!el('whSky')) return;
+    if (S.rq !== qKey(S.st)) renderPlay(); else syncStrip();
+  }
+
+  function qKey(st) { return st ? ((st.qStart || 0) + '|' + (st.idx || 0)) : ''; }
+
+  function stripHTML(st) {
+    return (st.players || []).map(function (p) {
+      var got = st.taken && st.taken.pid === p.id;
+      return '<div class="wh-p' + (p.id === MY_ID ? ' me' : '') + (got ? ' scored' : '') + '">' +
+        '<b>' + esc(shortName(p, st.players)) + '</b>' +
+        (p.id === MY_ID ? '<i class="wh-you">أنت</i>' : '<i class="wh-you"> </i>') +
+        '<span>' + fmt(p.score) + '</span>' +
+        (got ? '<u class="wh-got">لقط</u>' : '') + '</div>';
+    }).join('');
+  }
+
+  function syncStrip() {
+    var w = el('whStrip');
+    if (w && S.st) w.innerHTML = stripHTML(S.st);
   }
 
 
@@ -35324,7 +35352,10 @@ safe-buffer/index.js:
     }
     if (m.t === 'st' && m.st) {
       if (m.st.phase === 'end' || (S.st && S.st.phase === 'end')) { S.st = m.st; adoptPlayers(); return; }
-      S.st = m.st; adoptPlayers(); S.qLock = false; renderPlay(); return;
+      S.st = m.st; adoptPlayers();
+      S.qLock = !!(m.st.out && m.st.out[MY_ID]);
+      if (S.rq !== qKey(m.st)) renderPlay(); else syncStrip();
+      return;
     }
     if (m.t === 'hit') {
       adoptPlayers();
@@ -35471,14 +35502,8 @@ safe-buffer/index.js:
     var st = S.st; if (!st || !st.q) return;
     S.deadline = st.qEndsAt || (Date.now() + Q_MS);
     var left = Math.min(Q_MS, Math.max(0, S.deadline - Date.now()));
-    var strip = (st.players || []).map(function (p) {
-      var got = st.taken && st.taken.pid === p.id;
-      return '<div class="wh-p' + (p.id === MY_ID ? ' me' : '') + (got ? ' scored' : '') + '">' +
-        '<b>' + esc(shortName(p, st.players)) + '</b>' +
-        (p.id === MY_ID ? '<i class="wh-you">أنت</i>' : '<i class="wh-you"> </i>') +
-        '<span>' + fmt(p.score) + '</span>' +
-        (got ? '<u class="wh-got">لقط</u>' : '') + '</div>';
-    }).join('');
+    var strip = stripHTML(st);
+    S.rq = qKey(st);
     var chips = (st.q.chips || []).map(function (c) {
       return '<button class="wh-chip" data-act="tap" data-word="' + esc(c.t) + '" style="left:' + c.x + '%">' + esc(c.t) + '</button>';
     }).join('');
@@ -35487,7 +35512,7 @@ safe-buffer/index.js:
         '<span class="wc-chip gold" id="whClock">' + Math.ceil(left / 1000) + 'ث</span></div>' +
       '<div class="wh-prompt"><small>اختار الكلمة الإنجليزي اللي معناها</small><b>' + esc(st.q.ar || '') + '</b></div>' +
       '<div class="wh-sky" id="whSky">' + chips + '</div>' +
-      '<div class="wh-strip">' + strip + '</div>' +
+      '<div class="wh-strip" id="whStrip">' + strip + '</div>' +
       '<p class="wc-foot">الكلمات بتنزل زي المطر · أول واحد يلمس الصح ياخده</p>');
     startRain();
     clearTimeout(uiT);
