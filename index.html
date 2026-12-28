@@ -33301,7 +33301,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12280713';
+  var BUILD_ID = '12280717';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35099,13 +35099,6 @@ safe-buffer/index.js:
     loopT = setInterval(function () {
       if (!S.st || S.st.phase !== 'play') return;
       if (Date.now() > S.st.endsAt) return endGame();
-      var qn = Math.max(0, Math.ceil((S.st.qEndsAt - Date.now()) / 1000));
-      if (S.st.qn !== qn) {
-        S.st.qn = qn;
-        S.st.qMsLeft = Math.max(0, S.st.qEndsAt - Date.now());
-        pub({ t: 'clock', n: qn, ms: S.st.qMsLeft });
-        setClock(qn, S.st.qMsLeft);
-      }
       if (Date.now() > S.st.qEndsAt) {
         // مفيش حد لقط الكلمة في وقتها — نروح للي بعدها
         var open = [];
@@ -35171,7 +35164,6 @@ safe-buffer/index.js:
       else if (m.pid === MY_ID) toast('الكلمة دي مش المطلوبة — -' + PENALTY);
       if (S.st) renderPlay(); return;
     }
-    if (m.t === 'clock') { setClock(m.n, m.ms); return; }
     if (m.t === 'end') {
       S.ranked = (m.ranked || []).map(function (p) {
         return { id: p.id, name: p.name, score: p.score || 0, caught: p.caught || 0, isMe: p.id === MY_ID };
@@ -35265,10 +35257,9 @@ safe-buffer/index.js:
     var st = S.st; if (!st) return;
     var me = null;
     (st.players || []).forEach(function (p) { if (p.id === MY_ID) me = p; });
-    // الوقت المتبقي جاي من الحاكم؛ كل جهاز بيحسب نهايته بساعته هو
-    var rem = (typeof st.qMsLeft === 'number') ? st.qMsLeft : Math.max(0, (st.qEndsAt || 0) - Date.now());
-    S.deadline = Date.now() + rem;
-    var left = Math.max(0, S.deadline - Date.now());
+    // deadline واحد جاي من الحاكم — كل جهاز بيحسب الفرق من ساعته هو
+    S.deadline = st.qEndsAt || (Date.now() + Q_MS);
+    var left = Math.min(Q_MS, Math.max(0, S.deadline - Date.now()));
     var tgt = st.board[st.target] || {};
     var tiles = st.board.map(function (b, i) {
       var cls = 'wh-tile' + (b.by ? ' ok' : '');
@@ -35282,12 +35273,20 @@ safe-buffer/index.js:
     }).join('');
     screen('' +
       '<div class="wh-head"><span class="wc-kicker" style="margin:0">' + esc(st.title || 'الشبكة') + '</span>' +
-        '<span class="wc-chip gold" id="whClock">' + (typeof st.qn === 'number' ? st.qn : Math.ceil(left / 1000)) + 'ث</span></div>' +
+        '<span class="wc-chip gold" id="whClock">' + Math.ceil(left / 1000) + 'ث</span></div>' +
       '<div class="wh-prompt"><small>دور على الكلمة اللي معناها</small><b>' + esc(tgt.ar || '') + '</b></div>' +
       '<div class="wh-bar"><i id="whBar" style="width:' + Math.max(0, Math.min(100, Math.round(left / Q_MS * 100))) + '%"></i></div>' +
       '<div class="wh-grid" id="whGrid">' + tiles + '</div>' +
       '<div class="wh-strip">' + strip + '</div>' +
       '<p class="wc-foot">اللي يلقط الكلمة الصح الأول ياخد النقط · الغلط -' + PENALTY + '</p>');
+    clearInterval(uiT);
+    uiT = setInterval(function () {
+      if (!S.st || S.st.phase !== 'play') { clearInterval(uiT); return; }
+      var l = Math.min(Q_MS, Math.max(0, (S.deadline || 0) - Date.now()));
+      var c = el('whClock'), b = el('whBar');
+      if (c) c.textContent = Math.ceil(l / 1000) + 'ث';
+      if (b) b.style.width = Math.max(0, Math.min(100, l / Q_MS * 100)) + '%';
+    }, 200);
   }
 
   function pick(word) {
