@@ -33338,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281405';
+  var BUILD_ID = '12281412';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34914,9 +34914,9 @@ safe-buffer/index.js:
   var ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var TTL_MS = 5 * 60 * 60 * 1000;   // الغرفة بتقفل بعد ٥ ساعات
   var MAXP = 5;
-  var BOARD_N = 12;                  // عدد الكلمات في الشبكة
-  var Q_MS = 9000;                   // وقت كل كلمة
-  var ROUND_MS = 150000;             // أقصى وقت للجولة
+  var N_Q = 12;                      // عدد الأسئلة في الجولة
+  var Q_MS = 9000;                   // وقت كل سؤال (الكلمة بتنزل فيهم)
+  var FALL_S = 8;                    // الكلمة بتقطع الصندوق في كام ثانية
   var BASE = 100, BONUS = 50, PENALTY = 25;
 
   var HUNT_CSS = '' +
@@ -34926,6 +34926,12 @@ safe-buffer/index.js:
     '.wh-prompt b{font-size:23px;color:#F7D98A;line-height:1.3}' +
     '.wh-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:10px}' +
     '.wh-bar i{display:block;height:100%;background:linear-gradient(90deg,#15AFA5,#3BD07F);transition:width .25s linear}' +
+    '.wh-sky{position:relative;height:min(52vh,360px);min-height:300px;border-radius:22px;overflow:hidden;margin-top:6px;' +
+      'background:linear-gradient(180deg,#8FD3FF,#DFF3FF 55%,#FFF7E0);border:3px solid #fff;box-shadow:0 0 0 2px rgba(124,77,255,.28)}' +
+    '.wh-chip{position:absolute;transform:translateX(-50%);padding:7px 13px;border-radius:14px;background:#fff;border:2px solid #7C4DFF;' +
+      'color:#3A2A6B;font-weight:900;font-size:14px;white-space:nowrap;box-shadow:0 8px 18px rgba(124,77,255,.22);font-family:inherit;cursor:pointer}' +
+    '.wh-chip.hit{background:#3BD07F;border-color:#2AA863;color:#fff}' +
+    '.wh-chip.bad{background:#E05561;border-color:#C23C48;color:#fff;animation:whShake .3s}' +
     '.wh-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
     '.wh-tile{position:relative;min-height:52px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);' +
       'color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;' +
@@ -34956,6 +34962,11 @@ safe-buffer/index.js:
   var host = null, root = null, MQ = null, MY_ID = null, SEQ = 0, TOPIC = '', ttlT = 0, loopT = 0, uiT = 0;
 
   function rnd(n) { return Math.floor(Math.random() * n); }
+  function shuffle(a) {
+    var r = a.slice();
+    for (var i = r.length - 1; i > 0; i--) { var j = rnd(i + 1), t = r[i]; r[i] = r[j]; r[j] = t; }
+    return r;
+  }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -35109,36 +35120,101 @@ safe-buffer/index.js:
     if (m.t === 'found') { judge(from, m.word); return; }
   }
 
-  function judge(pid, word) {
+  function unitPool() {
+    var pool = [];
+    try { pool = (typeof window.gmPool === 'function') ? window.gmPool() : []; } catch (e) { pool = []; }
+    if (!pool.length) {
+      try {
+        var L = (typeof currentWordsList !== 'undefined' && currentWordsList) ? currentWordsList : null;
+        if (L) pool = L.map(function (w) { return { en: String(w.word_en || '').trim(), ar: String(w.word_ar || '').trim() }; })
+                    .filter(function (w) { return w.en && w.ar; });
+      } catch (e) { }
+    }
+    return pool.filter(function (w) { return w && w.en && w.ar && String(w.en).length <= 20; });
+  }
+
+  /* سؤال واحد: معنى بالعربي + ٤ كلمات بتنزل زي المطر (واحدة صح) */
+  function buildQ() {
+    var pool = unitPool();
+    if (pool.length < 4) return null;
+    var w = pool[rnd(pool.length)];
+    var others = [], tries = 0;
+    while (others.length < 3 && tries < 300) {
+      tries++;
+      var x = pool[rnd(pool.length)];
+      if (String(x.en).toLowerCase() === String(w.en).toLowerCase()) continue;
+      var dup = false;
+      for (var i = 0; i < others.length; i++) if (others[i].toLowerCase() === String(x.en).toLowerCase()) dup = true;
+      if (dup) continue;
+      others.push(x.en);
+    }
+    if (others.length < 3) return null;
+    var texts = shuffle([w.en].concat(others));
+    var lanes = shuffle([0, 1, 2, 3]);
+    var chips = texts.map(function (t, i) {
+      return {
+        t: t, ok: String(t).toLowerCase() === String(w.en).toLowerCase(),
+        x: Math.round(lanes[i] * 22 + 6 + Math.random() * 5),        // % من عرض الصندوق
+        d: +(i * 0.5 + Math.random() * 0.9).toFixed(2)               // تأخير بالنزول
+      };
+    });
+    return { ar: w.ar, en: w.en, chips: chips };
+  }
+
+  function nextQ() {
     if (!S.st || S.st.phase !== 'play') return;
+    S.st.idx = (S.st.idx || 0) + 1;
+    if (S.st.idx >= N_Q) return endGame();
+    var q = buildQ();
+    if (!q) return endGame();
+    S.st.q = q; S.st.taken = null; S.st.out = {};
+    S.st.qStart = Date.now(); S.st.qEndsAt = Date.now() + Q_MS;
+    hostState();
+  }
+
+  /* الحاكم: بيتأكد إن الكلمة في الشبكة ولسه محدش خدها */
+  function judge(pid, word) {
+    if (!S.st || S.st.phase !== 'play' || S.st.taken) return;
     var p = null;
     for (var i = 0; i < S.players.length; i++) if (S.players[i].id === pid) p = S.players[i];
     if (!p) return;
-    var idx = -1;
-    for (var j = 0; j < S.st.board.length; j++) if (S.st.board[j].en === word) idx = j;
-    if (idx < 0) return;                                  // الكلمة مش في الشبكة
-    if (S.st.board[idx].by) return;                       // حد لقطها قبل كده
-    if (idx === S.st.target) {
-      var left = Math.max(0, S.st.qEndsAt - Date.now());
+    if (S.st.out && S.st.out[pid]) return;
+    var chip = null, q = S.st.q || { chips: [] };
+    for (var j = 0; j < q.chips.length; j++) if (String(q.chips[j].t).toLowerCase() === String(word).toLowerCase()) chip = q.chips[j];
+    if (!chip) return;                                   // الكلمة مش في الشبكة
+    if (chip.ok) {
+      var left = Math.max(0, (S.st.qEndsAt || 0) - Date.now());
       var gained = BASE + Math.round(BONUS * (left / Q_MS));
       p.score = (p.score || 0) + gained; p.caught = (p.caught || 0) + 1;
-      S.st.board[idx].by = p.id; S.st.board[idx].byName = p.name;
-      pub({ t: 'hit', word: word, pid: pid, ok: true, gained: gained, players: roster() });
-      advance();
+      S.st.taken = { word: chip.t, pid: pid, name: p.name };
+      pub({ t: 'hit', word: chip.t, pid: pid, ok: true, gained: gained, players: roster() });
+      hostState();
+      setTimeout(function () { nextQ(); }, 1200);
     } else {
-      p.score = Math.max(0, (p.score || 0) - PENALTY);
-      pub({ t: 'hit', word: word, pid: pid, ok: false, players: roster() });
+      if (!S.st.out) S.st.out = {};
+      S.st.out[pid] = 1;
+      pub({ t: 'miss', pid: pid, word: chip.t });
       hostState();
     }
   }
 
-  function advance() {
-    var next = -1, open = [];
-    for (var i = 0; i < S.st.board.length; i++) if (!S.st.board[i].by) open.push(i);
-    if (!open.length) return endGame();
-    next = open[rnd(open.length)];
-    S.st.target = next; S.st.qStart = Date.now(); S.st.qEndsAt = Date.now() + Q_MS;
+  function hostStart() {
+    var pool = unitPool();
+    if (pool.length < 4) { toast('كلمات الوحدة قليلة — افتح وحدة فيها كلمات أكتر'); return; }
+    var q = buildQ();
+    if (!q) { toast('مش قادر أجهز سؤال من كلمات الوحدة'); return; }
+    S.st = {
+      phase: 'play', title: (window.currentUnit && window.currentUnit.title) || '',
+      idx: 0, total: N_Q, q: q, taken: null, out: {},
+      qStart: Date.now(), qEndsAt: Date.now() + Q_MS, players: roster()
+    };
+    clearInterval(loopT);
+    loopT = setInterval(function () {
+      if (!S.st || S.st.phase !== 'play') return;
+      if (Date.now() > S.st.qEndsAt) { if (!S.st.taken) nextQ(); }
+    }, 400);
     hostState();
+    renderPlay();
   }
 
   function hostState() {
@@ -35230,14 +35306,29 @@ safe-buffer/index.js:
     }
     if (m.t === 'st' && m.st) {
       if (m.st.phase === 'end' || (S.st && S.st.phase === 'end')) { S.st = m.st; adoptPlayers(); return; }
-      S.st = m.st; adoptPlayers(); renderPlay(); return;
+      S.st = m.st; adoptPlayers(); S.qLock = false; renderPlay(); return;
     }
     if (m.t === 'hit') {
       adoptPlayers();
       if (m.ok && m.pid === MY_ID) toast('+' + m.gained + ' نقطة 🎯');
       else if (m.ok) toast((nameOf(m.pid) || 'لاعب') + ' لقط «' + m.word + '»');
-      else if (m.pid === MY_ID) toast('الكلمة دي مش المطلوبة — -' + PENALTY);
-      if (S.st) renderPlay(); return;
+      if (S.st && S.st.q) {
+        var ns = root.querySelectorAll('.wh-chip');
+        for (var z = 0; z < ns.length; z++) {
+          if (String(ns[z].getAttribute('data-word')).toLowerCase() === String(m.word).toLowerCase()) ns[z].classList.add('hit');
+        }
+      }
+      return;
+    }
+    if (m.t === 'miss') {
+      if (m.pid === MY_ID) {
+        S.qLock = true;
+        var ns2 = root.querySelectorAll('.wh-chip');
+        for (var z2 = 0; z2 < ns2.length; z2++) {
+          if (String(ns2[z2].getAttribute('data-word')).toLowerCase() === String(m.word).toLowerCase()) ns2[z2].classList.add('bad');
+        }
+      }
+      return;
     }
     if (m.t === 'end') {
       S.ranked = (m.ranked || []).map(function (p) {
@@ -35354,53 +35445,72 @@ safe-buffer/index.js:
   }
 
   function renderPlay() {
-    var st = S.st; if (!st) return;
-    var me = null;
-    (st.players || []).forEach(function (p) { if (p.id === MY_ID) me = p; });
-    // deadline واحد جاي من الحاكم — كل جهاز بيحسب الفرق من ساعته هو
+    var st = S.st; if (!st || !st.q) return;
     S.deadline = st.qEndsAt || (Date.now() + Q_MS);
     var left = Math.min(Q_MS, Math.max(0, S.deadline - Date.now()));
-    var tgt = st.board[st.target] || {};
-    var tiles = st.board.map(function (b, i) {
-      var cls = 'wh-tile' + (b.by ? ' ok' : '');
-      var who = b.by ? '<span class="who">' + (b.by === MY_ID ? 'أنت' : esc(initials(b.byName || ''))) + '</span>' : '';
-      return '<div class="' + cls + '" data-act="pick" data-word="' + esc(b.en) + '">' + who + esc(b.en) + '</div>';
-    }).join('');
     var strip = (st.players || []).map(function (p) {
       return '<div class="wh-p' + (p.id === MY_ID ? ' me' : '') + '"><b>' + esc(shortName(p, st.players)) + '</b>' +
         (p.id === MY_ID ? '<i class="wh-you">أنت</i>' : '') +
         '<span>' + fmt(p.score) + '</span></div>';
     }).join('');
+    var chips = (st.q.chips || []).map(function (c) {
+      return '<button class="wh-chip" data-act="tap" data-word="' + esc(c.t) + '" style="left:' + c.x + '%">' + esc(c.t) + '</button>';
+    }).join('');
     screen('' +
-      '<div class="wh-head"><span class="wc-kicker" style="margin:0">' + esc(st.title || 'الشبكة') + '</span>' +
+      '<div class="wh-head"><span class="wc-kicker" style="margin:0">سؤال ' + ((st.idx || 0) + 1) + ' من ' + (st.total || N_Q) + '</span>' +
         '<span class="wc-chip gold" id="whClock">' + Math.ceil(left / 1000) + 'ث</span></div>' +
-      '<div class="wh-prompt"><small>دور على الكلمة اللي معناها</small><b>' + esc(tgt.ar || '') + '</b></div>' +
-      '<div class="wh-bar"><i id="whBar" style="width:' + Math.max(0, Math.min(100, Math.round(left / Q_MS * 100))) + '%"></i></div>' +
-      '<div class="wh-grid" id="whGrid">' + tiles + '</div>' +
+      '<div class="wh-prompt"><small>اختار الكلمة الإنجليزي اللي معناها</small><b>' + esc(st.q.ar || '') + '</b></div>' +
+      '<div class="wh-sky" id="whSky">' + chips + '</div>' +
       '<div class="wh-strip">' + strip + '</div>' +
-      '<p class="wc-foot">اللي يلقط الكلمة الصح الأول ياخد النقط · الغلط -' + PENALTY + '</p>');
+      '<p class="wc-foot">الكلمات بتنزل زي المطر · أول واحد يلمس الصح ياخده</p>');
+    startRain();
     clearTimeout(uiT);
-    // بنقلب الرقم عند حدود الثانية بالظبط، فكل الأجهزة بتقلب في نفس اللحظة
     (function tickClock() {
       if (!S.st || S.st.phase !== 'play') return;
       var l = Math.min(Q_MS, Math.max(0, (S.deadline || 0) - Date.now()));
-      var c = el('whClock'), b = el('whBar');
+      var c = el('whClock');
       if (c) c.textContent = Math.ceil(l / 1000) + 'ث';
-      if (b) b.style.width = Math.max(0, Math.min(100, l / Q_MS * 100)) + '%';
       var next = (l % 1000) || 1000;
       uiT = setTimeout(tickClock, Math.max(20, next + 5));
     })();
   }
 
-  function pick(word) {
-    if (!S.st || S.st.phase !== 'play') return;
-    if (Date.now() < (S.lockedUntil || 0)) return;
-    var tile = null;
-    for (var i = 0; i < S.st.board.length; i++) if (S.st.board[i].en === word) tile = S.st.board[i];
-    if (!tile || tile.by) return;
-    S.lockedUntil = Date.now() + 350;
+  /* المطر: كل جهاز بيحرك بنفس الأماكن ونفس التوقيتات اللي جاية من الحاكم */
+  function startRain() {
+    clearInterval(S.rain);
+    var st = S.st; if (!st || !st.q) return;
+    var t0 = st.qStart || Date.now();
+    var chips = st.q.chips || [];
+    S.rain = setInterval(function () {
+      if (!S.st || S.st.phase !== 'play' || !S.st.q) { clearInterval(S.rain); return; }
+      var el2 = (Date.now() - t0) / 1000;
+      var box = el('whSky'); if (!box) return;
+      var nodes = box.querySelectorAll('.wh-chip');
+      for (var i = 0; i < chips.length && i < nodes.length; i++) {
+        var c = chips[i], n = nodes[i];
+        var pct = ((el2 - c.d) / FALL_S) * 108 - 12;   // من فوق الصندوق لتحته
+        if (pct < -12 || pct > 108) { n.style.opacity = '0'; continue; }
+        n.style.opacity = '1';
+        n.style.top = pct.toFixed(1) + '%';
+      }
+    }, 40);
+  }
+
+  function pick(word, elx) {
+    if (!S.st || S.st.phase !== 'play' || S.st.taken) return;
+    if (S.st.out && S.st.out[MY_ID]) return;
+    if (S.qLock) return;
     if (S.net && S.net.role === 'host') judge(MY_ID, word);
     else pub({ t: 'found', word: word, player: MY_ID });
+    var chip = null;
+    for (var i = 0; i < (S.st.q.chips || []).length; i++) if (S.st.q.chips[i].t === word) chip = S.st.q.chips[i];
+    if (chip && !chip.ok) {   // الغلط بيحمر عنده هو بس
+      S.qLock = true;
+      if (!S.st.out) S.st.out = {};
+      S.st.out[MY_ID] = 1;
+      if (elx) elx.classList.add('bad');
+      toast('الكلمة دي مش المطلوبة');
+    }
   }
 
   function screenEnd() {
@@ -35448,7 +35558,7 @@ safe-buffer/index.js:
     if (a === 'host') return doHost();
     if (a === 'join') return doJoin();
     if (a === 'start') { if (S.net && S.net.role === 'host') hostStart(); return; }
-    if (a === 'pick') return pick(b.getAttribute('data-word'));
+    if (a === 'tap' || a === 'pick') return pick(b.getAttribute('data-word'), b);
     if (a === 'copy') {
       try { navigator.clipboard.writeText(inviteURL(S.net && S.net.code)); toast('اتنسخ اللينك ✅'); } catch (e) { toast('مش قادر أنسخ'); }
       return;
