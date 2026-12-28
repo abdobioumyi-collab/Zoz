@@ -33418,7 +33418,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282302';
+  var BUILD_ID = '12282315';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35843,8 +35843,8 @@ safe-buffer/index.js:
         : '<div class="wc-invbox" style="text-align:center"><div class="wc-codemsg">مستنيين صاحب الغرفة يبدأ…</div></div>') +
       '<div class="wc-seats" data-n="' + Math.max(2, Math.min(MAXP, list.length)) + '">' + seats + '</div>' +
       '<div class="wc-codemsg" id="whTtl"></div>' +
-      '<div class="wc-fair"><span class="ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></svg></span><p>الكل بيشوف <b>نفس المطر</b> في نفس اللحظة. ' +
-        'أول واحد يلمس الكلمة الصح ياخدها، والباقي بيكملوا للسؤال اللي بعده.</p></div>' +
+      '<div class="wc-fair"><span class="ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></svg></span><p>كل لاعب عنده <b>سؤاله هو</b> — والباقي بيشوفوا سؤاله بس ومش قادرين يجاوبوا عليه. ' +
+        'مفيش سباق ومحدش بياخد كلمة حد، وكل واحد بيمشي في أسئلته لوحده.</p></div>' +
       '<div style="height:14px"></div>' +
       '<button class="wc-btn" data-act="cert" style="margin-bottom:10px">🎓 شهادتي</button>' +
       (isHostRole
