@@ -33301,7 +33301,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12280650';
+  var BUILD_ID = '12280655';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34864,6 +34864,7 @@ safe-buffer/index.js:
     '.wh-strip{display:flex;gap:6px;margin:10px 0 4px;overflow-x:auto}' +
     '.wh-p{flex:0 0 auto;min-width:64px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:5px 8px;text-align:center}' +
     '.wh-p.me{border-color:#15AFA5;background:rgba(21,175,165,.18)}' +
+    '.wh-you{display:block;font-size:9px;font-weight:900;color:#7FE9DF;font-style:normal;line-height:1.1}' +
     '.wh-p b{display:block;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px}' +
     '.wh-p span{font-size:14px;font-weight:900;color:#F7D98A}' +
     '.wh-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(6,22,38,.94);border:1px solid rgba(255,255,255,.2);' +
@@ -34886,6 +34887,14 @@ safe-buffer/index.js:
     });
   }
   function fmt(n) { return String(n == null ? 0 : n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function firstName(n) { return String(n || '').trim().split(/\s+/)[0] || 'لاعب'; }
+  function shortName(p, list) {
+    var f = firstName(p.name), dup = 0;
+    (list || []).forEach(function (x) { if (x.id !== p.id && firstName(x.name).toLowerCase() === f.toLowerCase()) dup++; });
+    if (!dup) return f;
+    var rest = String(p.name || '').trim().split(/\s+/)[1] || '';
+    return f + (rest ? ' ' + rest.charAt(0).toUpperCase() : ' ' + String(p.id).slice(-1).toUpperCase());
+  }
   function initials(n) {
     var p = String(n || '').trim().split(/\s+/);
     return ((p[0] || '')[0] || '') + ((p[1] || '')[0] || '');
@@ -35239,10 +35248,12 @@ safe-buffer/index.js:
       return '<div class="' + cls + '" data-act="pick" data-word="' + esc(b.en) + '">' + who + esc(b.en) + '</div>';
     }).join('');
     var strip = (st.players || []).map(function (p) {
-      return '<div class="wh-p' + (p.id === MY_ID ? ' me' : '') + '"><b>' + esc(p.name) + '</b><span>' + fmt(p.score) + '</span></div>';
+      return '<div class="wh-p' + (p.id === MY_ID ? ' me' : '') + '"><b>' + esc(shortName(p, st.players)) + '</b>' +
+        (p.id === MY_ID ? '<i class="wh-you">أنت</i>' : '') +
+        '<span>' + fmt(p.score) + '</span></div>';
     }).join('');
     screen('' +
-      '<div class="wh-head"><span class="wc-kicker" style="margin:0">' + esc(st.title || 'صائد الكلمات') + '</span>' +
+      '<div class="wh-head"><span class="wc-kicker" style="margin:0">' + esc(st.title || 'الشبكة') + '</span>' +
         '<span class="wc-chip gold" id="whClock">' + Math.ceil(left / 1000) + 'ث</span></div>' +
       '<div class="wh-prompt"><small>دور على الكلمة اللي معناها</small><b>' + esc(tgt.ar || '') + '</b></div>' +
       '<div class="wh-bar"><i id="whBar" style="width:' + Math.round(left / Q_MS * 100) + '%"></i></div>' +
@@ -35280,7 +35291,10 @@ safe-buffer/index.js:
     }).join('');
     var top = ranked[0];
     var mine = ranked.filter(function (p) { return p.isMe; })[0];
-    var head = !top ? 'خلصت الجولة' : (mine && mine === top ? 'كسبت الجولة! 🏆' : 'مبروك يا ' + esc(String(top.name || '').split(' ')[0]) + '!');
+    var tieTop = ranked.length > 1 && ((ranked[1].score || 0) === (top.score || 0));
+    var head = !top ? 'خلصت الجولة'
+      : tieTop ? 'تعادل!'
+      : (mine && mine === top ? 'كسبت!' : 'مبروك يا ' + esc(firstName(top.name)) + '!');
     var isHostRole = S.net && S.net.role === 'host';
     screen('' +
       '<div class="wc-kicker" style="text-align:center">النتيجة النهائية</div>' +
@@ -35355,7 +35369,8 @@ safe-buffer/index.js:
   window.MZHunt = {
     open: open, close: close,
     _debug: {
-      S: S, hostStart: hostStart, judge: judge, pick: pick,
+      S: S, hostStart: hostStart, judge: judge, pick: pick, endGame: endGame,
+      ranked: function (r) { S.ranked = r; screenEnd(); },
       get MY_ID() { return MY_ID; }, get root() { return root; }
     }
   };
