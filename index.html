@@ -31830,6 +31830,10 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 .mhp-logo{flex:none;width:36px;height:36px;border-radius:12px;background:#fff;color:#7C4DFF;display:grid;place-items:center;
   font-family:Cairo,sans-serif;font-weight:900;font-size:13px}
 .mhp-x{border:0;background:rgba(255,255,255,.22);color:#fff;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
+/* قايمة الكلمات متظهرش خالص في مسار اللعب الجماعي (القاعدة لازم تكون في الصفحة مش في shadow) */
+body.whNoWords #wordsSectionWrap,
+body.whNoWords #wordsGrid,
+body.whNoWords #stageView .words-grid{display:none!important;visibility:hidden!important;height:0!important;overflow:hidden!important}
 /* ===== بانر الرسائل: ميغطيش صف الستوريز، وبيختفي لوحده بعد ~٣.٥ ثانية ===== */
 #studentNotifBanner{
   top:auto!important;
@@ -33432,7 +33436,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282129';
+  var BUILD_ID = '12282130';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35203,7 +35207,6 @@ safe-buffer/index.js:
     '.wh-turn b{font-weight:900}' +
     '.wh-chip.spect{pointer-events:none;filter:grayscale(.35) opacity(.75)}' +
     '.wh-lvl{margin:6px 2px 0;text-align:center;font-size:11.5px;font-weight:800;color:#6A5A8C}' +
-    'body.whNoWords #wordsSectionWrap,body.whNoWords #wordsGrid{display:none!important;visibility:hidden!important}' +
     '.wh-lvl b{color:#7C4DFF;font-weight:900}' +
     '.wh-cert-ov{position:fixed;inset:0;z-index:60;background:rgba(24,12,48,.55);backdrop-filter:blur(4px);' +
       'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}' +
