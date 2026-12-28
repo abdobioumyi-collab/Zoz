@@ -31775,24 +31775,33 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 .mhp-sheet{width:100%;max-width:560px;background:#fff;border-radius:0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));
   box-shadow:none;animation:mhpUp .28s cubic-bezier(.19,1,.22,1);height:100%;display:flex;flex-direction:column}
 @keyframes mhpUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
-.mhp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 12px}
-.mhp-ttl{font-family:Cairo,sans-serif;font-weight:900;font-size:16px;color:#0A2036}
-.mhp-x{border:0;background:#F1F5FA;color:#0A2036;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
+.mhp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:linear-gradient(135deg,#7C4DFF,#FF5FA2);margin:0 -16px 14px;padding:13px 16px;
+  box-shadow:0 10px 24px rgba(124,77,255,.28)}
+.mhp-ttl{flex:1;font-family:Cairo,sans-serif;font-weight:900;font-size:16px;color:#fff}
+.mhp-logo{flex:none;width:36px;height:36px;border-radius:12px;background:#fff;color:#7C4DFF;display:grid;place-items:center;
+  font-family:Cairo,sans-serif;font-weight:900;font-size:13px}
+.mhp-x{border:0;background:rgba(255,255,255,.22);color:#fff;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
 .mhp-body{overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:10px;padding-bottom:6px}
 .mhp-body .mhp-q{flex:none}
 .mhp-body .mhp-item{flex:1 1 0;min-height:54px;max-height:110px}
 .mhp-body .mhp-err{flex:none}
 .mhp-two .mhp-item{flex:1 1 auto;min-height:72px}
 .mhp-q{font-family:Cairo,sans-serif;font-size:12.5px;font-weight:800;color:#4A5D72;margin:2px 4px 10px}
-.mhp-item{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:#F7F9FC;border:1.5px solid #E3E9F1;
-  border-radius:16px;padding:13px 14px;margin-bottom:9px;cursor:pointer;font-family:Cairo,sans-serif;font-size:13.5px;font-weight:800;color:#0A2036}
-.mhp-item:active{transform:scale(.985);background:#EEF4FB}
-.mhp-item .n{flex:none;width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;
-  display:grid;place-items:center;font-size:12px;font-weight:900}
-.mhp-item .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mhp-item .c{flex:none;font-size:10.5px;font-weight:800;color:#7C8CA0}
-.mhp-two{display:flex;gap:9px;margin-bottom:10px}
-.mhp-two .mhp-item{margin:0}
+.mhp-item{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:#fff;
+  border:1.5px solid rgba(124,77,255,.18);border-radius:20px;padding:14px 16px;margin-bottom:0;cursor:pointer;
+  font-family:Cairo,sans-serif;font-size:15px;font-weight:900;color:#2A1B4A;box-shadow:0 8px 20px rgba(91,68,127,.07)}
+.mhp-item:active{transform:scale(.985);background:#F7F5FF}
+.mhp-item .n{flex:none;width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#7C4DFF,#FF5FA2);color:#fff;
+  display:grid;place-items:center;font-size:14px;font-weight:900}
+.mhp-item .mid{flex:1;min-width:0}
+.mhp-item .t{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mhp-item .sub{display:block;font-size:11px;font-weight:700;color:#7C6E96;margin-top:3px}
+.mhp-item .c{flex:none;font-size:22px;font-weight:900;color:#7C4DFF;line-height:1}
+.mhp-two{display:flex;flex-direction:column;gap:14px;margin:auto 0;flex:1 1 auto;justify-content:center}
+.mhp-two .mhp-item{margin:0;flex:0 0 auto;min-height:96px}
+.mhp-mode .ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#F1ECFF;color:#7C4DFF}
+.mhp-body.center{justify-content:center}
 .mhp-big{background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;border:0;justify-content:center}
 .mhp-big .n{display:none}
 .mhp-big .t{flex:none;font-weight:900}
@@ -33354,7 +33363,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281935';
+  var BUILD_ID = '12281938';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34801,7 +34810,8 @@ safe-buffer/index.js:
     mhpClose();
     var ov = document.createElement('div');
     ov.id = 'mzHuntPick'; ov.className = 'mhp-ov';
-    ov.innerHTML = '<div class="mhp-sheet"><div class="mhp-head"><span class="mhp-ttl">🎯 صائد الكلمات</span>' +
+    ov.innerHTML = '<div class="mhp-sheet"><div class="mhp-head"><span class="mhp-logo">مز</span>' +
+      '<span class="mhp-ttl">صائد الكلمات</span>' +
       '<button class="mhp-x" type="button">✕</button></div><div class="mhp-body">' + html + '</div></div>';
     document.body.appendChild(ov);
     ov.addEventListener('click', function(e){ if (e.target === ov) mhpClose(); });
@@ -34816,8 +34826,11 @@ safe-buffer/index.js:
   }
   function mhpPickStage(){
     var h = '<div class="mhp-q">اختار الصف الأول</div>';
-    MHP_STAGES.forEach(function(s){
-      h += '<button class="mhp-item" type="button" data-st="' + s[0] + '"><span class="t">' + s[1] + '</span><span class="c">›</span></button>';
+    MHP_STAGES.forEach(function(s, i){
+      h += '<button class="mhp-item" type="button" data-st="' + s[0] + '">' +
+           '<span class="n">' + (i + 1) + '</span>' +
+           '<span class="mid"><span class="t">' + s[1] + '</span><span class="sub">اضغط للدخول على وحدات الصف</span></span>' +
+           '<span class="c">‹</span></button>';
     });
     var ov = mhpShell(h);
     ov.querySelectorAll('[data-st]').forEach(function(b){
@@ -34831,22 +34844,40 @@ safe-buffer/index.js:
     mhpShell('<div class="mhp-q">بندوّر على وحداتك…</div>');
     Promise.resolve(typeof fetchUnits === 'function' ? fetchUnits(st) : []).then(function(units){
       if (!units || !units.length) { mhpShell('<div class="mhp-err">مفيش وحدات متاحة لصفك دلوقتي.</div>'); return; }
+      var isStory = function(u){ return /story|قصة|ستوري/i.test(String((u && u.title) || '')); };
+      var ordered = units.map(function(u, i){ return { u: u, i: i }; })
+        .sort(function(a, b){ return (isStory(a.u) ? 1 : 0) - (isStory(b.u) ? 1 : 0) || a.i - b.i; })
+        .map(function(x){ return x.u; });
       var h = '<div class="mhp-q">عايز تمتحن على أنهي يونت؟</div>';
-      units.forEach(function(u, i){
+      ordered.forEach(function(u, i){
+        var n = 0;
+        ['words_count', 'wordsCount', 'count', 'words'].forEach(function(k){
+          if (!n && u && u[k] != null) n = (typeof u[k] === 'number') ? u[k] : (u[k].length || 0);
+        });
+        var nm = u.title || ('Unit ' + (i + 1));
+        var sub = n ? (n + ' كلمة') : (isStory(u) ? 'قصة الوحدة' : 'وحدات الكلمات');
         h += '<button class="mhp-item" type="button" data-u="' + i + '">' +
-             '<span class="n">' + (i + 1) + '</span><span class="t">' + (u.title || ('Unit ' + (i + 1))) + '</span><span class="c">›</span></button>';
+             '<span class="n">' + (isStory(u) ? '★' : (i + 1)) + '</span>' +
+             '<span class="mid"><span class="t">' + nm + '</span><span class="sub">' + sub + '</span></span>' +
+             '<span class="c">‹</span></button>';
       });
       var ov = mhpShell(h);
       ov.querySelectorAll('[data-u]').forEach(function(b){
-        b.onclick = function(){ mhpMode(units[parseInt(b.getAttribute('data-u'), 10)]); };
+        b.onclick = function(){ mhpMode(ordered[parseInt(b.getAttribute('data-u'), 10)]); };
       });
     }).catch(function(){ mhpShell('<div class="mhp-err">مقدرتش أجيب الوحدات — جرّب تاني.</div>'); });
   }
   function mhpMode(unit){
     var ov = mhpShell('<div class="mhp-q">' + (unit.title || 'الوحدة') + ' — تمتحن على إيه؟</div>' +
       '<div class="mhp-two">' +
-      '<button class="mhp-item mhp-big" type="button" id="mhpAll"><span class="t">الوحدة كلها</span></button>' +
-      '<button class="mhp-item" type="button" id="mhpLes"><span class="t">درس معين</span></button>' +
+      '<button class="mhp-item mhp-mode" type="button" id="mhpAll">' +
+        '<span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>' +
+        '<span class="mid"><span class="t">الوحدة كلها</span><span class="sub">كل كلمات الوحدة في جولة واحدة</span></span>' +
+        '<span class="c">‹</span></button>' +
+      '<button class="mhp-item mhp-mode" type="button" id="mhpLes">' +
+        '<span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></span>' +
+        '<span class="mid"><span class="t">درس معين</span><span class="sub">اختار درس واحد بس من الوحدة</span></span>' +
+        '<span class="c">‹</span></button>' +
       '</div>');
     ov.querySelector('#mhpAll').onclick = function(){ mhpStart(unit, null); };
     ov.querySelector('#mhpLes').onclick = function(){ mhpLessons(unit); };
