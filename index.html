@@ -31832,8 +31832,10 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 .mhp-x{border:0;background:rgba(255,255,255,.22);color:#fff;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
 /* ===== إصلاحات من المراجعة ===== */
 /* ١) أيقونة الصوت كانت بتركب على أول حرف من الكلمة */
-.word-card .word-en,
-.word-card .word-ar{padding-left:40px!important;padding-right:8px!important}
+/* الأيقونة في ركن الكارت، فبنزق الكلمة تحتها بدل ما نضيّق عليها من الجنب */
+.word-card .word-en{margin-top:34px!important;padding-left:0!important;padding-right:0!important;
+  overflow-wrap:anywhere;line-height:1.15}
+.word-card .word-ar{padding-left:0!important;padding-right:0!important}
 /* ٢) شريط التسميع العايم كان بيقعد فوق المحتوى (التحكم كله موجود في بانل «التحكم في التسميع») */
 #mzDock .g.words{display:none!important}
 /* قايمة الكلمات متظهرش خالص في مسار اللعب الجماعي (القاعدة لازم تكون في الصفحة مش في shadow) */
@@ -33445,7 +33447,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282134';
+  var BUILD_ID = '12282135';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
