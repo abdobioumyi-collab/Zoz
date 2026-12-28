@@ -33338,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281417';
+  var BUILD_ID = '12281419';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34875,7 +34875,9 @@ safe-buffer/index.js:
       } catch(e) { mhpShell('<div class="mhp-err">حصلت مشكلة في تحميل الدروس — جرّب تاني.</div>'); }
     })();
   }
-  function mhpStart(unit, group){
+  var mhpCb = null;
+  /* بيطبّق النطاق (صف/وحدة/درس) على المنصة وبعدها بينادي done أو بيفتح اللعبة */
+  function mhpApplyScope(unit, group, done){
     var st = mhpStage(), ids = [], key = 'unit', title = (unit && unit.title) || 'الوحدة';
     if (group) { ids = group.ids; key = 'g' + group.k; title = group.text || title; }
     else {
@@ -34893,9 +34895,11 @@ safe-buffer/index.js:
         await new Promise(function(r){ setTimeout(r, 900); });
         if (!group) { ids = []; (window.mzCurrentItems || []).forEach(function(w){ if ((w.item_type || 'word') !== 'title' && w.id != null) ids.push(String(w.id)); }); }
         var sc = { key: key, title: title, ids: ids };
+        window.__whScope = sc;
         var setPend = false;
         try { if (typeof gm !== 'undefined' && gm) { gm.pend = sc; setPend = true; } } catch(e){}
         if (!setPend && typeof gmOpenScope === 'function') { try { gmOpenScope(sc); } catch(e){} }
+        if (done) { try { done(sc); } catch(e){} return; }
         var b0 = document.getElementById('gameTabBtn');
         if (b0) { try { b0.click(); } catch(e){} }
         for (var i = 0; i < 25; i++) {
@@ -34908,6 +34912,13 @@ safe-buffer/index.js:
       } catch(e) {}
     })();
   }
+  function mhpStart(unit, group){
+    if (mhpCb) { var f = mhpCb; mhpCb = null; mhpClose(); try { f(unit, group); } catch(e){} return; }
+    mhpApplyScope(unit, group, null);
+  }
+  window.mhpStart = mhpStart;
+  window.mhpApplyScope = mhpApplyScope;
+  window.mhpPickScope = function(cb){ mhpCb = cb; try { mhpUnits(); } catch(e){} };
   window.mzOpenHuntGame = function(){
     try { mhpUnits(); } catch(e) { try { mhpShell('<div class="mhp-err">حصلت مشكلة — جرّب تاني.</div>'); } catch(e2){} }
   };
@@ -35394,6 +35405,11 @@ safe-buffer/index.js:
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="27" height="27"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.3 2.9-6 6.5-6s6.5 2.7 6.5 6"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16 14.2c2.9.4 5 2.9 5 5.8"/></svg>';
   }
 
+  function pickScope(cb) {
+    if (window.mhpPickScope) { try { window.mhpPickScope(cb); return; } catch (e) { } }
+    cb(null, null);
+  }
+
   function screenGate() {
     build();
     var pre = linkCode();
@@ -35567,12 +35583,21 @@ safe-buffer/index.js:
   function act(a, b) {
     if (a === 'close') return close();
     if (a === 'solo') {
-      window.__whSolo = 1;
-      close();
-      try { if (typeof window.__whOrigIntro === 'function') window.__whOrigIntro(); } catch (e) { }
+      pickScope(function (unit, group) {
+        window.__whSolo = 1;
+        close();
+        try { if (window.mhpStart) window.mhpStart(unit, group); else if (window.__whOrigIntro) window.__whOrigIntro(); } catch (e) { }
+      });
       return;
     }
-    if (a === 'friends') { screenGate(); return; }
+    if (a === 'friends') {
+      pickScope(function (unit, group) {
+        window.__whSkip = true;
+        if (window.mhpApplyScope) window.mhpApplyScope(unit, group, function () { screenGate(); });
+        else screenGate();
+      });
+      return;
+    }
     if (a === 'host') return doHost();
     if (a === 'join') return doJoin();
     if (a === 'start') { if (S.net && S.net.role === 'host') hostStart(); return; }
@@ -35641,6 +35666,26 @@ safe-buffer/index.js:
   }
 })();
 
+/* ---- الاختيار الأول عند أي دخول للعبة (قبل بوابة المنصة) ---- */
+(function hookEntry() {
+  function block(e) {
+    try {
+      if (window.__whSolo || window.__whSkip) return;
+      var t = e.target && e.target.closest ? e.target.closest('#gameTabBtn, .mz-gp, .mz-ge-btn, [onclick*="hxGo(\'game\')"], .hx-feat[data-hk="game"]') : null;
+      if (!t) return;
+      if (t.closest && t.closest('#whRootHost')) return;
+      e.preventDefault(); e.stopPropagation();
+      window.MZHunt.open();
+    } catch (x) { }
+  }
+  document.addEventListener('click', block, true);
+  var orig = window.mzOpenHuntGame;
+  window.mzOpenHuntGame = function () {
+    if (!window.__whSolo && !window.__whSkip) { try { window.MZHunt.open(); return; } catch (e) { } }
+    if (orig) return orig.apply(this, arguments);
+  };
+})();
+
 /* ---- الاختيار عند أي دخول للعبة ---- */
 (function hookEnter() {
   function hook() {
@@ -35665,7 +35710,7 @@ safe-buffer/index.js:
       var w = document.getElementById('gameWrap');
       if (!w) return;
       var on = String(w.className).indexOf('on') >= 0 && w.innerHTML.length > 40;
-      if (!on) { window.__whSkip = false; return; }   // اللعبة اتقفلت → نسمح بالاختيار تاني
+      if (!on) { window.__whSkip = false; window.__whSolo = false; return; }   // اللعبة اتقفلت → نسمح بالاختيار تاني
       if (window.__whSolo || window.__whSkip) return;
       if (document.getElementById('mzHuntPick')) return;   // المنصة لسه بتسأل عن الصف/الوحدة
       var h = document.getElementById('whRootHost');
