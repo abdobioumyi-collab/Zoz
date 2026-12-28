@@ -12839,7 +12839,7 @@ function showToast(msg, duration){
   toast.onclick = () => toast.classList.remove('show');
   toast.style.cursor = 'pointer';
   clearTimeout(toast._hideTimer);
-  toast._hideTimer = setTimeout(() => toast.classList.remove('show'), duration || 3000);
+  toast._hideTimer = setTimeout(() => toast.classList.remove('show'), (/[⚠❌]|خطأ|فشل|مش قادر|مقدرتش|غلط|ممنوع|مرفوض|مش متاح/.test(String(msg)) ? Math.min(duration || 3000, 3000) : 1500));
 }
 
 /* ============================================================
@@ -33432,7 +33432,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282128';
+  var BUILD_ID = '12282129';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
