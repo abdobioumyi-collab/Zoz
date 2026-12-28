@@ -31838,11 +31838,8 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 .word-card .word-ar{padding-left:0!important;padding-right:0!important}
 /* ٢) شريط التسميع العايم كان بيقعد فوق المحتوى (التحكم كله موجود في بانل «التحكم في التسميع») */
 #mzDock .g.words{display:none!important}
-/* ٣) أول حاجة الطالب يشوفها في الوحدة هي الكلمات، والتحكم في التسميع يبقى تحتها */
-#stageView{display:flex!important;flex-direction:column;padding-top:62px!important}
-#stageView > .crumb-bar{order:0}
-#stageView > #wordsSectionWrap{order:1}
-#stageView > .controls-card{order:2;margin-top:18px}
+/* ٣) مسافة تحت البار العايم بس — من غير أي تغيير في ترتيب العناصر */
+#stageView{padding-top:62px!important}
 /* ٤) زر «الرئيسية» العايم كان بيقعد فوق كارت الكلمة — رجوع موجود في شريط الأعلى */
 #floatingBackBtn{display:none!important}
 /* ٥) الهيدر العايم كان بيغطي شريحة اسم الوحدة */
@@ -31856,8 +31853,7 @@ body.mz-stage-open #heroPhotoWrap{display:none!important}
 #mzDock{pointer-events:none!important}
 #mzDock > *{pointer-events:auto}
 #mzDock .g.home{pointer-events:none!important}
-/* ٨) البار العايم كان بيظهر كبلوك بنفسجي فاضي على شاشة الوحدة (مفيش كلام يتحط في الليبل) */
-#mzDock.mz-dock-blank{display:none!important}
+
 #wordsGrid{scroll-margin-top:86px!important}
 /* قايمة الكلمات متظهرش خالص في مسار اللعب الجماعي (القاعدة لازم تكون في الصفحة مش في shadow) */
 body.whNoWords #wordsSectionWrap,
@@ -33468,7 +33464,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282248';
+  var BUILD_ID = '12282252';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -36287,19 +36283,8 @@ safe-buffer/index.js:
       document.body.classList.toggle('mz-stage-open', on);
     }
   }
-  function dockSync(){
-    var d=document.getElementById('mzDock'); if(!d) return;
-    var r=d.getBoundingClientRect();
-    var av=document.getElementById('mzAv');
-    var avo=av?parseFloat(getComputedStyle(av).opacity||'1'):1;
-    var blank = r.width>300 && avo<0.2;
-    if(blank){ if(d.style.getPropertyValue('display')!=='none') d.style.setProperty('display','none','important'); }
-    else if(d.style.getPropertyValue('display')==='none'){ d.style.removeProperty('display'); }
-  }
-  function both(){ sync(); dockSync(); }
-  both(); setInterval(both, 700);
-  document.addEventListener('click', function(){ setTimeout(both, 350); }, true);
-  window.addEventListener('scroll', function(){ setTimeout(dockSync, 120); }, {passive:true});
+  sync(); setInterval(sync, 700);
+  document.addEventListener('click', function(){ setTimeout(sync, 350); }, true);
 })();
 </script>
 </body>
