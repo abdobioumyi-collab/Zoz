@@ -33350,7 +33350,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281514';
+  var BUILD_ID = '12281705';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35000,7 +35000,62 @@ safe-buffer/index.js:
     '.wh-r.me{border-color:#E7B54A;background:rgba(231,181,74,.14)}' +
     '.wh-r .n{flex:1;font-weight:800;font-size:14px;color:#fff}' +
     '.wh-r .s{font-weight:900;color:#F7D98A;font-size:15px}' +
-    '.wh-r .i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff}';
+    '.wh-r .i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff}' +
+    /* ===== ثيم لعبة صائد الكلمات الحقيقية: بنفسجي + سماء فاتحة (مفيش غامق) ===== */
+    '.wc-app{background:#F6F7FF;color:#2A1B4A;' +
+      'background-image:radial-gradient(120% 60% at 100% 0%,rgba(124,77,255,.16),rgba(124,77,255,0) 60%),' +
+      'radial-gradient(90% 50% at 0% 100%,rgba(255,95,162,.12),rgba(255,95,162,0) 62%)}' +
+    '.wc-app{--ink:#2A1B4A;--ink-soft:#5B4B7A;--muted:#7C6E96;--line:rgba(91,68,127,.14);--paper:#fff;' +
+      '--teal:#7C4DFF;--teal-deep:#5B21B6;--teal-soft:#F1ECFF;--shadow:0 18px 44px rgba(91,68,127,.14);--bad:#E0555F}' +
+    '.wc-glow{display:none}' +
+    '.wc-mz{background:linear-gradient(150deg,#7C4DFF,#FF5FA2);color:#fff}' +
+    '.wc-brand b{color:#7C6E96}' +
+    '.wc-brand i{color:#2A1B4A}' +
+    '.wc-x{background:#fff;color:#5B447F;border-color:rgba(124,77,255,.22)}' +
+    '.wc-x:active{background:#F1ECFF}' +
+    '.wc-kicker{color:#7C4DFF;letter-spacing:.06em}' +
+    '.wc-h1{background:none;-webkit-text-fill-color:#2A1B4A;color:#2A1B4A}' +
+    '.wc-h2{color:#2A1B4A}' +
+    '.wc-sub{color:#5B4B7A}' +
+    '.wc-rule{background:linear-gradient(90deg,#7C4DFF,#FF5FA2)}' +
+    '.wc-card{background:#fff;color:#2A1B4A;border-color:rgba(124,77,255,.14);box-shadow:0 10px 28px rgba(91,68,127,.10)}' +
+    '.wc-label{color:#5B447F}' +
+    '.wc-input{background:#F8F7FF;border-color:rgba(124,77,255,.2);color:#2A1B4A}' +
+    '.wc-input:focus{border-color:#7C4DFF;background:#fff;box-shadow:0 0 0 4px rgba(124,77,255,.12)}' +
+    '.wc-btn{background:linear-gradient(135deg,#7C4DFF,#FF5FA2);color:#fff;box-shadow:0 12px 26px rgba(124,77,255,.28)}' +
+    '.wc-btn.ghost{background:#fff;color:#5B447F;border-color:rgba(124,77,255,.26);box-shadow:none}' +
+    '.wc-btn.plain{background:#F3F1FF;color:#2A1B4A;border-color:rgba(124,77,255,.16)}' +
+    '.wc-chip{color:#5B447F;background:#F1ECFF;border-color:rgba(124,77,255,.18)}' +
+    '.wc-chip.gold{color:#8A5A00;background:#FFF4D6;border-color:rgba(231,181,74,.5)}' +
+    '.wc-code{background:linear-gradient(135deg,#7C4DFF,#FF5FA2);border:0;box-shadow:0 12px 26px rgba(124,77,255,.28)}' +
+    '.wc-code b{color:#fff}' +
+    '.wc-code span{color:rgba(255,255,255,.88)}' +
+    '.wc-invbox{background:#fff;border-color:rgba(124,77,255,.16)}' +
+    '.wc-invlab{color:#5B447F}' +
+    '.wc-invurl{background:#F7F5FF;color:#2A1B4A;border-color:rgba(124,77,255,.18)}' +
+    '.wc-codemsg{color:#7C6E96}' +
+    '.wc-codemsg.warn{color:#8A5A00}' +
+    '.wc-foot{color:#8E82A8}' +
+    '.wc-seat{background:#fff;border-color:rgba(124,77,255,.16);box-shadow:0 8px 20px rgba(91,68,127,.08)}' +
+    '.wc-seat.me{background:#F1ECFF;border-color:rgba(124,77,255,.5)}' +
+    '.wc-seat.host{border-color:rgba(231,181,74,.6)}' +
+    '.wc-seat.empty{background:#FAF9FF;border-color:rgba(124,77,255,.22)}' +
+    '.wc-seat .nm{color:#2A1B4A}' +
+    '.wc-seat .meta{color:#8E82A8}' +
+    '.wc-seat .meta2{color:#8E82A8}' +
+    '.wc-seat .meta2 b{color:#7C4DFF}' +
+    '.wc-av{background:linear-gradient(160deg,#EDE7FF,#DCD2FF);border-color:rgba(124,77,255,.25)}' +
+    '.wc-plus{border-color:rgba(124,77,255,.3);color:#9A8CC0}' +
+    '.wc-seat.empty span{color:#9A8CC0}' +
+    '.wc-crown{color:#C89329}' +
+    '.wc-fair{background:#F1ECFF;border-color:rgba(124,77,255,.2)}' +
+    '.wc-fair p{color:#5B4B7A}' +
+    '.wc-fair b{color:#5B21B6}' +
+    '.wc-mode{background:#fff;border:1.5px solid rgba(124,77,255,.2);box-shadow:0 10px 26px rgba(91,68,127,.10)}' +
+    '.wc-mode .ic{background:#F1ECFF;color:#7C4DFF}' +
+    '.wc-mode.gold .ic{background:#FFF4D6;color:#C89329}' +
+    '.wc-mode b{color:#2A1B4A}' +
+    '.wc-mode span{color:#7C6E96}';
 
   var S = { me: { name: '' }, net: null, players: [], st: null, ranked: [], lockedUntil: 0, muted: false };
   var host = null, root = null, MQ = null, MY_ID = null, SEQ = 0, TOPIC = '', ttlT = 0, loopT = 0, uiT = 0;
