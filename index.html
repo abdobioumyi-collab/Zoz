@@ -33338,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281420';
+  var BUILD_ID = '12281432';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35256,42 +35256,6 @@ safe-buffer/index.js:
     if (S.st.phase === 'play' && el('whGrid')) renderPlay();
   }
 
-  function hostStart() {
-    var pool = [];
-    try { pool = (typeof window.gmPool === 'function') ? window.gmPool() : []; } catch (e) { pool = []; }
-    pool = pool.filter(function (w) { return w && w.en && w.ar && String(w.en).length <= 18; });
-    if (pool.length < 6) { toast('كلمات الوحدة قليلة — افتح وحدة فيها كلمات أكتر'); return; }
-    var picked = [], used = {};
-    var tries = 0;
-    while (picked.length < Math.min(BOARD_N, pool.length) && tries < 400) {
-      var w = pool[rnd(pool.length)]; tries++;
-      if (used[w.en.toLowerCase()]) continue;
-      used[w.en.toLowerCase()] = 1; picked.push(w);
-    }
-    S.st = {
-      phase: 'play',
-      title: (window.currentUnit && window.currentUnit.title) || '',
-      board: picked.map(function (w) { return { en: w.en, ar: w.ar, by: null }; }),
-      target: 0, qStart: Date.now(), qEndsAt: Date.now() + Q_MS,
-      endsAt: Date.now() + ROUND_MS, players: roster()
-    };
-    clearInterval(loopT);
-    loopT = setInterval(function () {
-      if (!S.st || S.st.phase !== 'play') return;
-      if (Date.now() > S.st.endsAt) return endGame();
-      if (Date.now() > S.st.qEndsAt) {
-        // مفيش حد لقط الكلمة في وقتها — نروح للي بعدها
-        var open = [];
-        for (var i = 0; i < S.st.board.length; i++) if (!S.st.board[i].by && i !== S.st.target) open.push(i);
-        if (!open.length) return endGame();
-        S.st.target = open[rnd(open.length)];
-        S.st.qStart = Date.now(); S.st.qEndsAt = Date.now() + Q_MS;
-        hostState();
-      }
-    }, 400);
-    hostState();
-    renderPlay();
-  }
 
   function endGame() {
     if (!S.st) return;
