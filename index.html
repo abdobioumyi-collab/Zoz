@@ -33296,7 +33296,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12280311';
+  var BUILD_ID = '12280320';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -33346,6 +33346,7 @@ safe-buffer/index.js:
       var gap = Date.now() - (S.lastRx || 0);
       var bar = root.getElementById('wcNetBar');
       if (bar) { if (gap > 3000) { bar.textContent = 'بنجدد الاتصال…'; bar.classList.add('on'); } else { bar.classList.remove('on'); } }
+      if (gap > 2000) { try { pub({ t: 'sync' }); } catch (e) { } }
       if (S.pendAns && gap > 1200) { netSend(S.net && S.net.conn, { t: 'a', i: S.pendAns.i, ms: S.pendAns.ms }); S.pendAns.n++; }
     } catch (e) { }
   }, 2000);
@@ -33359,7 +33360,7 @@ safe-buffer/index.js:
           msLeft: Math.max(0, (S._qDeadline || 0) - Date.now()),
           turnState: S.turnState || 'answering', players: netPub() });
       } catch (e) { }
-    }, 700);
+    }, 400);
   }
   var HB = null;
   function startHeartbeat() {
@@ -33483,6 +33484,12 @@ safe-buffer/index.js:
       }
       netBroadcast({ t: 'roster', players: netPub() });
       screenLobby();
+      return;
+    }
+    if (m.t === 'sync') {
+      netSend(conn, { t: 'st', round: S.round, idx: S.qIndex, turn: S.turn, q: S.q,
+        msLeft: Math.max(0, (S._qDeadline || 0) - Date.now()),
+        turnState: S.turnState || 'answering', players: netPub() });
       return;
     }
     if (m.t === 'a') {
@@ -33940,6 +33947,8 @@ safe-buffer/index.js:
     }
     if (m.t === 'cd') { countdown(function () { }, m.at || (Date.now() + 60)); return; }
     if (m.t === 'st') {
+      if (m.seq && S.lastSeq && m.seq <= S.lastSeq) return;
+      S.lastSeq = m.seq || S.lastSeq;
       var changed = (m.idx !== S.qIndex) || (m.turn !== S.turn) || !S.q || (m.q && S.q && m.q.prompt !== S.q.prompt);
       S.round = m.round; S.qIndex = m.idx; S.turn = m.turn; S.q = m.q;
       S.turnState = m.turnState || 'answering';
