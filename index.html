@@ -33338,7 +33338,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12281500';
+  var BUILD_ID = '12281506';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35527,11 +35527,29 @@ safe-buffer/index.js:
   }
 
   /* المطر: كل جهاز بيحرك بنفس الأماكن ونفس التوقيتات اللي جاية من الحاكم */
+  /* الكلمة الطويلة ما تطلعش برة الصندوق */
+  function clampChips(chips) {
+    var box = el('whSky');
+    if (!box || !chips || !chips.length) return;
+    var bw = box.clientWidth || 340;
+    var nodes = box.querySelectorAll('.wh-chip');
+    for (var i = 0; i < chips.length && i < nodes.length; i++) {
+      var w = nodes[i].offsetWidth || 90;
+      var half = (w / 2) + 5;
+      var px = ((chips[i].x || 50) / 100) * bw;
+      if (bw - half < half) { chips[i].x = 50; nodes[i].style.left = '50%'; continue; }
+      px = Math.max(half, Math.min(bw - half, px));
+      chips[i].x = Math.round((px / bw) * 1000) / 10;
+      nodes[i].style.left = chips[i].x + '%';
+    }
+  }
+
   function startRain() {
     clearInterval(S.rain);
     var st = S.st; if (!st || !st.q) return;
     var t0 = st.qStart || Date.now();
     var chips = st.q.chips || [];
+    clampChips(chips);
     S.rain = setInterval(function () {
       if (!S.st || S.st.phase !== 'play' || !S.st.q) { clearInterval(S.rain); return; }
       var el2 = (Date.now() - t0) / 1000;
