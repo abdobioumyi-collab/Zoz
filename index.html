@@ -33418,7 +33418,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282337';
+  var BUILD_ID = '12282338';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -36266,7 +36266,7 @@ safe-buffer/index.js:
     tg.addColorStop(0, '#FFFFFF'); tg.addColorStop(1, '#F7D98A');
     ctx.fillStyle = tg; ctx.font = '900 104px Cairo, Arial, sans-serif';
     ctx.fillText('صائد الكلمات', W / 2, 420);
-    var pw = 330, ph = 66, py = 480;
+    var pw = 330, ph = 66, py = 470;
     var pg = ctx.createLinearGradient(W / 2 - pw / 2, 0, W / 2 + pw / 2, 0);
     pg.addColorStop(0, '#C89329'); pg.addColorStop(0.5, '#F7D98A'); pg.addColorStop(1, '#C89329');
     ctx.fillStyle = pg;
@@ -36275,8 +36275,10 @@ safe-buffer/index.js:
     else { ctx.fillRect(W / 2 - pw / 2, py, pw, ph); }
     ctx.fillStyle = '#2A1B4A'; ctx.font = '900 30px Cairo, Arial, sans-serif';
     ctx.fillText('نتيجة المباراة', W / 2, py + 45);
+    ctx.fillStyle = 'rgba(255,255,255,.80)'; ctx.font = '800 34px Cairo, Arial, sans-serif';
+    ctx.fillText('كل واحد له سؤاله — ومحدش ياخد كلمة حد', W / 2, py + 152);
     /* منصة التتويج */
-    var base = 1250;
+    var base = 1240;
     var cols = [
       { i: 1, x: W / 2 + 300, h: 150, c1: '#E8EEF6', c2: '#B9C9DA', m: '2' },
       { i: 0, x: W / 2, h: 200, c1: '#F7D98A', c2: '#D9A62F', m: '1' },
@@ -36284,6 +36286,7 @@ safe-buffer/index.js:
     ];
     for (var c = 0; c < cols.length; c++) {
       var col = cols[c], p = ranked[col.i];
+      if (!p) continue;
       var bw = 250, top = base - col.h;
       var bgr = ctx.createLinearGradient(0, top, 0, base);
       bgr.addColorStop(0, col.c1); bgr.addColorStop(1, col.c2);
@@ -36293,7 +36296,6 @@ safe-buffer/index.js:
       else { ctx.fillRect(col.x - bw / 2, top, bw, col.h); }
       ctx.fillStyle = 'rgba(42,27,74,.55)'; ctx.font = '900 40px Cairo, Arial, sans-serif';
       ctx.fillText(col.m, col.x, base - 22);
-      if (!p) continue;
       ctx.fillStyle = '#FFFFFF'; ctx.font = '900 34px Cairo, Arial, sans-serif';
       var nm = String(p.name || '');
       ctx.fillText(nm.length > 11 ? nm.slice(0, 11) + '…' : nm, col.x, top - 92);
@@ -36306,16 +36308,23 @@ safe-buffer/index.js:
       var ini = String(p.name || '?').trim().split(/\s+/).map(function (w2) { return w2.charAt(0); }).join('').slice(0, 2).toUpperCase();
       ctx.fillText(ini, col.x, top - 141);
       if (col.i === 0) {   /* تاج */
+        var cy2 = top - 236;
         ctx.fillStyle = '#F7D98A';
         ctx.beginPath();
-        ctx.moveTo(col.x - 30, top - 212); ctx.lineTo(col.x - 12, top - 232);
-        ctx.lineTo(col.x, top - 214); ctx.lineTo(col.x + 12, top - 232);
-        ctx.lineTo(col.x + 30, top - 212); ctx.closePath(); ctx.fill();
+        ctx.moveTo(col.x - 34, cy2 + 26);
+        ctx.lineTo(col.x - 34, cy2 - 6);
+        ctx.lineTo(col.x - 16, cy2 + 10);
+        ctx.lineTo(col.x, cy2 - 16);
+        ctx.lineTo(col.x + 16, cy2 + 10);
+        ctx.lineTo(col.x + 34, cy2 - 6);
+        ctx.lineTo(col.x + 34, cy2 + 26);
+        ctx.closePath(); ctx.fill();
+        ctx.fillRect(col.x - 34, cy2 + 28, 68, 6);
       }
     }
     /* بطاقتي */
     if (me) {
-      var y = 1420;
+      var y = 1370;
       ctx.fillStyle = 'rgba(255,255,255,.10)';
       ctx.beginPath();
       if (ctx.roundRect) { ctx.roundRect(W / 2 - 360, y, 720, 190, 26); ctx.fill(); }
@@ -36328,9 +36337,9 @@ safe-buffer/index.js:
       ctx.fillText('لقطت ' + (me.caught || 0) + ' كلمة صح', W / 2, y + 160);
     }
     ctx.fillStyle = 'rgba(255,255,255,.62)'; ctx.font = '800 26px Cairo, Arial, sans-serif';
-    ctx.fillText('العب صائد الكلمات مع صحابك على منصة مس زينب', W / 2, 1720);
+    ctx.fillText('العب صائد الكلمات مع صحابك على منصة مس زينب', W / 2, 1680);
     ctx.fillStyle = '#F7D98A'; ctx.font = '900 30px Cairo, Arial, sans-serif';
-    ctx.fillText('zienabmohammed.vercel.app', W / 2, 1770);
+    ctx.fillText('zienabmohammed.vercel.app', W / 2, 1735);
   }
   function storyCanvas() { return el('whStory'); }
   function saveStory() {
@@ -36462,6 +36471,7 @@ safe-buffer/index.js:
     _debug: {
       S: S, hostStart: hostStart, judge: judge, pick: pick, endGame: endGame,
       ranked: function (r) { S.ranked = r; screenEnd(); },
+      story: function (cv, r) { if (r) S.ranked = r; drawHuntStory(cv); },
       get MY_ID() { return MY_ID; }, get root() { return root; }
     }
   };
