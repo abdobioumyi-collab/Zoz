@@ -32331,7 +32331,7 @@ safe-buffer/index.js:
       '<div class="wc-stat3">' +
         '<div><b>' + Q_PER_ROUND + '</b><span>أسئلة لكل لاعب</span></div>' +
         '<div><b>' + Q_SECONDS + 'ث</b><span>وقت السؤال</span></div>' +
-        '<div><b>' + fmt(BASE_POINTS + SPEED_POINTS) + '</b><span>أعلى نقطة للسؤال</span></div>' +
+        '<div><b>' + fmt(10) + '</b><span>نقطة لكل إجابة صح</span></div>' +
       '</div>' +
       '<div class="wc-fair" style="margin-top:14px"><span class="ic">' + ico('users') + '</span><p>' +
         'الأدوار بالتساوي: كل لاعب بياخد سؤال، بس <b>نفس نوع السؤال</b> و<b>نفس الوقت</b>. ' +
@@ -32800,7 +32800,7 @@ safe-buffer/index.js:
     p.total++;
     if (ok) {
       var frac = Math.max(0, Math.min(1, 1 - (Number(ms) || 0) / (Q_SECONDS * 1000)));
-      gained = BASE_POINTS + Math.round(SPEED_POINTS * (0.4 + 0.6 * frac));
+      gained = 10;   /* كل إجابة صح = ١٠ نقط بالظبط */
       p.score += gained; p.correct++;
       p.diff = Math.min(3, (p.diff || 1) + 1);
     } else {
@@ -33418,7 +33418,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282315';
+  var BUILD_ID = '12282322';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35053,7 +35053,7 @@ safe-buffer/index.js:
   /* الكلمة تقطع الصندوق في وقت السؤال نفسه */
   function fallFor(lvl) { return Math.max(4.5, qMsFor(lvl) / 1000 * 1.08); }
   var FALL_S = 8;                    // الكلمة بتقطع الصندوق في كام ثانية
-  var BASE = 100, BONUS = 50, PENALTY = 25;
+  var BASE = 10, BONUS = 0, PENALTY = 0;   /* كل إجابة صح = ١٠ نقط ثابتة */
 
   var HUNT_CSS = '' +
     '.wh-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px 6px}' +
@@ -35512,8 +35512,7 @@ safe-buffer/index.js:
     for (var j = 0; j < q.chips.length; j++) if (String(q.chips[j].t).toLowerCase() === String(word).toLowerCase()) chip = q.chips[j];
     if (!chip) return;                                   // الكلمة مش في الشبكة
     if (chip.ok) {
-      var left = Math.max(0, (S.st.qEndsAt || 0) - Date.now());
-      var gained = BASE + Math.round(BONUS * (left / Q_MS));
+      var gained = 10;   /* كل إجابة صح = ١٠ نقط بالظبط */
       p.score = (p.score || 0) + gained; p.caught = (p.caught || 0) + 1;
       S.st.taken = { word: chip.t, pid: pid, name: p.name };
       /* إجابتين صح ورا بعض = درجة أصعب، والغلط ينزّل درجة */
@@ -35846,7 +35845,6 @@ safe-buffer/index.js:
       '<div class="wc-fair"><span class="ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></svg></span><p>كل لاعب عنده <b>سؤاله هو</b> — والباقي بيشوفوا سؤاله بس ومش قادرين يجاوبوا عليه. ' +
         'مفيش سباق ومحدش بياخد كلمة حد، وكل واحد بيمشي في أسئلته لوحده.</p></div>' +
       '<div style="height:14px"></div>' +
-      '<button class="wc-btn" data-act="cert" style="margin-bottom:10px">🎓 شهادتي</button>' +
       (isHostRole
         ? (list.length >= 2
             ? '<button class="wc-btn" data-act="start">ابدأ الجولة · ' + list.length + ' لاعبين</button>'
@@ -36060,7 +36058,7 @@ safe-buffer/index.js:
       var p = ranked[idx];
       if (!p) return;
       pod += '<div class="wc-pod ' + cls[i] + '">' +
-        '<div class="av">' + (idx === 0 && !tieTop ? '<span class="crown"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 8l4 3 5-6 5 6 4-3-2 11H5L3 8z"/></svg></span>' : '') +
+        '<div class="av">' + (idx === 0 ? '<span class="crown"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 8l4 3 5-6 5 6 4-3-2 11H5L3 8z"/></svg></span>' : '') +
         esc(initials(p.name) || '?') + '</div>' +
         '<div class="nm">' + esc(p.name) + '</div>' +
         '<div class="pt">' + fmt(p.score) + '</div>' +
@@ -36085,11 +36083,7 @@ safe-buffer/index.js:
         '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#5B447F;margin-top:8px">' +
           '<span>نقطك</span><span style="color:#7C4DFF">' + fmt((me && me.score) || 0) + '</span></div>' +
       '</div>' +
-      '<div style="height:14px"></div>' +
-      '<button class="wc-btn" data-act="cert" style="margin-bottom:10px">🎓 شهادتي</button>' +
-      (isHostRole
-        ? '<button class="wc-btn" data-act="start">العب تاني</button>'
-        : '<div class="wc-btn" style="opacity:.6;pointer-events:none">استنى صاحب الغرفة يبدأ جولة جديدة</div>'), true);
+      (isHostRole ? '<div style="height:14px"></div><button class="wc-btn" data-act="start">العب تاني</button>' : ''), true);
   }
 
   function linkCode() {
