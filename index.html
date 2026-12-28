@@ -33301,7 +33301,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12280655';
+  var BUILD_ID = '12280700';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35071,6 +35071,7 @@ safe-buffer/index.js:
     S.st.players = roster();
     S.st.serverNow = Date.now();
     pub({ t: 'st', st: S.st });
+    if (S.st.phase === 'play' && el('whGrid')) renderPlay();
   }
 
   function hostStart() {
@@ -35150,7 +35151,10 @@ safe-buffer/index.js:
       });
       startTtl(); screenLobby(); return;
     }
-    if (m.t === 'st' && m.st) { S.st = m.st; adoptPlayers(); renderPlay(); return; }
+    if (m.t === 'st' && m.st) {
+      if (m.st.phase === 'end' || (S.st && S.st.phase === 'end')) { S.st = m.st; adoptPlayers(); return; }
+      S.st = m.st; adoptPlayers(); renderPlay(); return;
+    }
     if (m.t === 'hit') {
       adoptPlayers();
       if (m.ok && m.pid === MY_ID) toast('+' + m.gained + ' نقطة 🎯');
