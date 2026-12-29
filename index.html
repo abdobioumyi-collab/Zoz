@@ -32894,7 +32894,7 @@ safe-buffer/index.js:
     var done = false;
     function fin(row) { if (done) return; done = true; if (cb) { try { cb(row); } catch (e) { } } }
     try {
-      if (typeof _supabase === 'undefined' || typeof myStudent === 'undefined' || !myStudent || !myStudent.phone) return fin(null);
+      if (typeof _supabase === 'undefined' || typeof myStudent === 'undefined' || !myStudent || !myStudent.phone) return fin('guest');
       if (myStudent.status && myStudent.status !== 'active') return fin(null);
       var unit = (window.currentUnit && window.currentUnit.id) || null;
       var title = (window.currentUnit && window.currentUnit.title) || '';
@@ -32926,7 +32926,7 @@ safe-buffer/index.js:
   function fillPtsLine(id, row) {
     var box = el(id); if (!box) return;
     if (row === undefined) return;
-    if (row === null) { box.innerHTML = '⚠️ النقط مش اتسجلت دلوقتي — جرّب جولة تانية'; return; }
+    if (row === 'guest' || row === null) { box.style.display = 'none'; return; }
     var g = row.points_gained || 0;
     if (g > 0) box.innerHTML = '⭐ <b>+' + g + ' نقطة</b> اتضافت لتقدمك · إجمالي نقاطك <b>' + (row.points_total || 0) + '</b>';
     else box.innerHTML = '🎯 نقاط الوحدة دي اتحسبت قبل كده — <b>أعلى نتيجة بس</b> هي اللي بتتحسب';
@@ -33473,7 +33473,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12292107';
+  var BUILD_ID = '12292113';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35744,7 +35744,7 @@ safe-buffer/index.js:
     var done = false;
     function fin(row) { if (done) return; done = true; if (cb) { try { cb(row); } catch (e) { } } }
     try {
-      if (typeof _supabase === 'undefined' || typeof myStudent === 'undefined' || !myStudent || !myStudent.phone) return fin(null);
+      if (typeof _supabase === 'undefined' || typeof myStudent === 'undefined' || !myStudent || !myStudent.phone) return fin('guest');
       if (myStudent.status && myStudent.status !== 'active') return fin(null);
       var unit = (window.currentUnit && window.currentUnit.id) || null;
       var title = (window.currentUnit && window.currentUnit.title) || '';
@@ -35776,7 +35776,7 @@ safe-buffer/index.js:
   function fillPtsLine(id, row) {
     var box = el(id); if (!box) return;
     if (row === undefined) return;
-    if (row === null) { box.innerHTML = '⚠️ النقط مش اتسجلت دلوقتي — جرّب جولة تانية'; return; }
+    if (row === 'guest' || row === null) { box.style.display = 'none'; return; }
     var g = row.points_gained || 0;
     if (g > 0) box.innerHTML = '⭐ <b>+' + g + ' نقطة</b> اتضافت لتقدمك · إجمالي نقاطك <b>' + (row.points_total || 0) + '</b>';
     else box.innerHTML = '🎯 نقاط الوحدة دي اتحسبت قبل كده — <b>أعلى نتيجة بس</b> هي اللي بتتحسب';
