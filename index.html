@@ -32886,6 +32886,52 @@ safe-buffer/index.js:
   }
 
   /* ---------- 8) RESULT ---------- */
+
+  /* ---------- نقاط المنصة: نفس دالة السيرفر بتاعة لعبة المنصة ---------- */
+  /* record_word_game هي اللي بتضيف النقط لسجل الطالب (نفس اللي بتظهر في «تقدمي»)،
+     والقاعدة: أعلى نتيجة لكل وحدة هي اللي بتتحسب، والفرق بس هو اللي بيتضاف. */
+  function saveMyPoints(correct, total, cb) {
+    var done = false;
+    function fin(row) { if (done) return; done = true; if (cb) { try { cb(row); } catch (e) { } } }
+    try {
+      if (typeof _supabase === 'undefined' || typeof myStudent === 'undefined' || !myStudent || !myStudent.phone) return fin(null);
+      if (myStudent.status && myStudent.status !== 'active') return fin(null);
+      var unit = (window.currentUnit && window.currentUnit.id) || null;
+      var title = (window.currentUnit && window.currentUnit.title) || '';
+      var pct = total ? Math.round((correct || 0) * 100 / total) : 0;
+      _supabase.rpc('record_word_game', {
+        p_phone: myStudent.phone, p_unit_id: unit,
+        p_correct: correct || 0, p_total: total || 0, p_day_key: ''
+      }).then(function (r) {
+        try {
+          if (typeof logEvent === 'function') logEvent('game_round', {
+            unit_id: unit, unit_title: title, stage_key: (typeof currentStage !== 'undefined' ? currentStage : ''),
+            correct: correct || 0, total: total || 0, pct: pct, passed: pct >= 80
+          });
+        } catch (e) { }
+        var row = r && r.data && r.data[0] ? r.data[0] : null;
+        try {
+          if (row && row.points_gained > 0 && typeof logEvent === 'function')
+            logEvent('points_gain', { source: 'game', gained: row.points_gained, total: row.points_total, unit_title: title });
+        } catch (e) { }
+        try { if (typeof mzPointsRefresh === 'function') mzPointsRefresh(); } catch (e) { }
+        fin(row);
+      }).catch(function () { fin(null); });
+      setTimeout(function () { fin(null); }, 9000);
+    } catch (e) { fin(null); }
+  }
+  function ptsLineHTML(id) {
+    return '<div class="wc-sub" id="' + id + '" style="margin-top:8px">⏳ بنسجّل نقطك…</div>';
+  }
+  function fillPtsLine(id, row) {
+    var box = el(id); if (!box) return;
+    if (row === undefined) return;
+    if (row === null) { box.innerHTML = '⚠️ النقط مش اتسجلت دلوقتي — جرّب جولة تانية'; return; }
+    var g = row.points_gained || 0;
+    if (g > 0) box.innerHTML = '⭐ <b>+' + g + ' نقطة</b> اتضافت لتقدمك · إجمالي نقاطك <b>' + (row.points_total || 0) + '</b>';
+    else box.innerHTML = '🎯 نقاط الوحدة دي اتحسبت قبل كده — <b>أعلى نتيجة بس</b> هي اللي بتتحسب';
+  }
+
   function finishGame() {
     S.finished = true;
     S.ranked = S.players.slice().sort(function (a, b) { return b.score - a.score || b.correct - a.correct; });
@@ -32900,6 +32946,13 @@ safe-buffer/index.js:
       }) });
     }
     screenResult();
+    /* نقط المنصة: بتتضاف لسجل الطالب (نفس نقاط «تقدمي») */
+    var meRow = S.ranked.filter(function (p) { return p.isMe; })[0];
+    S.ptsRow = undefined;
+    saveMyPoints(meRow ? meRow.correct : 0, meRow ? meRow.total : 0, function (row) {
+      S.ptsRow = row;
+      try { fillPtsLine('wcPts', row); } catch (e) { }
+    });
   }
 
   function podiumHTML() {
@@ -32949,6 +33002,8 @@ safe-buffer/index.js:
 
       '</div>' +
       '<div style="height:14px"></div>' +
+      ptsLineHTML('wcPts') +
+      '<div style="height:10px"></div>' +
       '<button class="wc-btn" data-act="story">' + ico('camera') + ' اعمل صورة الستوري</button>' +
       '<div style="height:9px"></div>' +
       (canCert(me) ? '<button class="wc-btn teal" data-act="cert">' + ico('medal') + ' شهادة التقدير</button>'
@@ -33418,7 +33473,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12282358';
+  var BUILD_ID = '12292107';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35681,6 +35736,52 @@ safe-buffer/index.js:
   }
 
 
+
+  /* ---------- نقاط المنصة: نفس دالة السيرفر بتاعة لعبة المنصة ---------- */
+  /* record_word_game هي اللي بتضيف النقط لسجل الطالب (نفس اللي بتظهر في «تقدمي»)،
+     والقاعدة: أعلى نتيجة لكل وحدة هي اللي بتتحسب، والفرق بس هو اللي بيتضاف. */
+  function saveMyPoints(correct, total, cb) {
+    var done = false;
+    function fin(row) { if (done) return; done = true; if (cb) { try { cb(row); } catch (e) { } } }
+    try {
+      if (typeof _supabase === 'undefined' || typeof myStudent === 'undefined' || !myStudent || !myStudent.phone) return fin(null);
+      if (myStudent.status && myStudent.status !== 'active') return fin(null);
+      var unit = (window.currentUnit && window.currentUnit.id) || null;
+      var title = (window.currentUnit && window.currentUnit.title) || '';
+      var pct = total ? Math.round((correct || 0) * 100 / total) : 0;
+      _supabase.rpc('record_word_game', {
+        p_phone: myStudent.phone, p_unit_id: unit,
+        p_correct: correct || 0, p_total: total || 0, p_day_key: ''
+      }).then(function (r) {
+        try {
+          if (typeof logEvent === 'function') logEvent('game_round', {
+            unit_id: unit, unit_title: title, stage_key: (typeof currentStage !== 'undefined' ? currentStage : ''),
+            correct: correct || 0, total: total || 0, pct: pct, passed: pct >= 80
+          });
+        } catch (e) { }
+        var row = r && r.data && r.data[0] ? r.data[0] : null;
+        try {
+          if (row && row.points_gained > 0 && typeof logEvent === 'function')
+            logEvent('points_gain', { source: 'game', gained: row.points_gained, total: row.points_total, unit_title: title });
+        } catch (e) { }
+        try { if (typeof mzPointsRefresh === 'function') mzPointsRefresh(); } catch (e) { }
+        fin(row);
+      }).catch(function () { fin(null); });
+      setTimeout(function () { fin(null); }, 9000);
+    } catch (e) { fin(null); }
+  }
+  function ptsLineHTML(id) {
+    return '<div class="wc-sub" id="' + id + '" style="margin-top:8px">⏳ بنسجّل نقطك…</div>';
+  }
+  function fillPtsLine(id, row) {
+    var box = el(id); if (!box) return;
+    if (row === undefined) return;
+    if (row === null) { box.innerHTML = '⚠️ النقط مش اتسجلت دلوقتي — جرّب جولة تانية'; return; }
+    var g = row.points_gained || 0;
+    if (g > 0) box.innerHTML = '⭐ <b>+' + g + ' نقطة</b> اتضافت لتقدمك · إجمالي نقاطك <b>' + (row.points_total || 0) + '</b>';
+    else box.innerHTML = '🎯 نقاط الوحدة دي اتحسبت قبل كده — <b>أعلى نتيجة بس</b> هي اللي بتتحسب';
+  }
+
   function endGame() {
     if (!S.st) return;
     /* تعادل في القمة = جولة فاصلة قصيرة بدل شاشة النتيجة */
@@ -35699,6 +35800,13 @@ safe-buffer/index.js:
       .map(function (p) { return { id: p.id, name: p.name, score: p.score || 0, caught: p.caught || 0, isMe: p.id === MY_ID }; });
     S.ranked = ranked;
     pub({ t: 'end', ranked: ranked });
+    /* نقط المنصة للطالب اللي على الجهاز ده */
+    var meRow = ranked.filter(function (p) { return p.isMe; })[0];
+    S.ptsRow = undefined;
+    saveMyPoints(meRow ? meRow.caught : 0, S.st.total || 0, function (row) {
+      S.ptsRow = row;
+      try { fillPtsLine('whPts', row); } catch (e) { }
+    });
     hostState();
     screenEnd();
   }
@@ -36229,6 +36337,8 @@ safe-buffer/index.js:
       '</div>' +
       '<div style="height:14px"></div>' +
       (iWon ? '<button class="wc-btn teal" data-act="cert">شهادتي</button><div style="height:10px"></div>' : '') +
+      ptsLineHTML('whPts') +
+      '<div style="height:10px"></div>' +
       '<button class="wc-btn" data-act="story">انشر الستوري</button>' +
       (isHostRole ? '<div style="height:10px"></div><button class="wc-btn ghost" data-act="start">العب تاني</button>' : ''), true);
   }
