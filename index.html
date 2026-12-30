@@ -10236,7 +10236,12 @@ async function renderAppStats(days){
   const bar = (label, n, max, extra, color) => `<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:.82rem;font-weight:800"><span>${label}</span><span style="color:var(--ink-soft)">${n}${extra ? ' • ' + extra : ''}</span></div><div style="height:9px;border-radius:6px;background:var(--line);overflow:hidden"><div style="height:100%;width:${Math.max(3, n/max*100)}%;background:${color||'linear-gradient(90deg,var(--teal),var(--primary))'};border-radius:6px"></div></div></div>`;
   const topUnits = Object.entries(unitAct).sort((a,b) => b[1]-a[1]).slice(0,6);
   const topPeople = Object.entries(people).sort((a,b) => b[1]-a[1]).slice(0,8);
-  const bestKey = {}; rounds.forEach(r => { const k = r.phone + '|' + r.unit_id; if(!bestKey[k] || r.pct > bestKey[k].pct) bestKey[k] = r; });
+  /* الجولات مقسومة على اللعبة: الأحداث القديمة (من غير علامة game) هي صائد الكلمات المدمجة،
+     والأحداث اللي عليها game='challenge' هي تحدي الكلمات. */
+  const huntRounds = rounds.filter(r => (r.game || '') !== 'challenge');
+  const wcRounds = rounds.filter(r => r.game === 'challenge');
+  const bestOf = arr => { const o = {}; arr.forEach(r => { const k = r.phone + '|' + r.unit_id; if(!o[k] || r.pct > o[k].pct) o[k] = r; }); return o; };
+  const bestKey = bestOf(huntRounds), wcBestKey = bestOf(wcRounds);
   const hMax = Math.max(1, ...hours);
   const fmt = d => new Date(d).toLocaleString('ar-EG', { dateStyle:'short', timeStyle:'short' });
   box.innerHTML = `
@@ -10260,7 +10265,13 @@ async function renderAppStats(days){
       <tr style="color:var(--ink-soft)"><th>الطالب</th><th>الوحدة</th><th>النتيجة</th><th>النسبة</th><th>حفظ؟</th><th>آخر لعب</th></tr>
       ${Object.values(bestKey).sort((a,b) => b.pct - a.pct).slice(0,60).map(r => `<tr style="border-top:1px solid var(--line)"><td>${E(nameOf[r.phone]||r.phone)}</td><td>${E(r.unit_title || unitOf[r.unit_id] || '')}</td><td>${r.correct}/${r.total}</td><td><b>${r.pct}%</b></td><td>${r.passed ? '✅ حافظ' : '⏳'}</td><td>${fmt(r.at)}</td></tr>`).join('') || '<tr><td colspan="6" class="field-hint">لسه محدش لعب</td></tr>'}
     </table></div>
-    <div class="field-hint" style="margin-top:6px">✅ = وصل ${WM_PASS}% أو أكتر واستحق شهادة حفظ الكلمات. إجمالي الجولات ${rounds.length} — نجح فيها ${passed}.</div>
+    <div class="field-hint" style="margin-top:6px">✅ = وصل ${WM_PASS}% أو أكتر واستحق شهادة حفظ الكلمات. إجمالي الجولات ${huntRounds.length} — نجح فيها ${passed}.</div>
+    ${H('🎮 تحدي الكلمات — أعلى نتيجة لكل طالب في كل وحدة')}
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.8rem;text-align:right">
+      <tr style="color:var(--ink-soft)"><th>الطالب</th><th>الوحدة</th><th>النتيجة</th><th>النسبة</th><th>حفظ؟</th><th>آخر لعب</th></tr>
+      ${Object.values(wcBestKey).sort((a,b) => b.pct - a.pct).slice(0,60).map(r => `<tr style="border-top:1px solid var(--line)"><td>${E(nameOf[r.phone]||r.phone)}</td><td>${E(r.unit_title || unitOf[r.unit_id] || '')}</td><td>${r.correct}/${r.total}</td><td><b>${r.pct}%</b></td><td>—</td><td>${fmt(r.at)}</td></tr>`).join('') || '<tr><td colspan="6" class="field-hint">لسه محدش لعب</td></tr>'}
+    </table></div>
+    <div class="field-hint" style="margin-top:6px">إجمالي جولات تحدي الكلمات ${wcRounds.length}.</div>
     ${H('🎓 شهادات حفظ الكلمات')}
     ${certs.length ? certs.slice(0,30).map(c => `<div class="hx-cert"><i class="fa-solid fa-medal"></i><div><b>${E(c.student_name || nameOf[c.student_phone] || '')}</b><small>${fmt(c.created_at)} • ${E(c.cert_id)}</small></div></div>`).join('') : '<div class="field-hint">لسه مفيش شهادات</div>'}
     ${H('🕒 أكتر ساعات في اليوم فيها دخول')}
@@ -32905,6 +32916,7 @@ safe-buffer/index.js:
       }).then(function (r) {
         try {
           if (typeof logEvent === 'function') logEvent('game_round', {
+            game: 'challenge',
             unit_id: unit, unit_title: title, stage_key: (typeof currentStage !== 'undefined' ? currentStage : ''),
             correct: correct || 0, total: total || 0, pct: pct, passed: pct >= 80
           });
@@ -33473,7 +33485,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12292113';
+  var BUILD_ID = '12301653';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35755,6 +35767,7 @@ safe-buffer/index.js:
       }).then(function (r) {
         try {
           if (typeof logEvent === 'function') logEvent('game_round', {
+            game: 'hunt',
             unit_id: unit, unit_title: title, stage_key: (typeof currentStage !== 'undefined' ? currentStage : ''),
             correct: correct || 0, total: total || 0, pct: pct, passed: pct >= 80
           });
