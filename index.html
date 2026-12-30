@@ -29132,11 +29132,9 @@ function vwmInit(root){
         + '<p class="mz-sg-p">إيه اللي عايز تقوله لنا؟</p>'
         + '<button type="button" class="mz-sg-opt" data-k="idea"><span class="mz-sg-oi" style="background:linear-gradient(135deg,var(--gold,#D3A94E),var(--gold-deep,#A67F2E))">💡</span><span><b>اقتراح لتطوير البرنامج</b><small>فكرة أو ميزة نفسك تتضاف</small></span></button>'
         + '<button type="button" class="mz-sg-opt" data-k="problem"><span class="mz-sg-oi" style="background:linear-gradient(135deg,#e0685f,#c2577a)">🛠️</span><span><b>واجهتني مشكلة في البرنامج</b><small>قولنا إيه اللي حصل وهنصلّحه</small></span></button>'
-        + '<button type="button" class="mz-sg-x" id="mzSgMine" style="margin-top:6px">💬 محادثاتي</button>'
         + '<button type="button" class="mz-sg-x" id="mzSgX">إلغاء</button>';
       box.querySelectorAll('.mz-sg-opt').forEach(function(bt){ bt.onclick = function(){ renderForm(bt.getAttribute('data-k')); }; });
       $('mzSgX').onclick = close;
-      $('mzSgMine').onclick = function(){ renderMine(); };
     }
 
     /* الخطوة 2: يكتب */
@@ -31940,6 +31938,8 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
     };
   }
   window.mzFbOpenThread=async function(fid, role, opts){
+    /* محادثة الشكوى للإدارة بس — الطالب مبقاش يشوف أي محادثة */
+    if(role !== 'admin' && !document.documentElement.classList.contains('mz-adm')) return;
     opts=opts||{};
     var ov=document.getElementById('mzFbThreadOv');
     if(!ov){
@@ -34005,7 +34005,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12302346';
+  var BUILD_ID = '12302352';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
