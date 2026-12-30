@@ -21173,7 +21173,11 @@ let gchatNoMoreOlder = false;
 let gchatPendingImageBlob = null;
 let gchatSending = false;
 
+/* شات الصف الجماعي اتشال من ناحية الطالب — التواصل بقى من «الاقتراحات والمشكلات» فقط.
+   الإدارة لسه بتشوف الشات القديم من لوحتها. عشان ترجّعه: خلي MZ_STUDENT_CHAT_OFF = false. */
+const MZ_STUDENT_CHAT_OFF = true;
 function gchatStudentActive(){
+  if(MZ_STUDENT_CHAT_OFF) return false;
   return !!(myStudent && myStudent.phone && myStudent.status === 'active' && myStudent.stage_key && !isAdminUnlocked);
 }
 
@@ -21887,7 +21891,7 @@ async function gchatDeleteMessage(id){
   }catch(e){ console.error(e); showToast('❌ حصلت مشكلة أثناء الحذف'); }
 }
 
-setInterval(gchatTick, 1500);
+if(!MZ_STUDENT_CHAT_OFF) setInterval(gchatTick, 1500);
 
 /* ============================================================
    🎤 رسالة صوتية — لحد دقيقتين، أيفون + أندرويد، بتتبعت مباشرة من غير فحص.
@@ -22137,7 +22141,7 @@ document.addEventListener('click', e => {
 
 /* شبكة أمان: لو حدث الحذف ماوصلش بالـ realtime، بنقارن الرسايل كل 4 ثواني
    والنافذة مفتوحة ونشيل أي رسالة اتحذفت (أو اتخفت) من عند الطالب. */
-setInterval(async () => {
+if(!MZ_STUDENT_CHAT_OFF) setInterval(async () => {
   try{
     if(!gchatPanelIsOpen) return;
     let data = null;
@@ -31872,6 +31876,8 @@ html[dir="ltr"] .mzst-bars i.on::after{transform-origin:left}
 
 <style id="mz-perf2">
 /* ⚡ performance layer — same look, none of the hidden cost */
+/* شات الصف الجماعي متشال من ناحية الطالب (فقاعته وسطر القائمة) — الإدارة زي ما هي */
+html:not(.mz-adm) #gchatFab, html:not(.mz-adm) #qmChatRow{display:none!important;}
 .word-card{animation:none!important;transform:none!important;}
 .unit-card{content-visibility:auto;contain-intrinsic-size:auto 120px;}
 .paragraph-card{content-visibility:auto;contain-intrinsic-size:auto 150px;}
@@ -33999,7 +34005,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12302329';
+  var BUILD_ID = '12302346';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
