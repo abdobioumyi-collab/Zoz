@@ -9175,9 +9175,18 @@ function startStatusPolling(){
   if(statusPollTimer) clearInterval(statusPollTimer);
   const phone = localStorage.getItem('mz_student_phone');
   if(!phone) return;
-  // Fast fallback check (in addition to realtime) so a kick/delete is
-  // caught within seconds even if Realtime replication isn't configured.
-  statusPollTimer = setInterval(() => { if(!document.hidden) refreshStudentStatus(phone); }, 8000);
+  // Fallback check (in addition to realtime) so a kick/delete is caught even
+  // if Realtime replication isn't configured. Slowed to once a minute to cut
+  // request volume, plus an instant check whenever the student returns to the tab.
+  statusPollTimer = setInterval(() => { if(!document.hidden) refreshStudentStatus(phone); }, 60000);
+  if(!window.__mzStatusVis){
+    window.__mzStatusVis = true;
+    document.addEventListener('visibilitychange', () => {
+      if(document.hidden) return;
+      const p = localStorage.getItem('mz_student_phone');
+      if(p) refreshStudentStatus(p);
+    });
+  }
 }
 
 async function manualRefreshStatus(){
@@ -33990,7 +33999,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12302326';
+  var BUILD_ID = '12302329';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
