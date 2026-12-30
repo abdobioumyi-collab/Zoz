@@ -10214,7 +10214,7 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
   function onMsg(p){
     if(!p||!p.code) return;
     if(p.t==='room'){
-      rooms[p.code]={code:p.code, game:p.game||'hunt', players:p.players||[], ask:p.ask||'', prompt:p.prompt||'', total:p.total||0, idx:p.idx||0, ts:Date.now()};
+      rooms[p.code]={code:p.code, game:p.game||'hunt', players:p.players||[], ask:p.ask||'', prompt:p.prompt||'', options:p.options||[], phase:p.phase||'play', winner:p.winner||'', total:p.total||0, idx:p.idx||0, ts:Date.now()};
       render();
     } else if(p.t==='watch'){
       (watch[p.code]=watch[p.code]||{})[p.id||'x']=Date.now(); render();
@@ -10303,27 +10303,35 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
     var r=rooms[viewing]||null;
     if(!r){ box.innerHTML='<div style="color:#fff;padding:40px 20px;text-align:center;font-weight:900">الغرفة قفلت خلاص</div>'; return; }
     var pl=(r.players||[]).slice().sort(function(a,b){ return (b.score||0)-(a.score||0); });
+    var watchers=Object.keys(watch[r.code]||{}).length;
+    var opts=(r.options||[]);
     box.innerHTML =
-      '<div style="padding:18px 16px 40px;max-width:520px;margin:0 auto;color:#fff">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">' +
-          '<div style="font-weight:900;font-size:1rem">🔴 مباشر · ' + esc2(GAME[r.game]||r.game) + '</div>' +
-          '<button id="mzLiveClose" style="background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:12px;padding:8px 14px;font-weight:900;font-family:inherit">إغلاق ✕</button>' +
+      '<div style="padding:14px 14px 40px;max-width:520px;margin:0 auto;color:#fff">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+          '<div style="font-weight:900;font-size:.95rem">🔴 مباشر · ' + esc2(GAME[r.game]||r.game) + '</div>' +
+          '<div style="display:flex;gap:8px;align-items:center">' +
+            '<span style="background:rgba(229,57,53,.18);border:1px solid rgba(229,57,53,.5);color:#FFB4AE;border-radius:999px;padding:4px 10px;font-size:.72rem;font-weight:900">👀 ' + watchers + ' بيتفرجوا</span>' +
+            '<button id="mzLiveClose" style="background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:12px;padding:7px 12px;font-weight:900;font-family:inherit">✕</button>' +
+          '</div>' +
         '</div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;font-size:.78rem">' +
-          '<span style="background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px">الغرفة <b dir="ltr">' + esc2(r.code) + '</b></span>' +
-          '<span style="background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px">' + ((r.players&&r.players.length)||0) + ' لاعب</span>' +
-          '<span style="background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px">👀 ' + (Object.keys(watch[r.code]||{}).length) + ' بيشاهدوا</span>' +
-          (r.total? '<span style="background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px">سؤال ' + esc2(r.idx||1) + ' من ' + esc2(r.total) + '</span>':'') +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;font-size:.72rem;opacity:.9">' +
+          '<span style="background:rgba(255,255,255,.12);border-radius:999px;padding:5px 10px">الغرفة <b dir="ltr">' + esc2(r.code) + '</b></span>' +
+          '<span style="background:rgba(255,255,255,.12);border-radius:999px;padding:5px 10px">' + ((r.players&&r.players.length)||0) + ' لاعب</span>' +
+          (r.total? '<span style="background:rgba(255,255,255,.12);border-radius:999px;padding:5px 10px">سؤال ' + esc2(r.idx||1) + ' من ' + esc2(r.total) + '</span>':'') +
         '</div>' +
-        '<div style="background:linear-gradient(160deg,#12304a,#0a2033);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;margin-bottom:16px">' +
-          '<div style="font-size:.78rem;opacity:.75;margin-bottom:6px">' + esc2(r.ask||'السؤال الحالي') + '</div>' +
-          '<div style="font-size:1.5rem;font-weight:900;line-height:1.5">' + esc2(r.prompt||'…') + '</div>' +
-          '<div style="font-size:.72rem;opacity:.6;margin-top:10px">الإجابات مخفية — المتفرج بيتفرج بس</div>' +
+        '<div style="background:linear-gradient(160deg,#12304a,#0a2033);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:16px;margin-bottom:14px">' +
+          '<div style="font-size:.76rem;opacity:.75;margin-bottom:6px">' + esc2(r.ask||'السؤال الحالي') + '</div>' +
+          '<div style="font-size:1.4rem;font-weight:900;line-height:1.5;margin-bottom:12px">' + esc2(r.prompt||'…') + '</div>' +
+          (opts.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap">' + opts.map(function(o){
+            return '<span style="background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:9px 14px;font-weight:800;font-size:.95rem">' + esc2(o) + '</span>';
+          }).join('') + '</div>' : '') +
+          '<div style="font-size:.7rem;opacity:.6;margin-top:12px">' + (r.phase==='end' ? 'الجولة خلصت' : 'المتفرج بيتفرج بس — مش بيقدر يجاوب') + '</div>' +
         '</div>' +
+        (r.phase==='end' && r.winner ? '<div style="background:rgba(255,214,102,.12);border:1px solid rgba(255,214,102,.45);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-weight:900;color:#FFD666">🏆 الفائز: ' + esc2(r.winner) + '</div>' : '') +
         '<div style="font-weight:900;margin-bottom:8px">اللاعبين</div>' +
         (pl.length? pl.map(function(p,i){
           return '<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 14px;margin-bottom:8px">' +
-            '<span style="font-weight:800">' + (i===0?'👑 ':'') + esc2(p.name) + '</span><b>' + (p.score||0) + '</b></div>';
+            '<span style="font-weight:800">' + (i===0&&r.phase==='end'?'👑 ':'') + esc2(p.name) + '</span><b>' + (p.score||0) + '</b></div>';
         }).join('') : '<div style="opacity:.7">لسه مفيش لاعبين</div>') +
       '</div>';
     var c=document.getElementById('mzLiveClose'); if(c) c.onclick=function(){ closeView(); };
@@ -10332,7 +10340,7 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
     if(!o||!o.code) return;
     ensure();
     hostInfo={ t:'room', code:String(o.code).toUpperCase(), game:o.game||'hunt', players:o.players||[], ask:o.ask||'',
-               prompt:o.prompt||'', total:o.total||0, idx:o.idx||0 };
+               prompt:o.prompt||'', options:o.options||[], phase:o.phase||'play', winner:o.winner||'', total:o.total||0, idx:o.idx||0 };
     rooms[hostInfo.code]=Object.assign({},hostInfo,{ts:Date.now()});
     send(hostInfo); render();
   };
@@ -34593,6 +34601,9 @@ safe-buffer/index.js:
         players: (S.players || []).map(function (p) { return { name: p.name, score: p.score || 0 }; }),
         ask: q.ask || '',
         prompt: q.prompt || (q.word && q.word.w) || '',
+        options: (q.options || []).map(function (o) { return String(o.text); }),
+        phase: S.finished ? 'end' : 'play',
+        winner: (S.ranked && S.ranked[0] && S.ranked[0].name) || '',
         total: ROUNDS.length || 0, idx: (S.round || 0) + 1
       });
     } catch (e) { }
@@ -36865,7 +36876,7 @@ safe-buffer/index.js:
   setInterval(function () {
     try {
       var net = S.net || null;
-      var on = !!(net && net.role === 'host' && S.st && S.st.phase === 'play');
+      var on = !!(net && net.role === 'host' && S.st && (S.st.phase === 'play' || S.st.phase === 'end'));
       if (!on) { if (window.mzLiveStop) window.mzLiveStop('hunt'); return; }
       var q = S.st.q || {};
       if (window.mzLiveStart) window.mzLiveStart({
@@ -36873,6 +36884,9 @@ safe-buffer/index.js:
         players: (S.players || []).map(function (p) { return { name: p.name, score: p.score || 0 }; }),
         ask: 'اختار الكلمة الإنجليزي اللي معناها',
         prompt: q.ar || '',
+        options: (q.chips || []).map(function (c) { return String(c.t); }),
+        phase: S.st.phase || 'play',
+        winner: (S.ranked && S.ranked[0] && S.ranked[0].name) || '',
         total: S.st.total || 0, idx: (S.st.idx || 0) + 1
       });
     } catch (e) { }
