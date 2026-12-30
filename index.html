@@ -10242,6 +10242,19 @@ async function renderAppStats(days){
   const wcRounds = rounds.filter(r => r.game === 'challenge');
   const bestOf = arr => { const o = {}; arr.forEach(r => { const k = r.phone + '|' + r.unit_id; if(!o[k] || r.pct > o[k].pct) o[k] = r; }); return o; };
   const bestKey = bestOf(huntRounds), wcBestKey = bestOf(wcRounds);
+  /* الجولات الجماعية: الغرف اللي اتلعبت فعلاً (كود الغرفة + صاحب/لاعب + عدد اللاعبين) */
+  const roomRounds = rounds.filter(r => r.room_code);
+  const roomMap = {};
+  roomRounds.forEach(r => {
+    const g = (r.game === 'challenge') ? 'challenge' : 'hunt';
+    const k = g + '|' + r.room_code;
+    const o = roomMap[k] || (roomMap[k] = { code: r.room_code, game: g, players: 0, ph: new Set(), n: 0, last: r.at });
+    o.players = Math.max(o.players, r.players || 0); o.ph.add(r.phone); o.n++;
+    if (String(r.at) > String(o.last)) o.last = r.at;
+  });
+  const roomList = Object.values(roomMap).sort((a, b) => String(b.last).localeCompare(String(a.last)));
+  const grpN = g => roomRounds.filter(r => ((r.game === 'challenge') ? 'challenge' : 'hunt') === g).length;
+  const soloN = g => rounds.filter(r => ((r.game === 'challenge') ? 'challenge' : 'hunt') === g && !r.room_code).length;
   const hMax = Math.max(1, ...hours);
   const fmt = d => new Date(d).toLocaleString('ar-EG', { dateStyle:'short', timeStyle:'short' });
   box.innerHTML = `
@@ -10272,6 +10285,13 @@ async function renderAppStats(days){
       ${Object.values(wcBestKey).sort((a,b) => b.pct - a.pct).slice(0,60).map(r => `<tr style="border-top:1px solid var(--line)"><td>${E(nameOf[r.phone]||r.phone)}</td><td>${E(r.unit_title || unitOf[r.unit_id] || '')}</td><td>${r.correct}/${r.total}</td><td><b>${r.pct}%</b></td><td>—</td><td>${fmt(r.at)}</td></tr>`).join('') || '<tr><td colspan="6" class="field-hint">لسه محدش لعب</td></tr>'}
     </table></div>
     <div class="field-hint" style="margin-top:6px">إجمالي جولات تحدي الكلمات ${wcRounds.length}.</div>
+    ${H('👥 الجولات الجماعية — غرفة غرفة')}
+    <div class="field-hint" style="margin-bottom:8px">صائد الكلمات: ${grpN('hunt')} جولة جماعية · ${soloN('hunt')} فردية — تحدي الكلمات: ${grpN('challenge')} جولة جماعية · ${soloN('challenge')} فردية</div>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.8rem;text-align:right">
+      <tr style="color:var(--ink-soft)"><th>الغرفة</th><th>اللعبة</th><th>عدد اللاعبين</th><th>طلاب</th><th>جولات</th><th>آخر لعب</th></tr>
+      ${roomList.slice(0,60).map(o => `<tr style="border-top:1px solid var(--line)"><td dir="ltr"><b>${E(o.code)}</b></td><td>${E(o.game === 'challenge' ? 'تحدي الكلمات' : 'صائد الكلمات')}</td><td>${o.players || '—'}</td><td>${o.ph.size}</td><td>${o.n}</td><td>${fmt(o.last)}</td></tr>`).join('') || '<tr><td colspan="6" class="field-hint">مفيش جولات جماعية مسجّلة</td></tr>'}
+    </table></div>
+    <div class="field-hint" style="margin-top:6px">الجولات المسجّلة قبل النهارده مفيهاش كود غرفة، فبتتحسب فردية.</div>
     ${H('🎓 شهادات حفظ الكلمات')}
     ${certs.length ? certs.slice(0,30).map(c => `<div class="hx-cert"><i class="fa-solid fa-medal"></i><div><b>${E(c.student_name || nameOf[c.student_phone] || '')}</b><small>${fmt(c.created_at)} • ${E(c.cert_id)}</small></div></div>`).join('') : '<div class="field-hint">لسه مفيش شهادات</div>'}
     ${H('🕒 أكتر ساعات في اليوم فيها دخول')}
@@ -32898,6 +32918,18 @@ safe-buffer/index.js:
 
   /* ---------- 8) RESULT ---------- */
 
+  /* ---------- بيانات الغرفة في سجل الجولة: كود الغرفة، صاحب ولا لاعب، عدد اللاعبين ---------- */
+  function roundLogMeta() {
+    var net = S.net || null;
+    var role = net ? (net.role === 'host' ? 'host' : 'player') : 'solo';
+    var code = (net && net.code) ? String(net.code).toUpperCase() : '';
+    var n = 0;
+    try { n = Math.max(n, (S.players && S.players.length) || 0); } catch (e) { }
+    try { n = Math.max(n, (S.st && S.st.players && S.st.players.length) || 0); } catch (e) { }
+    try { n = Math.max(n, (S.room && S.room.players && S.room.players.length) || 0); } catch (e) { }
+    if (!n) n = 1;
+    return { room_code: code, role: role, players: n };
+  }
   /* ---------- نقاط المنصة: نفس دالة السيرفر بتاعة لعبة المنصة ---------- */
   /* record_word_game هي اللي بتضيف النقط لسجل الطالب (نفس اللي بتظهر في «تقدمي»)،
      والقاعدة: أعلى نتيجة لكل وحدة هي اللي بتتحسب، والفرق بس هو اللي بيتضاف. */
@@ -32915,11 +32947,15 @@ safe-buffer/index.js:
         p_correct: correct || 0, p_total: total || 0, p_day_key: ''
       }).then(function (r) {
         try {
-          if (typeof logEvent === 'function') logEvent('game_round', {
-            game: 'challenge',
-            unit_id: unit, unit_title: title, stage_key: (typeof currentStage !== 'undefined' ? currentStage : ''),
-            correct: correct || 0, total: total || 0, pct: pct, passed: pct >= 80
-          });
+          if (typeof logEvent === 'function') {
+            var rm = roundLogMeta();
+            logEvent('game_round', {
+              game: 'challenge', room_code: rm.room_code, role: rm.role, players: rm.players,
+              unit_id: unit, unit_title: title, stage_key: (typeof currentStage !== 'undefined' ? currentStage : ''),
+              correct: correct || 0, total: total || 0, pct: pct, passed: pct >= 80,
+              score: (correct || 0) * 10
+            });
+          }
         } catch (e) { }
         var row = r && r.data && r.data[0] ? r.data[0] : null;
         try {
@@ -33485,7 +33521,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12301653';
+  var BUILD_ID = '12301822';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34368,7 +34404,7 @@ safe-buffer/index.js:
       screenLobby: screenLobby, screenRoundIntro: screenRoundIntro, screenResult: screenResult,
       screenStory: screenStory, openCert: openCert, renderPlay: renderPlay,
       setQ: function (q) { S.q = q; }, nextQuestion: nextQuestion, startTimer: startTimer,
-      makeQuestion: makeQuestion, screenReview: screenReview, ROUNDS: ROUNDS, CFG: CFG }
+      makeQuestion: makeQuestion, screenReview: screenReview, finishGame: finishGame, ROUNDS: ROUNDS, CFG: CFG }
   };
   window.MZWordChallenge = api;
 })();
@@ -35749,6 +35785,18 @@ safe-buffer/index.js:
 
 
 
+  /* ---------- بيانات الغرفة في سجل الجولة: كود الغرفة، صاحب ولا لاعب، عدد اللاعبين ---------- */
+  function roundLogMeta() {
+    var net = S.net || null;
+    var role = net ? (net.role === 'host' ? 'host' : 'player') : 'solo';
+    var code = (net && net.code) ? String(net.code).toUpperCase() : '';
+    var n = 0;
+    try { n = Math.max(n, (S.players && S.players.length) || 0); } catch (e) { }
+    try { n = Math.max(n, (S.st && S.st.players && S.st.players.length) || 0); } catch (e) { }
+    try { n = Math.max(n, (S.room && S.room.players && S.room.players.length) || 0); } catch (e) { }
+    if (!n) n = 1;
+    return { room_code: code, role: role, players: n };
+  }
   /* ---------- نقاط المنصة: نفس دالة السيرفر بتاعة لعبة المنصة ---------- */
   /* record_word_game هي اللي بتضيف النقط لسجل الطالب (نفس اللي بتظهر في «تقدمي»)،
      والقاعدة: أعلى نتيجة لكل وحدة هي اللي بتتحسب، والفرق بس هو اللي بيتضاف. */
@@ -35766,11 +35814,15 @@ safe-buffer/index.js:
         p_correct: correct || 0, p_total: total || 0, p_day_key: ''
       }).then(function (r) {
         try {
-          if (typeof logEvent === 'function') logEvent('game_round', {
-            game: 'hunt',
-            unit_id: unit, unit_title: title, stage_key: (typeof currentStage !== 'undefined' ? currentStage : ''),
-            correct: correct || 0, total: total || 0, pct: pct, passed: pct >= 80
-          });
+          if (typeof logEvent === 'function') {
+            var rm = roundLogMeta();
+            logEvent('game_round', {
+              game: 'hunt', room_code: rm.room_code, role: rm.role, players: rm.players,
+              unit_id: unit, unit_title: title, stage_key: (typeof currentStage !== 'undefined' ? currentStage : ''),
+              correct: correct || 0, total: total || 0, pct: pct, passed: pct >= 80,
+              score: (correct || 0) * 10
+            });
+          }
         } catch (e) { }
         var row = r && r.data && r.data[0] ? r.data[0] : null;
         try {
