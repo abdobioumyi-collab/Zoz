@@ -10314,14 +10314,16 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
     tryTrack();
   };
   setInterval(tryTrack, 2500);
-  window.mzLiveStop=function(){
+  window.mzLiveStop=function(game){
     if(!hostInfo) return;
+    /* كل لعبة توقف بثها هي بس — مش بث اللعبة التانية */
+    if(game && hostInfo.game && hostInfo.game!==game) return;
     hostInfo=null;
     try{ if(ch) ch.untrack(); }catch(e){}
   };
   window.mzLiveOpen=openView;
   window.mzLiveRooms=function(){ return state().rooms; };
-  window.__mzLiveDbg=function(){ return {hasCh:!!ch, state:(ch&&ch.state)||null, subbed:!!subbed, host:hostInfo?hostInfo.code:null, pending:!!hostInfo}; };
+
   try{ document.addEventListener('DOMContentLoaded', function(){ try{ ensure(); }catch(e){} }); }catch(e){}
   setTimeout(function(){ try{ ensure(); }catch(e){} }, 4000);
 })();
@@ -33670,7 +33672,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12301843';
+  var BUILD_ID = '12301844';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34561,7 +34563,7 @@ safe-buffer/index.js:
     try {
       var net = S.net || null;
       var on = !!(net && net.role === 'host' && S.room && S.room.started && S.q);
-      if (!on) { if (window.mzLiveStop) window.mzLiveStop(); return; }
+      if (!on) { if (window.mzLiveStop) window.mzLiveStop('challenge'); return; }
       var q = S.q || {};
       if (window.mzLiveStart) window.mzLiveStart({
         code: net.code, game: 'challenge',
@@ -36841,7 +36843,7 @@ safe-buffer/index.js:
     try {
       var net = S.net || null;
       var on = !!(net && net.role === 'host' && S.st && S.st.phase === 'play');
-      if (!on) { if (window.mzLiveStop) window.mzLiveStop(); return; }
+      if (!on) { if (window.mzLiveStop) window.mzLiveStop('hunt'); return; }
       var q = S.st.q || {};
       if (window.mzLiveStart) window.mzLiveStart({
         code: net.code, game: 'hunt',
