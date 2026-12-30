@@ -10299,13 +10299,21 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
       '</div>';
     var c=document.getElementById('mzLiveClose'); if(c) c.onclick=function(){ closeView(); };
   }
+  function canTrack(){ try{ return !!(ch && (subbed || ch.state==='joined')); }catch(e){ return false; } }
+  function tryTrack(){
+    if(!hostInfo) return;
+    if(!ch) ensure();
+    if(!canTrack()) return;
+    try{ var r=ch.track(hostInfo); if(r&&r.catch) r.catch(function(){}); }catch(e){}
+  }
   window.mzLiveStart=function(o){
     if(!o||!o.code) return;
     ensure();
     hostInfo={ t:'room', code:String(o.code).toUpperCase(), game:o.game||'hunt', players:o.players||[], ask:o.ask||'', prompt:o.prompt||'',
                total:o.total||0, idx:o.idx||0, ts:Date.now() };
-    try{ if(ch&&subbed) ch.track(hostInfo); }catch(e){}
+    tryTrack();
   };
+  setInterval(tryTrack, 2500);
   window.mzLiveStop=function(){
     if(!hostInfo) return;
     hostInfo=null;
@@ -33661,7 +33669,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12301840';
+  var BUILD_ID = '12301842';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
