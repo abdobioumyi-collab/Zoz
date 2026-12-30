@@ -10186,6 +10186,137 @@ function setGoSec(id){ const d=document.getElementById(id); if(!d) return; d.ope
 ============================================================ */
 let appStatsDays = 30;
 function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); if(!d || !window._asDetail) return; d.innerHTML = window._asDetail[k] + '<div style="text-align:center;margin-top:8px"><button class="btn-small" onclick="document.getElementById(\'appStatsDetail\').style.display=\'none\'">إغلاق ✖</button></div>'; d.style.display = 'block'; d.scrollIntoView({ behavior:'smooth', block:'nearest' }); }
+
+/* ============================================================
+   الستوري المباشر — غرف اللعب دلوقتي (presence، من غير أي جدول جديد)
+   صاحب الغرفة بيسجّل حالته: كود الغرفة + اللعبة + اللاعبين + السؤال.
+   المتفرج بيقرا نفس الحالة ويعرضها. الأسماء مش بتعدي على الـ MQTT خالص.
+============================================================ */
+(function(){
+  var CH='mz-live-rooms';
+  var myId='lv'+Math.random().toString(36).slice(2,10);
+  var ch=null, hostInfo=null, watchCode=null, viewing=null, subbed=false;
+  var GAME={hunt:'صائد الكلمات', challenge:'تحدي الكلمات'};
+  function sb(){ try{ return (typeof _supabase!=='undefined')?_supabase:null; }catch(e){ return null; } }
+  function esc2(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function ensure(){
+    if(ch) return ch;
+    var s=sb(); if(!s) return null;
+    try{
+      ch=s.channel(CH,{config:{presence:{key:myId}}});
+      ch.on('presence',{event:'sync'},function(){ render(); });
+      ch.subscribe(function(st){ if(st==='SUBSCRIBED'){ subbed=true; if(hostInfo) try{ ch.track(hostInfo); }catch(e){} render(); } });
+    }catch(e){ ch=null; }
+    return ch;
+  }
+  function state(){
+    var out={rooms:[],watch:{}};
+    try{
+      var st=(ch&&ch.presenceState)?ch.presenceState():{};
+      var rooms={};
+      Object.keys(st||{}).forEach(function(k){
+        (st[k]||[]).forEach(function(p){
+          if(!p) return;
+          if(p.t==='room'&&p.code){ var r=rooms[p.code]||(rooms[p.code]={}); for(var f in p) r[f]=p[f]; rooms[p.code]=r; }
+          else if(p.t==='watch'&&p.code){ out.watch[p.code]=(out.watch[p.code]||0)+1; }
+        });
+      });
+      Object.keys(rooms).forEach(function(c){ var r=rooms[c]; r.watchers=out.watch[c]||0; out.rooms.push(r); });
+    }catch(e){}
+    return out;
+  }
+  function strip(){
+    var el=document.getElementById('mzLiveStrip');
+    if(!el){
+      el=document.createElement('div'); el.id='mzLiveStrip';
+      el.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483000;display:none;direction:rtl;font-family:inherit';
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function render(){
+    var S=state(); window.__mzLiveRooms=function(){ return state().rooms; };
+    var el=strip();
+    var nowBox=document.getElementById('mzLiveNow');
+    if(nowBox) nowBox.innerHTML = S.rooms.length ? ('🔴 مباشر دلوقتي: ' + S.rooms.length + ' غرفة — ' + S.rooms.map(function(r){ return esc2(GAME[r.game]||r.game)+' ('+esc2(r.code)+')'; }).join(' · ')) : 'مفيش غرفة شغالة دلوقتي';
+    if(!S.rooms.length){ el.style.display='none'; el.innerHTML=''; if(viewing){ closeView(); } return; }
+    el.style.display='block';
+    el.innerHTML = '<div style="background:linear-gradient(90deg,#7C1D1D,#B3261E);color:#fff;padding:9px 12px;display:flex;gap:10px;align-items:center;overflow-x:auto">' +
+      S.rooms.map(function(r){
+        return '<button data-live="'+esc2(r.code)+'" style="flex:0 0 auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;font-weight:900;font-size:.8rem;font-family:inherit">' +
+          '<span style="width:9px;height:9px;border-radius:50%;background:#ff5252;box-shadow:0 0 0 3px rgba(255,82,82,.35);display:inline-block"></span>' +
+          'مباشر · ' + esc2(GAME[r.game]||r.game) + ' · ' + ((r.players&&r.players.length)||r.count||0) + ' لاعب · ' + (r.watchers||0) + ' بيشاهدوا' +
+          '<span style="opacity:.85">اتفرج ←</span></button>';
+      }).join('') + '</div>';
+    Array.prototype.forEach.call(el.querySelectorAll('[data-live]'), function(b){
+      b.onclick=function(){ openView(b.getAttribute('data-live')); };
+    });
+    if(viewing) paintView();
+  }
+  function openView(code){
+    viewing=code; ensure();
+    var box=document.getElementById('mzLiveView');
+    if(!box){
+      box=document.createElement('div'); box.id='mzLiveView';
+      box.style.cssText='position:fixed;inset:0;z-index:2147483001;display:none;direction:rtl;background:rgba(6,22,38,.97);overflow:auto;font-family:inherit';
+      document.body.appendChild(box);
+    }
+    box.style.display='block';
+    paintView();
+  }
+  function closeView(){
+    viewing=null;
+    var box=document.getElementById('mzLiveView'); if(box){ box.style.display='none'; box.innerHTML=''; }
+  }
+  function paintView(){
+    var box=document.getElementById('mzLiveView'); if(!box||!viewing) return;
+    var S=state(), r=null;
+    S.rooms.forEach(function(x){ if(String(x.code).toUpperCase()===String(viewing).toUpperCase()) r=x; });
+    if(!r){ box.innerHTML='<div style="color:#fff;padding:40px 20px;text-align:center;font-weight:900">الغرفة قفلت خلاص</div>'; return; }
+    var pl=(r.players||[]).slice().sort(function(a,b){ return (b.score||0)-(a.score||0); });
+    box.innerHTML =
+      '<div style="padding:18px 16px 40px;max-width:520px;margin:0 auto;color:#fff">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">' +
+          '<div style="font-weight:900;font-size:1rem">🔴 مباشر · ' + esc2(GAME[r.game]||r.game) + '</div>' +
+          '<button id="mzLiveClose" style="background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:12px;padding:8px 14px;font-weight:900;font-family:inherit">إغلاق ✕</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;font-size:.78rem">' +
+          '<span style="background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px">الغرفة <b dir="ltr">' + esc2(r.code) + '</b></span>' +
+          '<span style="background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px">' + ((r.players&&r.players.length)||0) + ' لاعب</span>' +
+          '<span style="background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px">👀 ' + (r.watchers||0) + ' بيشاهدوا</span>' +
+          (r.total? '<span style="background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px">سؤال ' + esc2(r.idx||1) + ' من ' + esc2(r.total) + '</span>':'') +
+        '</div>' +
+        '<div style="background:linear-gradient(160deg,#12304a,#0a2033);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;margin-bottom:16px">' +
+          '<div style="font-size:.78rem;opacity:.75;margin-bottom:6px">' + esc2(r.ask||'السؤال الحالي') + '</div>' +
+          '<div style="font-size:1.5rem;font-weight:900;line-height:1.5">' + esc2(r.prompt||'…') + '</div>' +
+          '<div style="font-size:.72rem;opacity:.6;margin-top:10px">الإجابات مخفية — المتفرج بيتفرج بس</div>' +
+        '</div>' +
+        '<div style="font-weight:900;margin-bottom:8px">اللاعبين</div>' +
+        (pl.length? pl.map(function(p,i){
+          return '<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 14px;margin-bottom:8px">' +
+            '<span style="font-weight:800">' + (i===0?'👑 ':'') + esc2(p.name) + '</span><b>' + (p.score||0) + '</b></div>';
+        }).join('') : '<div style="opacity:.7">لسه مفيش لاعبين</div>') +
+      '</div>';
+    var c=document.getElementById('mzLiveClose'); if(c) c.onclick=function(){ closeView(); };
+  }
+  window.mzLiveStart=function(o){
+    if(!o||!o.code) return;
+    ensure();
+    hostInfo={ t:'room', code:String(o.code).toUpperCase(), game:o.game||'hunt', players:o.players||[], ask:o.ask||'', prompt:o.prompt||'',
+               total:o.total||0, idx:o.idx||0, ts:Date.now() };
+    try{ if(ch&&subbed) ch.track(hostInfo); }catch(e){}
+  };
+  window.mzLiveStop=function(){
+    if(!hostInfo) return;
+    hostInfo=null;
+    try{ if(ch) ch.untrack(); }catch(e){}
+  };
+  window.mzLiveOpen=openView;
+  window.mzLiveRooms=function(){ return state().rooms; };
+  try{ document.addEventListener('DOMContentLoaded', function(){ try{ ensure(); }catch(e){} }); }catch(e){}
+  setTimeout(function(){ try{ ensure(); }catch(e){} }, 4000);
+})();
+
 async function renderAppStats(days){
   if(days !== undefined) appStatsDays = days;
   const box = document.getElementById('appStatsBody'); if(!box) return;
@@ -10286,6 +10417,7 @@ async function renderAppStats(days){
     </table></div>
     <div class="field-hint" style="margin-top:6px">إجمالي جولات تحدي الكلمات ${wcRounds.length}.</div>
     ${H('👥 الجولات الجماعية — غرفة غرفة')}
+    <div id="mzLiveNow" class="field-hint" style="margin-bottom:8px;font-weight:900;color:#B3261E">—</div>
     <div class="field-hint" style="margin-bottom:8px">صائد الكلمات: ${grpN('hunt')} جولة جماعية · ${soloN('hunt')} فردية — تحدي الكلمات: ${grpN('challenge')} جولة جماعية · ${soloN('challenge')} فردية</div>
     <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.8rem;text-align:right">
       <tr style="color:var(--ink-soft)"><th>الغرفة</th><th>اللعبة</th><th>عدد اللاعبين</th><th>طلاب</th><th>جولات</th><th>آخر لعب</th></tr>
@@ -33529,7 +33661,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12301831';
+  var BUILD_ID = '12301840';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34414,6 +34546,24 @@ safe-buffer/index.js:
       setQ: function (q) { S.q = q; }, nextQuestion: nextQuestion, startTimer: startTimer,
       makeQuestion: makeQuestion, screenReview: screenReview, finishGame: finishGame, ROUNDS: ROUNDS, CFG: CFG }
   };
+
+  /* ---------- الستوري المباشر: صاحب الغرفة يبعت حالته للمتفرجين ---------- */
+  setInterval(function () {
+    try {
+      var net = S.net || null;
+      var on = !!(net && net.role === 'host' && S.room && S.room.started && S.q);
+      if (!on) { if (window.mzLiveStop) window.mzLiveStop(); return; }
+      var q = S.q || {};
+      if (window.mzLiveStart) window.mzLiveStart({
+        code: net.code, game: 'challenge',
+        players: (S.players || []).map(function (p) { return { name: p.name, score: p.score || 0 }; }),
+        ask: q.ask || '',
+        prompt: q.prompt || (q.word && q.word.w) || '',
+        total: ROUNDS.length || 0, idx: (S.round || 0) + 1
+      });
+    } catch (e) { }
+  }, 3000);
+
   window.MZWordChallenge = api;
 })();
 
@@ -36675,6 +36825,24 @@ safe-buffer/index.js:
     if (host) host.style.display = 'none';
     try { if (String(location.hash).indexOf('whunt=') >= 0) history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
   }
+
+
+  /* ---------- الستوري المباشر: صاحب الغرفة يبعت حالته للمتفرجين ---------- */
+  setInterval(function () {
+    try {
+      var net = S.net || null;
+      var on = !!(net && net.role === 'host' && S.st && S.st.phase === 'play');
+      if (!on) { if (window.mzLiveStop) window.mzLiveStop(); return; }
+      var q = S.st.q || {};
+      if (window.mzLiveStart) window.mzLiveStart({
+        code: net.code, game: 'hunt',
+        players: (S.players || []).map(function (p) { return { name: p.name, score: p.score || 0 }; }),
+        ask: 'اختار الكلمة الإنجليزي اللي معناها',
+        prompt: q.ar || '',
+        total: S.st.total || 0, idx: (S.st.idx || 0) + 1
+      });
+    } catch (e) { }
+  }, 3000);
 
   window.MZHunt = {
     open: open, close: close,
