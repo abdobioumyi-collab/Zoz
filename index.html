@@ -29301,6 +29301,7 @@ function mzFbRender(box, rows){
         + '<div class="mz-fb-who">' + (f.is_admin ? '👤 الإدارة' : '🎓 ' + esc(f.student_name || 'طالب')) + (stg ? ' • ' + esc(stg) : '') + (f.student_phone ? ' • <span dir="ltr">' + esc(f.student_phone) + '</span>' : '') + '</div>'
         + '<div class="mz-fb-act">'
         + (f.status === 'done' ? '<button onclick="mzFbAct(\'' + f.id + '\',\'new\')">↩︎ رجّعه جديد</button>' : '<button class="ok" onclick="mzFbAct(\'' + f.id + '\',\'done\')">✅ تم</button>')
+        + '<button onclick="mzFbOpenThread(\'' + f.id + '\',\'admin\',{intro:' + JSON.stringify(String(f.body||'')).replace(/"/g,'&quot;') + ',name:\'الإدارة\',phone:\'' + (f.student_phone||'') + '\'})">💬 رد</button>'
         + '<button class="del" onclick="mzFbAct(\'' + f.id + '\',\'delete\')">حذف</button></div></div>';
     }).join('') : '<div class="empty-note">مفيش حاجة هنا دلوقتي 🌸</div>');
 }
@@ -31868,6 +31869,57 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 '.mzd-intro-ring{animation:none!important;box-shadow:0 0 0 12px rgba(30,142,99,.10),0 0 40px rgba(30,142,99,.65)!important}
 .mzd-intro-ring{animation:none!important;box-shadow:0 0 0 12px rgba(30,142,99,.10),0 0 40px rgba(30,142,99,.60)!important}
 </style>
+<script>
+/* ===== 💬 محادثة لكل شكوى — الشات خاص بالشكوى وصاحبها بس ===== */
+(function(){
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  async function threadMsgs(fid){
+    try{
+      var r=await _supabase.from('student_events').select('phone,meta,created_at').eq('event_type','fb_thread').order('created_at',{ascending:true});
+      if(r.error) return [];
+      return (r.data||[]).map(function(e){ return Object.assign({}, e.meta||{}, {at:e.created_at, phone:e.phone}); })
+        .filter(function(m){ return String(m.fid)===String(fid); });
+    }catch(e){ return []; }
+  }
+  async function sendMsg(fid, from, body, name, phone){
+    return await _supabase.from('student_events').insert({ phone: phone||'', event_type:'fb_thread', meta:{ fid:String(fid), from:from, body:body, name:name||'' } });
+  }
+  window.mzFbThreadMsgs=threadMsgs;
+  window.mzFbOpenThread=async function(fid, role, opts){
+    opts=opts||{};
+    var ov=document.getElementById('mzFbThreadOv');
+    if(!ov){
+      ov=document.createElement('div'); ov.id='mzFbThreadOv';
+      ov.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(6,22,38,.55);display:none;align-items:flex-end;justify-content:center;direction:rtl';
+      document.body.appendChild(ov);
+    }
+    ov.innerHTML='<div style="width:100%;max-width:520px;background:#fff;border-radius:22px 22px 0 0;padding:14px;max-height:82vh;display:flex;flex-direction:column">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-weight:900">💬 محادثة الشكوى</b><button id="mzFbTx" style="border:0;background:#f1eef4;border-radius:10px;padding:6px 10px;font-weight:900;font-family:inherit">✕</button></div>'
+      + '<div id="mzFbTlist" style="flex:1;overflow:auto;background:#faf8fc;border-radius:14px;padding:10px;min-height:120px"></div>'
+      + '<div style="display:flex;gap:8px;margin-top:10px"><input id="mzFbTin" placeholder="اكتب ردك…" style="flex:1;border:1px solid #e3dde9;border-radius:12px;padding:10px;font-family:inherit"><button id="mzFbTsnd" style="border:0;background:#7A4FC2;color:#fff;border-radius:12px;padding:10px 14px;font-weight:900;font-family:inherit">ابعت</button></div>'
+      + '</div>';
+    ov.style.display='flex';
+    document.getElementById('mzFbTx').onclick=function(){ ov.style.display='none'; };
+    async function paint(){
+      var list=document.getElementById('mzFbTlist'); if(!list) return;
+      var ms=await threadMsgs(fid);
+      list.innerHTML = (opts.intro? '<div style="background:#fff;border:1px solid #eee;border-radius:12px;padding:9px 11px;margin-bottom:8px"><div style="font-size:.7rem;color:#8b7f96;font-weight:900;margin-bottom:3px">الشكوى</div><div style="font-size:.85rem;white-space:pre-wrap">'+esc(opts.intro)+'</div></div>' : '')
+        + (ms.length? ms.map(function(m){
+            var adm=m.from==='admin';
+            return '<div style="display:flex;justify-content:'+(adm?'flex-start':'flex-end')+';margin-bottom:7px"><div style="max-width:80%;background:'+(adm?'#EFE9F7':'#E9F6EF')+';border-radius:14px;padding:8px 11px"><div style="font-size:.68rem;color:#7a6e80;font-weight:900;margin-bottom:2px">'+(adm?'الإدارة':esc(m.name||'الطالب'))+'</div><div style="font-size:.86rem;white-space:pre-wrap">'+esc(m.body)+'</div></div></div>';
+          }).join('') : '<div style="text-align:center;color:#8b7f96;font-size:.8rem;padding:14px">لسه مفيش رسايل — ابدأ المحادثة</div>');
+      list.scrollTop=list.scrollHeight;
+    }
+    document.getElementById('mzFbTsnd').onclick=async function(){
+      var inp=document.getElementById('mzFbTin'), v=(inp.value||'').trim(); if(!v) return;
+      inp.value=''; this.disabled=true;
+      try{ await sendMsg(fid, role==='admin'?'admin':'student', v, opts.name||'', opts.phone||''); }catch(e){}
+      this.disabled=false; paint();
+    };
+    paint();
+  };
+})();
+</script>
 <style id="wcCertGlobal">
 .ch-ov{position:fixed;inset:0;z-index:10090;background:rgba(15,5,25,.78);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;backdrop-filter:blur(4px)}
 .ch-cert{position:relative;width:100%;max-width:410px;margin:0 auto;animation:chPop .5s both}
@@ -33726,7 +33778,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12301901';
+  var BUILD_ID = '12301917';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
