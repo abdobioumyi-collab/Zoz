@@ -29123,9 +29123,11 @@ function vwmInit(root){
         + '<p class="mz-sg-p">إيه اللي عايز تقوله لنا؟</p>'
         + '<button type="button" class="mz-sg-opt" data-k="idea"><span class="mz-sg-oi" style="background:linear-gradient(135deg,var(--gold,#D3A94E),var(--gold-deep,#A67F2E))">💡</span><span><b>اقتراح لتطوير البرنامج</b><small>فكرة أو ميزة نفسك تتضاف</small></span></button>'
         + '<button type="button" class="mz-sg-opt" data-k="problem"><span class="mz-sg-oi" style="background:linear-gradient(135deg,#e0685f,#c2577a)">🛠️</span><span><b>واجهتني مشكلة في البرنامج</b><small>قولنا إيه اللي حصل وهنصلّحه</small></span></button>'
+        + '<button type="button" class="mz-sg-x" id="mzSgMine" style="margin-top:6px">💬 محادثاتي</button>'
         + '<button type="button" class="mz-sg-x" id="mzSgX">إلغاء</button>';
       box.querySelectorAll('.mz-sg-opt').forEach(function(bt){ bt.onclick = function(){ renderForm(bt.getAttribute('data-k')); }; });
       $('mzSgX').onclick = close;
+      $('mzSgMine').onclick = function(){ renderMine(); };
     }
 
     /* الخطوة 2: يكتب */
@@ -29160,6 +29162,30 @@ function vwmInit(root){
         box.innerHTML = '<div class="mz-sg-done"><i>💛</i><div class="mz-sg-h" style="justify-content:center">وصل ' + (prob ? 'بلاغك' : 'اقتراحك') + '</div><p class="mz-sg-p">شكراً ليك، الإدارة هتقرأه.</p><button type="button" class="mz-sg-x" id="mzSgX2">تمام</button></div>';
         $('mzSgX2').onclick = close;
       };
+    }
+    /* شكاوى الطالب نفسه — كل واحدة ليها محادثة خاصة بيها */
+    async function renderMine(){
+      var st = (typeof myStudent !== 'undefined' && myStudent) || {};
+      box.innerHTML = '<div class="mz-sg-h"><span>💬</span>محادثاتي</div><div id="mzSgMineList" class="mz-sg-p">بجيب شكاويك…</div>'
+        + '<button type="button" class="mz-sg-x" id="mzSgBack2">رجوع</button>';
+      $('mzSgBack2').onclick = renderChoose;
+      var list = $('mzSgMineList');
+      var rows = [];
+      try{
+        if(st.phone){
+          var r = await _supabase.from('app_feedback').select('*').eq('student_phone', st.phone).order('created_at',{ascending:false}).limit(30);
+          if(!r.error) rows = r.data || [];
+        }
+      }catch(e){}
+      if(!rows.length){ list.innerHTML = 'مفيش شكاوى ليك لسه. لو بعت شكوى قبل كده هتلاقيها هنا.'; return; }
+      list.innerHTML = rows.map(function(f){
+        return '<button type="button" class="mz-sg-opt" data-fid="' + f.id + '" data-body="' + String(f.body||'').replace(/"/g,'&quot;').replace(/</g,'&lt;') + '">'
+          + '<span class="mz-sg-oi" style="background:linear-gradient(135deg,#7A4FC2,#5b34a0)">💬</span>'
+          + '<span><b>' + String(f.body||'').slice(0,40) + '</b><small>' + (f.status==='done'?'اتقرت':'جديدة') + ' • اضغط تفتح المحادثة</small></span></button>';
+      }).join('');
+      list.querySelectorAll('[data-fid]').forEach(function(bt){
+        bt.onclick = function(){ window.mzFbOpenThread(bt.getAttribute('data-fid'),'student',{intro:bt.getAttribute('data-body')||'', name:st.name||st.student_name||'', phone:st.phone||''}); };
+      });
     }
     if(kind === 'idea' || kind === 'problem') renderForm(kind); else renderChoose();
   };
@@ -33778,7 +33804,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12301917';
+  var BUILD_ID = '12301918';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
