@@ -10244,7 +10244,6 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
     var nowBox=document.getElementById('mzLiveNow');
     if(nowBox) nowBox.innerHTML = list.length ? ('🔴 مباشر دلوقتي: ' + list.length + ' غرفة — ' + list.map(function(r){ return esc2(GAME[r.game]||r.game)+' ('+esc2(r.code)+')'; }).join(' · ')) : 'مفيش غرفة شغالة دلوقتي';
     try{ paintCard(); }catch(e){}
-    if(!list.length && viewing) closeView();
     if(viewing) paintView();
   }
   /* كارت الستوري المباشر: أول كارت جوه صف الستوريز نفسه */
@@ -33715,7 +33714,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12301858';
+  var BUILD_ID = '12301900';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
