@@ -10196,7 +10196,7 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
   var CH='mz-live-rooms';
   var myId='lv'+Math.random().toString(36).slice(2,10);
   var ch=null, subbed=false, hostInfo=null, viewing=null;
-  var rooms={}, watch={};
+  var rooms={}, done={}, watch={};
   var GAME={hunt:'صائد الكلمات', challenge:'تحدي الكلمات'};
   function sb(){ try{ return (typeof _supabase!=='undefined')?_supabase:null; }catch(e){ return null; } }
   function esc2(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -10219,6 +10219,7 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
     } else if(p.t==='watch'){
       (watch[p.code]=watch[p.code]||{})[p.id||'x']=Date.now(); render();
     } else if(p.t==='bye'){
+      if(rooms[p.code]) done[p.code]=rooms[p.code];
       delete rooms[p.code]; render();
     }
   }
@@ -10229,6 +10230,7 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
       Object.keys(watch[c]).forEach(function(id){ if(now-watch[c][id]>16000) delete watch[c][id]; });
       if(!Object.keys(watch[c]).length) delete watch[c];
     });
+    Object.keys(done).forEach(function(c){ if(now-(done[c].ts||0)>180000) delete done[c]; });
     if(gone) render();
   }
   function roomsList(){
@@ -10300,7 +10302,7 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
   }
   function paintView(){
     var box=document.getElementById('mzLiveView'); if(!box||!viewing) return;
-    var r=rooms[viewing]||null;
+    var r=rooms[viewing]||done[viewing]||null;
     if(!r){ box.innerHTML='<div style="color:#fff;padding:40px 20px;text-align:center;font-weight:900">الغرفة قفلت خلاص</div>'; return; }
     var pl=(r.players||[]).slice().sort(function(a,b){ return (b.score||0)-(a.score||0); });
     var watchers=Object.keys(watch[r.code]||{}).length;
@@ -10351,11 +10353,21 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
     delete rooms[hostInfo.code];
     hostInfo=null; render();
   };
+  window.mzLiveEnd=function(o){
+    if(!o||!o.code) return;
+    var code=String(o.code).toUpperCase();
+    var fin={ t:'room', code:code, game:o.game||'hunt', players:o.players||[], ask:o.ask||'', prompt:o.prompt||'',
+              options:o.options||[], phase:'end', winner:o.winner||'', total:o.total||0, idx:o.idx||0 };
+    send(fin); send({t:'bye', code:code});
+    done[code]=Object.assign({},fin,{ts:Date.now()});
+    delete rooms[code];
+    hostInfo=null; render();
+  };
   window.mzLiveOpen=openView;
   window.mzLiveRooms=function(){ return roomsList(); };
   setInterval(function(){ if(hostInfo){ rooms[hostInfo.code]=Object.assign({},hostInfo,{ts:Date.now()}); send(hostInfo); } }, 4000);
   setInterval(function(){ if(viewing){ send({t:'watch', code:viewing, id:myId}); } }, 5000);
-  setInterval(function(){ prune(); try{ paintCard(); }catch(e){} }, 2000);
+  setInterval(function(){ prune(); try{ paintCard(); }catch(e){} }, 900);
   setTimeout(function(){ try{ ensure(); }catch(e){} }, 3500);
 })();
 
@@ -33703,7 +33715,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12301857';
+  var BUILD_ID = '12301858';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -34590,22 +34602,28 @@ safe-buffer/index.js:
   };
 
   /* ---------- الستوري المباشر: صاحب الغرفة يبعت حالته للمتفرجين ---------- */
+  var liveEnded = false;
   setInterval(function () {
     try {
       var net = S.net || null;
       var on = !!(net && net.role === 'host' && S.room && S.room.started && S.q);
-      if (!on) { if (window.mzLiveStop) window.mzLiveStop('challenge'); return; }
+      if (!on) { liveEnded = false; if (window.mzLiveStop) window.mzLiveStop('challenge'); return; }
       var q = S.q || {};
-      if (window.mzLiveStart) window.mzLiveStart({
+      var info = {
         code: net.code, game: 'challenge',
         players: (S.players || []).map(function (p) { return { name: p.name, score: p.score || 0 }; }),
         ask: q.ask || '',
         prompt: q.prompt || (q.word && q.word.w) || '',
         options: (q.options || []).map(function (o) { return String(o.text); }),
-        phase: S.finished ? 'end' : 'play',
         winner: (S.ranked && S.ranked[0] && S.ranked[0].name) || '',
         total: ROUNDS.length || 0, idx: (S.round || 0) + 1
-      });
+      };
+      if (S.finished) {
+        if (!liveEnded) { liveEnded = true; if (window.mzLiveEnd) window.mzLiveEnd(info); }
+        return;
+      }
+      liveEnded = false;
+      if (window.mzLiveStart) window.mzLiveStart(info);
     } catch (e) { }
   }, 3000);
 
@@ -36873,22 +36891,28 @@ safe-buffer/index.js:
 
 
   /* ---------- الستوري المباشر: صاحب الغرفة يبعت حالته للمتفرجين ---------- */
+  var liveEnded = false;
   setInterval(function () {
     try {
       var net = S.net || null;
-      var on = !!(net && net.role === 'host' && S.st && (S.st.phase === 'play' || S.st.phase === 'end'));
-      if (!on) { if (window.mzLiveStop) window.mzLiveStop('hunt'); return; }
+      var on = !!(net && net.role === 'host' && S.st);
+      if (!on) { liveEnded = false; if (window.mzLiveStop) window.mzLiveStop('hunt'); return; }
       var q = S.st.q || {};
-      if (window.mzLiveStart) window.mzLiveStart({
+      var info = {
         code: net.code, game: 'hunt',
         players: (S.players || []).map(function (p) { return { name: p.name, score: p.score || 0 }; }),
         ask: 'اختار الكلمة الإنجليزي اللي معناها',
         prompt: q.ar || '',
         options: (q.chips || []).map(function (c) { return String(c.t); }),
-        phase: S.st.phase || 'play',
         winner: (S.ranked && S.ranked[0] && S.ranked[0].name) || '',
         total: S.st.total || 0, idx: (S.st.idx || 0) + 1
-      });
+      };
+      if (S.st.phase === 'end') {
+        if (!liveEnded) { liveEnded = true; if (window.mzLiveEnd) window.mzLiveEnd(info); }
+        return;
+      }
+      liveEnded = false;
+      if (window.mzLiveStart) window.mzLiveStart(info);
     } catch (e) { }
   }, 3000);
 
