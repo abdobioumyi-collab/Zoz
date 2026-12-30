@@ -29327,7 +29327,6 @@ function mzFbRender(box, rows){
         + '<div class="mz-fb-who">' + (f.is_admin ? '👤 الإدارة' : '🎓 ' + esc(f.student_name || 'طالب')) + (stg ? ' • ' + esc(stg) : '') + (f.student_phone ? ' • <span dir="ltr">' + esc(f.student_phone) + '</span>' : '') + '</div>'
         + '<div class="mz-fb-act">'
         + (f.status === 'done' ? '<button onclick="mzFbAct(\'' + f.id + '\',\'new\')">↩︎ رجّعه جديد</button>' : '<button class="ok" onclick="mzFbAct(\'' + f.id + '\',\'done\')">✅ تم</button>')
-        + '<button onclick="mzFbOpenThread(\'' + f.id + '\',\'admin\',{intro:' + JSON.stringify(String(f.body||'')).replace(/"/g,'&quot;') + ',name:\'الإدارة\',phone:\'' + (f.student_phone||'') + '\'})">💬 رد</button>'
         + '<button class="del" onclick="mzFbAct(\'' + f.id + '\',\'delete\')">حذف</button></div></div>';
     }).join('') : '<div class="empty-note">مفيش حاجة هنا دلوقتي 🌸</div>');
 }
@@ -31911,6 +31910,24 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
     return await _supabase.from('student_events').insert({ phone: phone||'', event_type:'fb_thread', meta:{ fid:String(fid), from:from, body:body, name:name||'' } });
   }
   window.mzFbThreadMsgs=threadMsgs;
+  /* زرار «💬 المحادثة» في كارت كل شكوى عند الأدمن */
+  var _r=window.mzFbRender;
+  if(typeof _r==='function'){
+    window.mzFbRender=function(box, rows){
+      _r(box, rows);
+      try{
+        var cards=box.querySelectorAll('.mz-fb-card');
+        var list=(rows||[]).filter(function(x){ return (typeof mzFbFilter==='undefined'||mzFbFilter==='all') ? true : (mzFbFilter==='new' ? x.status==='new' : x.kind===mzFbFilter); });
+        cards.forEach(function(card,i){
+          var f=list[i]; if(!f) return;
+          var act=card.querySelector('.mz-fb-act'); if(!act || act.querySelector('.mz-fb-chat')) return;
+          var b=document.createElement('button'); b.className='mz-fb-chat'; b.textContent='💬 المحادثة';
+          b.onclick=function(){ window.mzFbOpenThread(f.id,'admin',{intro:f.body||'', name:'الإدارة', phone:f.student_phone||''}); };
+          act.insertBefore(b, act.firstChild);
+        });
+      }catch(e){}
+    };
+  }
   window.mzFbOpenThread=async function(fid, role, opts){
     opts=opts||{};
     var ov=document.getElementById('mzFbThreadOv');
@@ -33804,7 +33821,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12301918';
+  var BUILD_ID = '12301920';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
