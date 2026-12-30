@@ -10321,6 +10321,7 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
   };
   window.mzLiveOpen=openView;
   window.mzLiveRooms=function(){ return state().rooms; };
+  window.__mzLiveDbg=function(){ return {hasCh:!!ch, state:(ch&&ch.state)||null, subbed:!!subbed, host:hostInfo?hostInfo.code:null, pending:!!hostInfo}; };
   try{ document.addEventListener('DOMContentLoaded', function(){ try{ ensure(); }catch(e){} }); }catch(e){}
   setTimeout(function(){ try{ ensure(); }catch(e){} }, 4000);
 })();
@@ -33669,7 +33670,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12301842';
+  var BUILD_ID = '12301843';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
