@@ -8081,19 +8081,15 @@ async function _paPreloadTexts(texts, front){ // بيشتغل بس لو الصو
     _paEnqueue(infos, front, false);
   }catch(_){}
 }
-async function _paPreloadStage(stageKey){ // كل كلمات الصف في الخلفية
+async function _paPreloadStage(stageKey){ // بس كلمات الوحدة المفتوحة (مش الصف كله)
   try{
-    if(!stageKey || _paStageDone[stageKey] || voiceMode !== 'natural' || _paSaveData()) return;
-    const units = (unitsCache[stageKey] || []).filter(u => u.is_active !== false);
-    if(!units.length) return;
-    _paStageDone[stageKey] = true;
-    const ids = units.map(u => u.id);
-    for(let i = 0; i < ids.length; i += 8){
-      const { data, error } = await _supabase.from('words').select('word_en').in('unit_id', ids.slice(i, i + 8)).limit(5000);
-      if(error){ _paStageDone[stageKey] = false; return; }
-      await _paPreloadTexts((data || []).map(r => r.word_en), false);
-    }
-  }catch(_){ _paStageDone[stageKey] = false; }
+    if(voiceMode !== 'natural' || _paSaveData()) return;
+    var uid = (typeof currentUnitId !== 'undefined' && currentUnitId) ? currentUnitId : null;
+    if(!uid) return;
+    var ws = (typeof wordsCache !== 'undefined' && wordsCache && wordsCache[uid]) || [];
+    if(!ws.length) return;
+    await _paPreloadTexts(ws.map(function(w){ return w.word_en; }), false);
+  }catch(_){}
 }
 function _paPreloadAllKnown(){ // بعد التحويل لـ Natural
   try{
@@ -33994,7 +33990,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12302309';
+  var BUILD_ID = '12302326';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
