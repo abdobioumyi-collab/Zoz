@@ -10240,8 +10240,10 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
     var el=document.getElementById('mzLiveStrip');
     if(!el){
       el=document.createElement('div'); el.id='mzLiveStrip';
-      el.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483000;display:none;direction:rtl;font-family:inherit';
-      document.body.appendChild(el);
+      el.style.cssText='display:none;direction:rtl;font-family:inherit;margin:8px 0 10px';
+      var bar=document.getElementById('storiesBar');
+      if(bar && bar.parentNode){ bar.parentNode.insertBefore(el, bar); }
+      else { el.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483000;display:none;direction:rtl;font-family:inherit'; document.body.appendChild(el); }
     }
     return el;
   }
@@ -10253,7 +10255,7 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
     if(nowBox) nowBox.innerHTML = list.length ? ('🔴 مباشر دلوقتي: ' + list.length + ' غرفة — ' + list.map(function(r){ return esc2(GAME[r.game]||r.game)+' ('+esc2(r.code)+')'; }).join(' · ')) : 'مفيش غرفة شغالة دلوقتي';
     if(!list.length){ el.style.display='none'; el.innerHTML=''; if(viewing) closeView(); return; }
     el.style.display='block';
-    el.innerHTML = '<div style="background:linear-gradient(90deg,#7C1D1D,#B3261E);color:#fff;padding:9px 12px;display:flex;gap:10px;align-items:center;overflow-x:auto">' +
+    el.innerHTML = '<div style="background:linear-gradient(90deg,#7C1D1D,#B3261E);color:#fff;padding:9px 12px;display:flex;gap:10px;align-items:center;overflow-x:auto;border-radius:16px;box-shadow:0 6px 18px rgba(179,38,30,.25)">' +
       list.map(function(r){
         return '<button data-live="'+esc2(r.code)+'" style="flex:0 0 auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;font-weight:900;font-size:.8rem;font-family:inherit">' +
           '<span style="width:9px;height:9px;border-radius:50%;background:#ff5252;box-shadow:0 0 0 3px rgba(255,82,82,.35);display:inline-block"></span>' +
@@ -33678,7 +33680,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12301849';
+  var BUILD_ID = '12301851';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
