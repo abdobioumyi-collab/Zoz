@@ -31963,6 +31963,179 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
   };
 })();
 </script>
+<!-- ===== 💡 الرد على الاقتراحات والمشكلات + نوتفيكيشن الإدارة والطالب ===== -->
+<script>
+/* ============================================================================
+   الاقتراحات والمشكلات — الرد من الإدارة + إشعارات الإدارة والطالب
+   ----------------------------------------------------------------------------
+   هذا هو الكود الفعلي الموجود في index.html (الملف المنشور)، مأخوذ منه حرفيًا
+   (آخر <script> قبل </body>). أي build مستقبلي لازم يضمّنه؛ لو index.html اتبني
+   من نسخة ما فيهاش البلوك ده، الميزة بتختفي. راجع BUILD.md.
+   ============================================================================ */
+(function(){
+  /* 1) نوتفيكيشن الطالب الشخصي: target = phone:<رقم الطالب> يوصل لصاحبه بس */
+  var _targetsMe = window.notifTargetsMe;
+  if(typeof _targetsMe === 'function'){
+    window.notifTargetsMe = function(n){
+      if(n && typeof n.target === 'string' && n.target.indexOf('phone:') === 0){
+        return !!(typeof myStudent !== 'undefined' && myStudent && String(myStudent.phone||'') === n.target.slice(6));
+      }
+      return _targetsMe(n);
+    };
+  }
+  /* 2) اقتراح جديد = أولوية مراجعة في إشعارات الإدارة (بيعدّ في البادج) */
+  var _tier = window.notifTier;
+  if(typeof _tier === 'function'){
+    window.notifTier = function(type){ return type === 'feedback_new' ? 'review' : _tier(type); };
+  }
+  /* 3) الضغط على نوتفيكيشن الاقتراح يفتح تبويب الاقتراحات */
+  var _click = window.handleNotifClick;
+  if(typeof _click === 'function'){
+    window.handleNotifClick = function(id){
+      var n = (typeof adminNotifications !== 'undefined') && adminNotifications.find(function(x){ return x.id === id; });
+      if(n && n.type === 'feedback_new'){
+        n.read = true; try{ renderNotifBadges(); }catch(e){}
+        try{ closeAllNotifsModal(); }catch(e){}
+        try{ openAdmin(); switchAdminTab('feedback'); }catch(e){}
+        return;
+      }
+      return _click(id);
+    };
+  }
+  /* 4) متابعة الاقتراحات الجديدة للإدارة: أول تحميل + كل دقيقة */
+  async function pollFeedback(){
+    try{
+      if(!(typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked)) return;
+      var r = await _supabase.rpc('admin_list_app_feedback', { p_token: adminToken });
+      if(r.error || !r.data) return;
+      /* القايمة اللي جوه الجرس بتتمسح لما الجرس يتخبّى أو الصفحة تتحمل،
+         فبنعيد إضافة اللي مش موجود فيها بدل ما نعتبره «اتشاف» خلاص. */
+      var have = {};
+      try{ (adminNotifications || []).forEach(function(x){ have[x.id] = 1; }); }catch(e){}
+      r.data.filter(function(f){ return f.status === 'new' && !f.is_admin; }).forEach(function(f){
+        if(have['feedback-' + f.id]) return; have['feedback-' + f.id] = 1;
+        addAdminNotification({ id:'feedback-'+f.id, type:'feedback_new',
+          icon: f.kind === 'problem' ? 'fa-screwdriver-wrench' : 'fa-lightbulb',
+          title: (f.kind === 'problem' ? 'مشكلة جديدة من طالب 🛠️' : 'اقتراح جديد من طالب 💡'),
+          body: (f.student_name || 'طالب') + ': ' + String(f.body||'').slice(0,90),
+          phone: f.student_phone || '', time: f.created_at ? new Date(f.created_at) : new Date(), read:false });
+      });
+    }catch(e){}
+  }
+  setInterval(pollFeedback, 45000);
+  setTimeout(pollFeedback, 4000);
+  setTimeout(pollFeedback, 12000);
+  var _showBell = window.showAdminNotifBell;
+  if(typeof _showBell === 'function'){
+    window.showAdminNotifBell = function(){
+      var out = _showBell.apply(null, arguments);
+      try{ setTimeout(pollFeedback, 1200); }catch(e){}
+      return out;
+    };
+  }
+  window.mzFbPoll = pollFeedback;
+
+  /* 5) زرار «رد على الطالب» في كل كارت اقتراح + نافذة الرد */
+  var _render = window.mzFbRender;
+  if(typeof _render === 'function'){
+    window.mzFbRender = function(box, rows){
+      window.__mzFbRows = rows || [];
+      _render(box, rows);
+      var cards = box.querySelectorAll('.mz-fb-card');
+      var list = (rows||[]).filter(function(x){ return (typeof mzFbFilter==='undefined'||mzFbFilter==='all') ? true : (mzFbFilter==='new' ? x.status==='new' : x.kind===mzFbFilter); });
+      cards.forEach(function(card, i){
+        var f = list[i]; if(!f || f.is_admin || !f.student_phone) return;
+        var act = card.querySelector('.mz-fb-act'); if(!act || act.querySelector('.mz-fb-reply')) return;
+        var b = document.createElement('button'); b.className = 'mz-fb-reply'; b.textContent = '↩️ رد على الطالب';
+        b.style.cssText = 'background:linear-gradient(135deg,var(--gold,#D3A94E),var(--gold-deep,#A67F2E));color:#fff';
+        b.onclick = function(){ mzFbReplyOpen(f); };
+        act.insertBefore(b, act.firstChild);
+      });
+    };
+  }
+  window.mzFbReplyOpen = function(f){
+    var old = document.getElementById('mzFbReplyOv'); if(old) old.remove();
+    var ov = document.createElement('div'); ov.id = 'mzFbReplyOv';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147482600;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:rgba(30,20,28,.5);backdrop-filter:blur(5px);font-family:Cairo,Tahoma,sans-serif;direction:rtl';
+    var esc = function(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
+    ov.innerHTML = '<div style="width:100%;max-width:420px;border-radius:26px;padding:22px 18px 16px;background:var(--card,#fff);color:var(--ink,#2C2230);border:1.5px solid color-mix(in srgb,var(--gold,#D3A94E) 40%,transparent);box-shadow:0 24px 60px rgba(0,0,0,.3)">'
+      + '<div style="font-weight:900;font-size:1.02rem;margin-bottom:8px">↩️ الرد على ' + esc(f.student_name||'الطالب') + '</div>'
+      + '<div style="font-size:.8rem;font-weight:700;line-height:1.8;background:color-mix(in srgb,var(--gold,#D3A94E) 12%,transparent);border-radius:14px;padding:10px 12px;margin-bottom:12px">' + (f.kind==='problem'?'🛠️ مشكلته: ':'💡 اقتراحه: ') + esc(f.body) + '</div>'
+      + '<textarea id="mzFbReplyTa" maxlength="600" placeholder="اكتب ردك هنا… هيوصل الطالب في إشعاراته" style="width:100%;min-height:96px;resize:none;border-radius:16px;border:1.5px solid var(--line,#ddd);background:transparent;color:inherit;font-family:inherit;font-size:.88rem;font-weight:700;padding:12px;box-sizing:border-box;outline:none"></textarea>'
+      + '<button id="mzFbReplyGo" style="width:100%;border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:.92rem;padding:13px;border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--teal,#4FA69A),var(--teal-deep,#2E6B62));margin-top:10px">ابعت الرد للطالب</button>'
+      + '<button id="mzFbReplyX" style="display:block;width:100%;margin-top:4px;border:0;background:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:.78rem;padding:9px;color:var(--ink-soft,#888)">إلغاء</button></div>';
+    document.body.appendChild(ov);
+    ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+    document.getElementById('mzFbReplyX').onclick = function(){ ov.remove(); };
+    document.getElementById('mzFbReplyGo').onclick = async function(){
+      var ta = document.getElementById('mzFbReplyTa'), txt = ta.value.trim();
+      if(txt.length < 2){ ta.focus(); return; }
+      var go = this; go.disabled = true; go.textContent = 'جارِ الإرسال…';
+      try{
+        await adminUpsertRow('notifications', {
+          title: f.kind === 'problem' ? 'رد الإدارة على مشكلتك 🛠️' : 'رد الإدارة على اقتراحك 💡',
+          body: txt + '\n\n— بخصوص ' + (f.kind==='problem'?'مشكلتك':'اقتراحك') + ': «' + String(f.body||'').slice(0,160) + '»',
+          target: 'phone:' + f.student_phone
+        });
+        try{ await _supabase.rpc('admin_set_app_feedback', { p_token: adminToken, p_id: f.id, p_action: 'done' }); }catch(e){}
+        ov.remove();
+        try{ showToast('✅ الرد وصل للطالب في إشعاراته'); }catch(e){}
+        try{ mzFbAdminLoad(); }catch(e){}
+      }catch(e){ go.disabled = false; go.textContent = 'ابعت الرد للطالب'; try{ showToast('❌ ما اتبعتش، جرّب تاني'); }catch(_){} }
+    };
+    setTimeout(function(){ var t=document.getElementById('mzFbReplyTa'); if(t) t.focus(); }, 80);
+  };
+})();
+/* ============================================================================
+   لوحة الشرف — إشعار للإدارة عند وصول صورة مستنية الموافقة
+   ----------------------------------------------------------------------------
+   نفس نمط بلوك الاقتراحات: بولنج كل دقيقة على admin_pending_photos (نفس الـRPC
+   اللي بيستخدمه تبويب لوحة الشرف)، وكل صورة جديدة أو طلب تغيير بيتحوّل إشعار
+   للإدارة باسم الطالب، ومراجعته بتعدّ في البادج، والضغط عليه بيفتح تبويب لوحة
+   الشرف. مكانه: آخر بلوك الاقتراحات قبل </body>.
+   ============================================================================ */
+/* ===== لوحة الشرف: صورة مستنية موافقة الإدارة = إشعار للإدارة ===== */
+  var honorSeen = {};
+  async function pollHonorPending(){
+    try{
+      if(!(typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked)) return;
+      var r = await _supabase.rpc('admin_pending_photos', { p_token: adminToken });
+      if(r.error || !r.data) return;
+      r.data.forEach(function(p){
+        var key = String(p.phone || '') + '|' + String(p.pending_photo_url || '');
+        if(honorSeen[key]) return; honorSeen[key] = 1;
+        var isChange = !!p.photo_url;
+        addAdminNotification({ id:'honor-'+key, type:'honor_photo', icon:'fa-image',
+          title: isChange ? 'طلب تغيير صورة في لوحة الشرف 🖼️' : 'صورة جديدة مستنية موافقتك في لوحة الشرف 🖼️',
+          body: (p.name || p.phone || 'طالب') + (isChange ? ' — بيطلب يغيّر صورته' : ' — رفع صورة جديدة'),
+          phone: p.phone || '', time: new Date(), read:false });
+      });
+    }catch(e){}
+  }
+  setInterval(pollHonorPending, 60000);
+  setTimeout(pollHonorPending, 5000);
+  window.mzHonorPoll = pollHonorPending;
+
+  /* صور لوحة الشرف = مراجعة (بتعدّ في بادج الإدارة) */
+  var _tierH = window.notifTier;
+  if(typeof _tierH === 'function'){
+    window.notifTier = function(type){ return type === 'honor_photo' ? 'review' : _tierH(type); };
+  }
+  /* الضغط على إشعار صورة لوحة الشرف يفتح تبويب لوحة الشرف */
+  var _clickH = window.handleNotifClick;
+  if(typeof _clickH === 'function'){
+    window.handleNotifClick = function(id){
+      var n = (typeof adminNotifications !== 'undefined') && adminNotifications.find(function(x){ return x.id === id; });
+      if(n && n.type === 'honor_photo'){
+        n.read = true; try{ renderNotifBadges(); }catch(e){}
+        try{ closeAllNotifsModal(); }catch(e){}
+        try{ openAdmin(); switchAdminTab('honor'); }catch(e){}
+        return;
+      }
+      return _clickH(id);
+    };
+  }
+</script>
 <style id="wcCertGlobal">
 .ch-ov{position:fixed;inset:0;z-index:10090;background:rgba(15,5,25,.78);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;backdrop-filter:blur(4px)}
 .ch-cert{position:relative;width:100%;max-width:410px;margin:0 auto;animation:chPop .5s both}
@@ -33821,7 +33994,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12301923';
+  var BUILD_ID = '12301935';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -37114,124 +37287,6 @@ safe-buffer/index.js:
   }
   var n = 0;
   var t = setInterval(function(){ if(fire() || ++n > 80) clearInterval(t); }, 250);
-})();
-</script>
-
-<!-- ===== 💡 الرد على الاقتراحات والمشكلات + نوتفيكيشن الإدارة والطالب ===== -->
-<script>
-(function(){
-  /* 1) نوتفيكيشن الطالب الشخصي: target = phone:<رقم الطالب> يوصل لصاحبه بس */
-  var _targetsMe = window.notifTargetsMe;
-  if(typeof _targetsMe === 'function'){
-    window.notifTargetsMe = function(n){
-      if(n && typeof n.target === 'string' && n.target.indexOf('phone:') === 0){
-        return !!(typeof myStudent !== 'undefined' && myStudent && String(myStudent.phone||'') === n.target.slice(6));
-      }
-      return _targetsMe(n);
-    };
-  }
-  /* 2) اقتراح جديد = أولوية مراجعة في إشعارات الإدارة (بيعدّ في البادج) */
-  var _tier = window.notifTier;
-  if(typeof _tier === 'function'){
-    window.notifTier = function(type){ return type === 'feedback_new' ? 'review' : _tier(type); };
-  }
-  /* 3) الضغط على نوتفيكيشن الاقتراح يفتح تبويب الاقتراحات */
-  var _click = window.handleNotifClick;
-  if(typeof _click === 'function'){
-    window.handleNotifClick = function(id){
-      var n = (typeof adminNotifications !== 'undefined') && adminNotifications.find(function(x){ return x.id === id; });
-      if(n && n.type === 'feedback_new'){
-        n.read = true; try{ renderNotifBadges(); }catch(e){}
-        try{ closeAllNotifsModal(); }catch(e){}
-        try{ openAdmin(); switchAdminTab('feedback'); }catch(e){}
-        return;
-      }
-      return _click(id);
-    };
-  }
-  /* 4) متابعة الاقتراحات الجديدة للإدارة: أول تحميل + كل دقيقة */
-  async function pollFeedback(){
-    try{
-      if(!(typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked)) return;
-      var r = await _supabase.rpc('admin_list_app_feedback', { p_token: adminToken });
-      if(r.error || !r.data) return;
-      /* القايمة اللي جوه الجرس بتتمسح لما الجرس يتخبّى أو الصفحة تتحمل،
-         فبنعيد إضافة اللي مش موجود فيها بدل ما نعتبره «اتشاف» خلاص. */
-      var have = {};
-      try{ (adminNotifications || []).forEach(function(x){ have[x.id] = 1; }); }catch(e){}
-      r.data.filter(function(f){ return f.status === 'new' && !f.is_admin; }).forEach(function(f){
-        if(have['feedback-' + f.id]) return; have['feedback-' + f.id] = 1;
-        addAdminNotification({ id:'feedback-'+f.id, type:'feedback_new',
-          icon: f.kind === 'problem' ? 'fa-screwdriver-wrench' : 'fa-lightbulb',
-          title: (f.kind === 'problem' ? 'مشكلة جديدة من طالب 🛠️' : 'اقتراح جديد من طالب 💡'),
-          body: (f.student_name || 'طالب') + ': ' + String(f.body||'').slice(0,90),
-          phone: f.student_phone || '', time: f.created_at ? new Date(f.created_at) : new Date(), read:false });
-      });
-    }catch(e){}
-  }
-  setInterval(pollFeedback, 45000);
-  setTimeout(pollFeedback, 4000);
-  setTimeout(pollFeedback, 12000);
-  var _showBell = window.showAdminNotifBell;
-  if(typeof _showBell === 'function'){
-    window.showAdminNotifBell = function(){
-      var out = _showBell.apply(null, arguments);
-      try{ setTimeout(pollFeedback, 1200); }catch(e){}
-      return out;
-    };
-  }
-  window.mzFbPoll = pollFeedback;
-
-  /* 5) زرار «رد على الطالب» في كل كارت اقتراح + نافذة الرد */
-  var _render = window.mzFbRender;
-  if(typeof _render === 'function'){
-    window.mzFbRender = function(box, rows){
-      window.__mzFbRows = rows || [];
-      _render(box, rows);
-      var cards = box.querySelectorAll('.mz-fb-card');
-      var list = (rows||[]).filter(function(x){ return (typeof mzFbFilter==='undefined'||mzFbFilter==='all') ? true : (mzFbFilter==='new' ? x.status==='new' : x.kind===mzFbFilter); });
-      cards.forEach(function(card, i){
-        var f = list[i]; if(!f || f.is_admin || !f.student_phone) return;
-        var act = card.querySelector('.mz-fb-act'); if(!act || act.querySelector('.mz-fb-reply')) return;
-        var b = document.createElement('button'); b.className = 'mz-fb-reply'; b.textContent = '↩️ رد على الطالب';
-        b.style.cssText = 'background:linear-gradient(135deg,var(--gold,#D3A94E),var(--gold-deep,#A67F2E));color:#fff';
-        b.onclick = function(){ mzFbReplyOpen(f); };
-        act.insertBefore(b, act.firstChild);
-      });
-    };
-  }
-  window.mzFbReplyOpen = function(f){
-    var old = document.getElementById('mzFbReplyOv'); if(old) old.remove();
-    var ov = document.createElement('div'); ov.id = 'mzFbReplyOv';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:2147482600;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:rgba(30,20,28,.5);backdrop-filter:blur(5px);font-family:Cairo,Tahoma,sans-serif;direction:rtl';
-    var esc = function(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
-    ov.innerHTML = '<div style="width:100%;max-width:420px;border-radius:26px;padding:22px 18px 16px;background:var(--card,#fff);color:var(--ink,#2C2230);border:1.5px solid color-mix(in srgb,var(--gold,#D3A94E) 40%,transparent);box-shadow:0 24px 60px rgba(0,0,0,.3)">'
-      + '<div style="font-weight:900;font-size:1.02rem;margin-bottom:8px">↩️ الرد على ' + esc(f.student_name||'الطالب') + '</div>'
-      + '<div style="font-size:.8rem;font-weight:700;line-height:1.8;background:color-mix(in srgb,var(--gold,#D3A94E) 12%,transparent);border-radius:14px;padding:10px 12px;margin-bottom:12px">' + (f.kind==='problem'?'🛠️ مشكلته: ':'💡 اقتراحه: ') + esc(f.body) + '</div>'
-      + '<textarea id="mzFbReplyTa" maxlength="600" placeholder="اكتب ردك هنا… هيوصل الطالب في إشعاراته" style="width:100%;min-height:96px;resize:none;border-radius:16px;border:1.5px solid var(--line,#ddd);background:transparent;color:inherit;font-family:inherit;font-size:.88rem;font-weight:700;padding:12px;box-sizing:border-box;outline:none"></textarea>'
-      + '<button id="mzFbReplyGo" style="width:100%;border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:.92rem;padding:13px;border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--teal,#4FA69A),var(--teal-deep,#2E6B62));margin-top:10px">ابعت الرد للطالب</button>'
-      + '<button id="mzFbReplyX" style="display:block;width:100%;margin-top:4px;border:0;background:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:.78rem;padding:9px;color:var(--ink-soft,#888)">إلغاء</button></div>';
-    document.body.appendChild(ov);
-    ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
-    document.getElementById('mzFbReplyX').onclick = function(){ ov.remove(); };
-    document.getElementById('mzFbReplyGo').onclick = async function(){
-      var ta = document.getElementById('mzFbReplyTa'), txt = ta.value.trim();
-      if(txt.length < 2){ ta.focus(); return; }
-      var go = this; go.disabled = true; go.textContent = 'جارِ الإرسال…';
-      try{
-        await adminUpsertRow('notifications', {
-          title: f.kind === 'problem' ? 'رد الإدارة على مشكلتك 🛠️' : 'رد الإدارة على اقتراحك 💡',
-          body: txt + '\n\n— بخصوص ' + (f.kind==='problem'?'مشكلتك':'اقتراحك') + ': «' + String(f.body||'').slice(0,160) + '»',
-          target: 'phone:' + f.student_phone
-        });
-        try{ await _supabase.rpc('admin_set_app_feedback', { p_token: adminToken, p_id: f.id, p_action: 'done' }); }catch(e){}
-        ov.remove();
-        try{ showToast('✅ الرد وصل للطالب في إشعاراته'); }catch(e){}
-        try{ mzFbAdminLoad(); }catch(e){}
-      }catch(e){ go.disabled = false; go.textContent = 'ابعت الرد للطالب'; try{ showToast('❌ ما اتبعتش، جرّب تاني'); }catch(_){} }
-    };
-    setTimeout(function(){ var t=document.getElementById('mzFbReplyTa'); if(t) t.focus(); }, 80);
-  };
 })();
 </script>
 </body>
