@@ -37150,14 +37150,17 @@ safe-buffer/index.js:
     };
   }
   /* 4) متابعة الاقتراحات الجديدة للإدارة: أول تحميل + كل دقيقة */
-  var seen = {};
   async function pollFeedback(){
     try{
       if(!(typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked)) return;
       var r = await _supabase.rpc('admin_list_app_feedback', { p_token: adminToken });
       if(r.error || !r.data) return;
+      /* القايمة اللي جوه الجرس بتتمسح لما الجرس يتخبّى أو الصفحة تتحمل،
+         فبنعيد إضافة اللي مش موجود فيها بدل ما نعتبره «اتشاف» خلاص. */
+      var have = {};
+      try{ (adminNotifications || []).forEach(function(x){ have[x.id] = 1; }); }catch(e){}
       r.data.filter(function(f){ return f.status === 'new' && !f.is_admin; }).forEach(function(f){
-        if(seen[f.id]) return; seen[f.id] = 1;
+        if(have['feedback-' + f.id]) return; have['feedback-' + f.id] = 1;
         addAdminNotification({ id:'feedback-'+f.id, type:'feedback_new',
           icon: f.kind === 'problem' ? 'fa-screwdriver-wrench' : 'fa-lightbulb',
           title: (f.kind === 'problem' ? 'مشكلة جديدة من طالب 🛠️' : 'اقتراح جديد من طالب 💡'),
@@ -37166,8 +37169,17 @@ safe-buffer/index.js:
       });
     }catch(e){}
   }
-  setInterval(pollFeedback, 60000);
+  setInterval(pollFeedback, 45000);
   setTimeout(pollFeedback, 4000);
+  setTimeout(pollFeedback, 12000);
+  var _showBell = window.showAdminNotifBell;
+  if(typeof _showBell === 'function'){
+    window.showAdminNotifBell = function(){
+      var out = _showBell.apply(null, arguments);
+      try{ setTimeout(pollFeedback, 1200); }catch(e){}
+      return out;
+    };
+  }
   window.mzFbPoll = pollFeedback;
 
   /* 5) زرار «رد على الطالب» في كل كارت اقتراح + نافذة الرد */
