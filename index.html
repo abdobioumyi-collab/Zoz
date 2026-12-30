@@ -32918,6 +32918,13 @@ safe-buffer/index.js:
 
   /* ---------- 8) RESULT ---------- */
 
+  /* الوحدة المفتوحة: currentUnit معرّفة في سكربت المنصة بـ let، فمش على window */
+  function curUnitSafe() {
+    var u = null;
+    try { if (typeof currentUnit !== 'undefined' && currentUnit) u = currentUnit; } catch (e) { }
+    if (!u) { try { if (window.currentUnit) u = window.currentUnit; } catch (e) { } }
+    return u || null;
+  }
   /* ---------- بيانات الغرفة في سجل الجولة: كود الغرفة، صاحب ولا لاعب، عدد اللاعبين ---------- */
   function roundLogMeta() {
     var net = S.net || null;
@@ -32939,8 +32946,9 @@ safe-buffer/index.js:
     try {
       if (typeof _supabase === 'undefined' || typeof myStudent === 'undefined' || !myStudent || !myStudent.phone) return fin('guest');
       if (myStudent.status && myStudent.status !== 'active') return fin(null);
-      var unit = (window.currentUnit && window.currentUnit.id) || null;
-      var title = (window.currentUnit && window.currentUnit.title) || '';
+      var CU = curUnitSafe();
+      var unit = (CU && CU.id) || null;
+      var title = (CU && CU.title) || '';
       var pct = total ? Math.round((correct || 0) * 100 / total) : 0;
       _supabase.rpc('record_word_game', {
         p_phone: myStudent.phone, p_unit_id: unit,
@@ -33521,7 +33529,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12301822';
+  var BUILD_ID = '12301831';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
@@ -35785,6 +35793,13 @@ safe-buffer/index.js:
 
 
 
+  /* الوحدة المفتوحة: currentUnit معرّفة في سكربت المنصة بـ let، فمش على window */
+  function curUnitSafe() {
+    var u = null;
+    try { if (typeof currentUnit !== 'undefined' && currentUnit) u = currentUnit; } catch (e) { }
+    if (!u) { try { if (window.currentUnit) u = window.currentUnit; } catch (e) { } }
+    return u || null;
+  }
   /* ---------- بيانات الغرفة في سجل الجولة: كود الغرفة، صاحب ولا لاعب، عدد اللاعبين ---------- */
   function roundLogMeta() {
     var net = S.net || null;
@@ -35806,8 +35821,9 @@ safe-buffer/index.js:
     try {
       if (typeof _supabase === 'undefined' || typeof myStudent === 'undefined' || !myStudent || !myStudent.phone) return fin('guest');
       if (myStudent.status && myStudent.status !== 'active') return fin(null);
-      var unit = (window.currentUnit && window.currentUnit.id) || null;
-      var title = (window.currentUnit && window.currentUnit.title) || '';
+      var CU = curUnitSafe();
+      var unit = (CU && CU.id) || null;
+      var title = (CU && CU.title) || '';
       var pct = total ? Math.round((correct || 0) * 100 / total) : 0;
       _supabase.rpc('record_word_game', {
         p_phone: myStudent.phone, p_unit_id: unit,
