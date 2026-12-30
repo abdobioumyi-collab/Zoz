@@ -10196,7 +10196,7 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
   var CH='mz-live-rooms';
   var myId='lv'+Math.random().toString(36).slice(2,10);
   var ch=null, subbed=false, hostInfo=null, viewing=null;
-  var rooms={}, done={}, watch={};
+  var rooms={}, done={}, watch={}, obs=null, observedRow=null;
   var GAME={hunt:'صائد الكلمات', challenge:'تحدي الكلمات'};
   function sb(){ try{ return (typeof _supabase!=='undefined')?_supabase:null; }catch(e){ return null; } }
   function esc2(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -10282,6 +10282,18 @@ function appStatsOpen(k){ const d = document.getElementById('appStatsDetail'); i
       '</div>' +
       '<div class="mzst-lbl" style="font-weight:900">مباشر دلوقتي</div>';
     card.onclick=function(){ openView(r.code); };
+    if(observedRow!==row){
+      try{ if(obs) obs.disconnect(); }catch(e){}
+      observedRow=row;
+      try{
+        obs=new MutationObserver(function(){
+          var c=document.getElementById('mzLiveCard');
+          if(!c || !roomsList().length) return;
+          if(row.firstElementChild!==c){ try{ row.insertBefore(c, row.firstElementChild); }catch(e){} }
+        });
+        obs.observe(row,{childList:true});
+      }catch(e){}
+    }
   }
   function openView(code){
     viewing=String(code).toUpperCase(); ensure();
@@ -33714,7 +33726,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12301900';
+  var BUILD_ID = '12301901';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
