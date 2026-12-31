@@ -8202,7 +8202,7 @@ async function playAllWords(listOverride){
     if(cardEl) cardEl.classList.add('playing');
     await speakAndWait(w.word_en, ttsSpeed);
     if(playAllToken !== myToken) return;
-    mzListenCount(w);
+    mzListenCount(w, true);
     await sleep(350);
   }
   document.querySelectorAll('.word-card.playing').forEach(c => c.classList.remove('playing'));
@@ -8309,11 +8309,12 @@ function checkWordAllowed(word){
 }
 /* ---- 🎧 نقاط السماع: بنعدّ الكلمات المختلفة بس، والسيرفر بيحط سقف يومي ---- */
 const mzListen = { q:new Set(), seen:new Set(), last:0, timer:null };
-function mzListenCount(word){
+function mzListenCount(word, force){
   try{
     if(window.MZ_SV || !myStudent || myStudent.status !== 'active' || !word || word.id == null) return;
     const now = Date.now();
-    if(now - mzListen.last < 900) return;            // ضغط سريع ورا بعض مش بيتحسب
+    // الضغط السريع بإيد الطالب مش بيتحسب، لكن التشغيل المتتابع (تسميع الكل) بيتحسب كله
+    if(!force && now - mzListen.last < 900) return;
     const id = String(word.id);
     if(mzListen.seen.has(id)) return;                // نفس الكلمة مرتين = مرة
     mzListen.last = now; mzListen.seen.add(id); mzListen.q.add(id);
@@ -34005,7 +34006,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12302352';
+  var BUILD_ID = '12311518';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
