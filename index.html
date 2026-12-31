@@ -32528,6 +32528,23 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 /* ===== الصوت: حالة تحميل مكتبة الكلمات — المكان الوحيد اللي بيبان فيه ===== */
 (function(){
   var CACHE = 'mz-pa-v4';
+  var TOTAL = 0, LIB_BYTES = 0, CHECKING = true;
+  try{ TOTAL = +(localStorage.getItem('mz_pa_total')||0) || 0; }catch(e){ TOTAL = 0; }
+  try{ LIB_BYTES = +(localStorage.getItem('mz_pa_libbytes')||0) || 0; }catch(e){ LIB_BYTES = 0; }
+  if(TOTAL > 0) CHECKING = false;
+  /* عدد الملفات من المانيفست بدري — قبل أي تحميل */
+  (function loadManifest(){
+    fetch('audio/manifest.json', { cache: 'force-cache' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(list){
+      if(!Array.isArray(list) || !list.length) return;
+      var n = 0, b = 0;
+      list.forEach(function(x){ if(x && x.n){ n++; b += (+x.s || 0); } });
+      if(!n) return;
+      TOTAL = n; LIB_BYTES = b; CHECKING = false;
+      window._paLibTotal = n; window._paLibBytes = b;
+      try{ localStorage.setItem('mz_pa_total', String(n)); localStorage.setItem('mz_pa_libbytes', String(b)); }catch(e){}
+      if(window.mzAudioRefresh) window.mzAudioRefresh();
+    }).catch(function(){});
+  })();
   function bytes(){ try{ return +(localStorage.getItem('mz_pa_bytes')||0); }catch(e){ return 0; } }
   function mb(b){ return Math.round(b/1048576); }
   async function count(){
@@ -32542,7 +32559,7 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
     var det = document.getElementById('qmAudioDetail');
     if(!dot || !sub) return;
     var state, color, text, pctText = '';
-    if(!total){ state='grey'; color='#B9B3C2'; text='لسه مابدأش'; }
+    if(CHECKING || !total){ state='checking'; color='#B9B3C2'; text='بيتحقق…'; }
     else if(done >= total){ state='green'; color='#2E9E63'; text='كل الكلمات متحمّلة'; pctText='✓'; }
     else if(done > 0){ state='amber'; color='#E0A32E'; var p = Math.floor(done*100/total); text='بيتحمّل… ' + p + '%'; pctText = p + '%'; }
     else { state='grey'; color='#B9B3C2'; text='لسه مابدأش'; }
@@ -32551,6 +32568,10 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
     if(pct){ if(pctText){ pct.textContent = pctText; pct.style.display='flex'; pct.style.background = color; pct.style.color = '#fff'; } else pct.style.display='none'; }
     if(det && det.style.display !== 'none'){
       var used = bytes(), left = Math.max(0, total - done);
+      if(CHECKING || !total){
+        det.innerHTML = 'بيتحقق من عدد ملفات الصوت…';
+        return state;
+      }
       det.innerHTML = 'ملفات الصوت: <b>' + done.toLocaleString('en-US') + '</b> من <b>' + total.toLocaleString('en-US') + '</b><br>'
         + 'فاضل: <b>' + left.toLocaleString('en-US') + '</b> ملف<br>'
         + 'المساحة: <b>~' + mb(used) + ' ميجا</b> من ~' + mb(libBytes || 0) + ' ميجا';
@@ -32561,7 +32582,8 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
   async function refresh(){
     if(busy) return; busy = true;
     try{
-      var total = window._paLibTotal || 0, libBytes = window._paLibBytes || 0;
+      var total = window._paLibTotal || TOTAL || 0, libBytes = window._paLibBytes || LIB_BYTES || 0;
+      if(total > 0 && CHECKING){ CHECKING = false; }
       var done = await count();
       if(done > total) done = total;
       paint(done, total, libBytes);
@@ -34443,7 +34465,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311902';
+  var BUILD_ID = '12311941';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
