@@ -32061,7 +32061,7 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
         try{ closeAllNotifsModal(); }catch(e){}
         try{ if(typeof closeNotifCenter === 'function') closeNotifCenter(); }catch(e){}
         try{ if(typeof fbBanner === 'function') fbBanner(); }catch(e){}
-        var _fid = String(n.id).replace('feedback-','');
+        var _fid = n.fid || String(n.id).replace('feedback-','');
         var _m = (typeof _fbMeta !== 'undefined' && _fbMeta[_fid]) || {};
         try{ window.mzFbOpenThread(_fid, 'admin', { intro: _m.body || '', name:'الإدارة', phone: _m.phone || n.phone || '' }); }catch(e){}
         return;
@@ -32088,7 +32088,7 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
         n.read = true;
         try{ renderNotifBadges(); }catch(e){}
         fbBanner();
-        var fid = String(n.id).replace('feedback-','');
+        var fid = n.fid || String(n.id).replace('feedback-','');
         var m = _fbMeta[fid] || {};
         try{ window.mzFbOpenThread(fid, 'admin', { intro: m.body || '', name:'الإدارة', phone: m.phone || n.phone || '' }); }catch(e){}
       };
@@ -32148,7 +32148,7 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
             if(fid) _fbMeta[fid] = _fbMeta[fid] || { body:'', phone:e.phone, name:m.name||'' };
             var age = e.created_at ? (_now - new Date(e.created_at).getTime()) : 0;
             var fresh = age < 12*3600*1000;
-            addAdminNotification({ id:key, type:'fb_reply', icon:'fa-reply',
+            addAdminNotification({ id:key, type:'fb_reply', fid:fid, icon:'fa-reply',
               title:'رد جديد من طالب في محادثة شكوى',
               body:(m.name || 'طالب') + ': ' + String(m.body||'').slice(0,80),
               phone:e.phone||'', time:e.created_at?new Date(e.created_at):new Date(),
@@ -34146,7 +34146,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311622';
+  var BUILD_ID = '12311624';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
