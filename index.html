@@ -26970,7 +26970,7 @@ setInterval(function(){try{syncBtns();}catch(e){}},500);
    بانر شكوى الإدارة) بيمر من هنا. لو فيه كارت ظاهر، اللي بعده بيستنى في
    طابور وبيطلع لوحده أول ما اللي قبله يتقفل — مفيش تراكب ومفيش ضياع. */
 (function(){
-  var SEL='#mzPushAsk,#mzStageAsk,#mzInstall,#mzdIntro,#mzFbThreadOv,#mzAdmFbBanner,.db-brief-ov,.mz-brief-ov,.mz-brief,#mzdViewer';
+  var SEL='#mzPushAsk,#mzStageAsk,#mzInstall,#mzdIntro,#mzFbThreadOv,#mzAdmFbBanner,#dbOv,#dbBriefOv,#mzContinueOv,#mzProgOv,#hnAdminOv,#mzdViewer,.hn-ov,.db-brief-ov,.mz-brief-ov,.mz-brief';
   function shown(){
     var els=document.querySelectorAll(SEL);
     for(var i=0;i<els.length;i++){
@@ -34187,7 +34187,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311630';
+  var BUILD_ID = '12311633';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
