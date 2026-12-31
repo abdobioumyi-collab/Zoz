@@ -32118,14 +32118,22 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
       var have = {};
       try{ (adminNotifications || []).forEach(function(x){ have[x.id] = 1; }); }catch(e){}
       var added = [];
+      var _now = Date.now(), FRESH_MS = 48*3600*1000;
       (r.data || []).filter(function(f){ return f.status === 'new' && !f.is_admin; }).forEach(function(f){
         if(have['feedback-' + f.id]) return; have['feedback-' + f.id] = 1;
         added.push(f);
+      });
+      /* الأقدم أولًا عشان الأحدث يطلع فوق البانر — والقديم (أكتر من 48 ساعة)
+         بيتسجل في القايمة كمقروء من غير ما يزنّ على المس. */
+      added.sort(function(a,b){ return new Date(a.created_at||0) - new Date(b.created_at||0); });
+      added.forEach(function(f){
+        var fresh = f.created_at ? (_now - new Date(f.created_at).getTime()) < FRESH_MS : true;
         addAdminNotification({ id:'feedback-'+f.id, type:'feedback_new',
           icon: f.kind === 'problem' ? 'fa-screwdriver-wrench' : 'fa-lightbulb',
           title: (f.kind === 'problem' ? 'مشكلة جديدة من طالب 🛠️' : 'اقتراح جديد من طالب 💡'),
           body: (f.student_name || 'طالب') + ': ' + String(f.body||'').slice(0,90),
-          phone: f.student_phone || '', time: f.created_at ? new Date(f.created_at) : new Date(), read:false });
+          phone: f.student_phone || '', time: f.created_at ? new Date(f.created_at) : new Date(),
+          read: !fresh });
       });
       if(added.length){
         fbBanner();
@@ -34113,7 +34121,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311553';
+  var BUILD_ID = '12311555';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
