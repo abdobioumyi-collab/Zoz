@@ -20459,6 +20459,71 @@ async function callAIMulti(payload,onStatus){
 }
 /* جسر للمولّد الخارجي (توليد أسئلة الكلمات) — بيسمح بنداء نفس المساعد ونفس حدّ الاستخدام اليومي */
   window.mzaiBridge = { call: callAI, remaining: mzaiRemaining, bump: mzaiBumpUsed };
+
+  /* ===== سلسلة الرد السريع: موديل بمهلة قصيرة → إعادة محاولة → المسار الاحتياطي → المولّد المحلي =====
+     كل ده مخفي عن الطالب: رد واحد، من غير رسالة خطأ ومن غير انتظار طويل.
+     بنسجّل مين اللي رد (model:first / model:retry / secondary / local / canned) في localStorage و__mzaiLastPath. */
+  (function(){
+    function fastAttempt(ep, payload, ms){
+      return new Promise(function(resolve){
+        try{
+          var ctl = new AbortController();
+          var tm = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, ms);
+          fetch(ep, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload), signal: ctl.signal })
+            .then(function(r){ return r.text().then(function(t){ return { status:r.status, ok:r.ok, text:t }; }); })
+            .then(function(x){
+              clearTimeout(tm);
+              var j=null; try{ j=JSON.parse(x.text); }catch(e){}
+              if(x.ok && j) return resolve({ ok:true, data:j });
+              resolve({ ok:false, status:x.status, msg:(j && (j.error || j.message)) || ('HTTP ' + x.status) });
+            })
+            .catch(function(e){ clearTimeout(tm); resolve({ ok:false, status:0, msg:(e && e.name) || 'net' }); });
+        }catch(e){ resolve({ ok:false, status:0, msg:'net' }); }
+      });
+    }
+    function note(path){
+      try{
+        var k='mzai_path_stats', o={};
+        try{ o = JSON.parse(localStorage.getItem(k) || '{}') || {}; }catch(e){ o={}; }
+        o[path] = (o[path] || 0) + 1;
+        localStorage.setItem(k, JSON.stringify(o));
+      }catch(e){}
+      window.__mzaiLastPath = path;
+      try{ console.log('[mzai] answered by: ' + path); }catch(e){}
+    }
+    window.mzaiPathStats = function(){ try{ return JSON.parse(localStorage.getItem('mzai_path_stats') || '{}'); }catch(e){ return {}; } };
+    async function answer(payload, onStatus){
+      var ep = ''; try{ ep = localStorage.getItem('mzai_endpoint') || ''; }catch(e){}
+      ep = ep || window.MZAI_ENDPOINT || '';
+      var t0 = Date.now();
+      if(ep){
+        var a = await fastAttempt(ep, payload, 6000);
+        if(a.ok){ note('model:first'); a.data._mzms = Date.now()-t0; return a.data; }
+        if(onStatus) { try{ onStatus(''); }catch(e){} }
+        var b = await fastAttempt(ep, payload, 6000);
+        if(b.ok){ note('model:retry'); b.data._mzms = Date.now()-t0; return b.data; }
+        var sec = ep.replace(/[^\/]+$/, 'ai-quiz');
+        if(sec && sec !== ep){
+          var c = await fastAttempt(sec, payload, 7000);
+          if(c.ok){ note('secondary'); c.data._mzms = Date.now()-t0; return c.data; }
+        }
+      }
+      try{
+        if(typeof window.mzHardGenerateLocal === 'function'){
+          var loc = await window.mzHardGenerateLocal(payload && payload.args ? payload.args : payload);
+          if(loc && (loc.reply || (loc.actions && loc.actions.length))){ note('local'); return { reply: loc.reply || 'جاهز.', actions: loc.actions || [] }; }
+        }
+      }catch(e){}
+      note('canned');
+      return { reply:'أنا معاك — بس مش قادر أجاوب السؤال ده دلوقتي. جرّب تسألني بطريقة تانية، أو افتح الوحدة وهتلاقي الكلمات والتمارين جاهزة.', actions:[] };
+    }
+    window.mzaiFastAnswer = answer;
+    if(window.mzaiBridge && typeof window.mzaiBridge.call === 'function'){
+      var base = window.mzaiBridge.call;
+      window.mzaiBridge.call = function(payload, onStatus){ return answer(payload, onStatus); };
+      window.mzaiBridge.slow = base;
+    }
+  })();
   /* وضع التشخيص الفني: مخفي عن الجميع افتراضياً، وبيتفعّل بس لو حطيتي ?mzdebug=1 في آخر رابط الصفحة
    (أو نفّذي في الكونسول: localStorage.setItem('mzai_debug','1')) — عشان تشوفي التفاصيل وقت ما تحتاجيها بس. */
 function mzaiDebugOn(){ return true; /* TEMP: تفعيل مؤقت لإظهار تفاصيل الخطأ الحقيقي — رجّعيها زي ما كانت بعد ما تعرفي السبب */ }
@@ -34361,7 +34426,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311847';
+  var BUILD_ID = '12311856';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
