@@ -20879,6 +20879,16 @@ window.mzaiFabClick=function(e){ if(mzaiDragged){ mzaiDragged=false; return; } t
   window.mzaiSyncChatFabPos = syncChatFab; // يستخدمها كود شات الصفوف عشان يظبط مكان فقاعتها أول ما تظهر
 })();
 
+/* 🚫 شات الصفوف (الغرف الجماعية) اتلغى بالكامل — قرار المس.
+   مفيش غرفة صف تتفتح لأي حد، لا للطالب ولا للإدارة.
+   التواصل الوحيد الباقي: محادثة كل شكوى لوحدها بين الإدارة والطالب صاحبها. */
+window.MZ_GRADE_CHAT_OFF = true;
+try{
+  var _gco=document.createElement('style');
+  _gco.textContent='#gchatFab,#gchatAdminFab,#gchatStageMenu,#gchatStageOverlay,#qmChatRow,#gchatTabBtn,#panel-gchat{display:none!important;visibility:hidden!important;pointer-events:none!important}';
+  document.head.appendChild(_gco);
+}catch(e){}
+
 /* ---------- إظهار/إخفاء الفقاعة حسب حالة تسجيل دخول الإدارة ----------
    بتتبع كلاس mz-adm على <html> اللي بيتحط أول ما الجهاز يتعرف عليه كأدمن
    (سواء من جلسة محفوظة وقت فتح الصفحة، أو بعد تسجيل دخول جديد) — مش لازم
@@ -20892,7 +20902,7 @@ window.mzaiFabClick=function(e){ if(mzaiDragged){ mzaiDragged=false; return; } t
     const cf=$('gchatAdminFab');
     if(cf){
       const wasHidden = cf.style.display !== 'flex';
-      cf.style.display = isAdm ? 'flex' : 'none';
+      cf.style.display = (isAdm && !window.MZ_GRADE_CHAT_OFF) ? 'flex' : 'none';
       if(isAdm && wasHidden && window.mzaiSyncChatFabPos) window.mzaiSyncChatFabPos();
     }
   }
@@ -21279,6 +21289,7 @@ function gchatAutoModerate(messageId){
 
 /* ---------- فتح/قفل نافذة الشات ---------- */
 function gchatOpenPanel(){
+  if(window.MZ_GRADE_CHAT_OFF) return;
   if(!gchatStudentActive()) return;
   document.getElementById('gchatPanel').classList.add('open');
   document.body.classList.add('gchat-open');
@@ -22169,6 +22180,7 @@ if(!MZ_STUDENT_CHAT_OFF) setInterval(async () => {
 ============================================================ */
 let gchatAdminInited = false;
 function gchatAdminInit(){
+  if(window.MZ_GRADE_CHAT_OFF) return;
   if(!adminToken) return;
   if(!gchatAdminInited){
     const sel = document.getElementById('gchatMonitorStage');
@@ -22441,6 +22453,7 @@ function gchatAdminSeenKey(stageKey){ return 'gchat_admin_seen_' + stageKey; }
    صف عشان نعرف نجيب عداد "غير مقروء" لحظي، وبتجيب أول قراءة للعداد من
    آخر وقت زارت فيه المس هذا الصف (محفوظ في localStorage على الجهاز). */
 async function gchatAdminStart(){
+  if(window.MZ_GRADE_CHAT_OFF) return;
   if(!adminToken) return;
   gchatAdminUnread = {};
   for(const s of (STAGES || [])){
@@ -22528,6 +22541,7 @@ function gchatAdminBuildStageMenu(){
   }).join('');
 }
 function gchatAdminFabClick(){
+  if(window.MZ_GRADE_CHAT_OFF) return;
   if(gchatStageMenuOpen){ gchatCloseStageMenu(); return; }
   if(window.mzaiSyncChatFabPos) window.mzaiSyncChatFabPos(); // تأكيد إن الفقاعة في مكانها الفعلي قبل ما نحسب مكان القائمة عليها
   gchatAdminBuildStageMenu();
@@ -22544,6 +22558,7 @@ function gchatCloseStageMenu(){
 
 /* ---------- فتح شات صف معين بصفة تيم/إدارة (بنفس نافذة gchatPanel) ---------- */
 function gchatAdminOpenStage(stageKey){
+  if(window.MZ_GRADE_CHAT_OFF) return;
   try{ gchatCancelReply(); }catch(_){}
   gchatCloseStageMenu();
   const st = (STAGES || []).find(s => s.key === stageKey);
@@ -22912,6 +22927,7 @@ function gchatSyncOutside(){
   if(cc){ cc.textContent = txt; cc.style.display = n > 0 ? 'flex' : 'none'; }
 }
 function qmOpenChat(){
+  if(window.MZ_GRADE_CHAT_OFF) return;
   try{ closeQuickMenu(); }catch(_){}
   if(document.documentElement.classList.contains('mz-adm')){
     if(!gchatStageMenuOpen) gchatAdminFabClick(); // نفس قائمة الصفوف اللي بتفتح من الأيقونة العايمة
@@ -29133,8 +29149,9 @@ function vwmInit(root){
         + '<p class="mz-sg-p">إيه اللي عايز تقوله لنا؟</p>'
         + '<button type="button" class="mz-sg-opt" data-k="idea"><span class="mz-sg-oi" style="background:linear-gradient(135deg,var(--gold,#D3A94E),var(--gold-deep,#A67F2E))">💡</span><span><b>اقتراح لتطوير البرنامج</b><small>فكرة أو ميزة نفسك تتضاف</small></span></button>'
         + '<button type="button" class="mz-sg-opt" data-k="problem"><span class="mz-sg-oi" style="background:linear-gradient(135deg,#e0685f,#c2577a)">🛠️</span><span><b>واجهتني مشكلة في البرنامج</b><small>قولنا إيه اللي حصل وهنصلّحه</small></span></button>'
+        + '<button type="button" class="mz-sg-opt" data-k="mine"><span class="mz-sg-oi" style="background:linear-gradient(135deg,#4FA69A,#2E6B62)">🗂️</span><span><b>شكاوى واقتراحات سابقة</b><small>كل واحدة في شيت لوحدها مع ردود الإدارة</small></span></button>'
         + '<button type="button" class="mz-sg-x" id="mzSgX">إلغاء</button>';
-      box.querySelectorAll('.mz-sg-opt').forEach(function(bt){ bt.onclick = function(){ renderForm(bt.getAttribute('data-k')); }; });
+      box.querySelectorAll('.mz-sg-opt').forEach(function(bt){ bt.onclick = function(){ var k = bt.getAttribute('data-k'); if(k === 'mine') return renderMine(); renderForm(k); }; });
       $('mzSgX').onclick = close;
     }
 
@@ -29178,24 +29195,44 @@ function vwmInit(root){
         + '<button type="button" class="mz-sg-x" id="mzSgBack2">رجوع</button>';
       $('mzSgBack2').onclick = renderChoose;
       var list = $('mzSgMineList');
-      var rows = [];
+      function escq(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      function head(f){
+        var b = String(f.body||'');
+        b = b.replace(/^[^\n]*\n/,'').replace(/^النوع:[^\n]*\n*/,'').replace(/^\s+/,'').trim();
+        if(!b) b = String(f.body||'').trim();
+        return b.length > 52 ? b.slice(0,52) + '…' : b;
+      }
+      var rows = [], msgs = [];
       try{
         if(st.phone){
-          var r = await _supabase.from('app_feedback').select('*').eq('student_phone', st.phone).order('created_at',{ascending:false}).limit(30);
+          var dev = ''; try{ dev = localStorage.getItem('mz_device_token') || ''; }catch(e){}
+          var r = await _supabase.rpc('my_app_feedback', { p_phone: st.phone, p_device: dev });
           if(!r.error) rows = r.data || [];
         }
       }catch(e){}
+      try{
+        if(st.phone){
+          var tr = await _supabase.from('student_events').select('phone,meta').eq('event_type','fb_thread').eq('phone', st.phone);
+          if(!tr.error) msgs = tr.data || [];
+        }
+      }catch(e){}
+      var cnt = {};
+      msgs.forEach(function(m){ var k = String((m.meta||{}).fid||''); cnt[k] = (cnt[k]||0) + 1; });
       if(!rows.length){ list.innerHTML = 'مفيش شكاوى ليك لسه. لو بعت شكوى قبل كده هتلاقيها هنا.'; return; }
       list.innerHTML = rows.map(function(f){
-        return '<button type="button" class="mz-sg-opt" data-fid="' + f.id + '" data-body="' + String(f.body||'').replace(/"/g,'&quot;').replace(/</g,'&lt;') + '">'
+        var n = cnt[String(f.id)] || 0;
+        var sub = (n ? (n === 1 ? 'رد من الإدارة' : 'ردود الإدارة: ' + n) : 'مفيش رد لسه') + ' • ' + (f.status === 'done' ? 'اتقرت' : 'جديدة');
+        return '<button type="button" class="mz-sg-opt" data-fid="' + escq(f.id) + '" data-body="' + escq(f.body) + '">'
           + '<span class="mz-sg-oi" style="background:linear-gradient(135deg,#7A4FC2,#5b34a0)">💬</span>'
-          + '<span><b>' + String(f.body||'').slice(0,40) + '</b><small>' + (f.status==='done'?'اتقرت':'جديدة') + ' • اضغط تفتح المحادثة</small></span></button>';
+          + '<span><b>' + escq(head(f)) + '</b><small>' + sub + '</small></span></button>';
       }).join('');
       list.querySelectorAll('[data-fid]').forEach(function(bt){
         bt.onclick = function(){ window.mzFbOpenThread(bt.getAttribute('data-fid'),'student',{intro:bt.getAttribute('data-body')||'', name:st.name||st.student_name||'', phone:st.phone||''}); };
       });
     }
-    if(kind === 'idea' || kind === 'problem') renderForm(kind); else renderChoose();
+    if(kind === 'mine') renderMine();
+    else if(kind === 'idea' || kind === 'problem') renderForm(kind);
+    else renderChoose();
   };
 
   /* ---------- 3) الأيقونات: تلزق في الجنب + تتخبّى 24 ساعة ---------- */
@@ -31908,9 +31945,11 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
 /* ===== 💬 محادثة لكل شكوى — الشات خاص بالشكوى وصاحبها بس ===== */
 (function(){
   function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  async function threadMsgs(fid){
+  async function threadMsgs(fid, phone){
     try{
-      var r=await _supabase.from('student_events').select('phone,meta,created_at').eq('event_type','fb_thread').order('created_at',{ascending:true});
+      var q=String(phone||'')? _supabase.from('student_events').select('phone,meta,created_at').eq('event_type','fb_thread').eq('phone',String(phone)).order('created_at',{ascending:true})
+                             : _supabase.from('student_events').select('phone,meta,created_at').eq('event_type','fb_thread').order('created_at',{ascending:true});
+      var r=await q;
       if(r.error) return [];
       return (r.data||[]).map(function(e){ return Object.assign({}, e.meta||{}, {at:e.created_at, phone:e.phone}); })
         .filter(function(m){ return String(m.fid)===String(fid); });
@@ -31940,9 +31979,19 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
     };
   }
   window.mzFbOpenThread=async function(fid, role, opts){
-    /* محادثة الشكوى للإدارة بس — الطالب مبقاش يشوف أي محادثة */
-    if(role !== 'admin' && !document.documentElement.classList.contains('mz-adm')) return;
     opts=opts||{};
+    var isAdm = (role === 'admin') || document.documentElement.classList.contains('mz-adm');
+    /* الطالب: بيشوف شكاويه هو بس — كل شكوى في شيت لوحدها، وبدون كتابة */
+    if(!isAdm){
+      var mine=null;
+      try{
+        var dev=''; try{ dev=localStorage.getItem('mz_device_token')||''; }catch(e){}
+        var q=await _supabase.rpc('my_app_feedback',{ p_phone: opts.phone||'', p_device: dev });
+        if(!q.error) mine=(q.data||[]).filter(function(x){ return String(x.id)===String(fid); })[0]||null;
+      }catch(e){}
+      if(!mine) return;
+      opts.intro = mine.body || opts.intro || '';
+    }
     var ov=document.getElementById('mzFbThreadOv');
     if(!ov){
       ov=document.createElement('div'); ov.id='mzFbThreadOv';
@@ -31952,21 +32001,24 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
     ov.innerHTML='<div style="width:100%;max-width:520px;background:#fff;border-radius:22px 22px 0 0;padding:14px;max-height:82vh;display:flex;flex-direction:column">'
       + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-weight:900">💬 محادثة الشكوى</b><button id="mzFbTx" style="border:0;background:#f1eef4;border-radius:10px;padding:6px 10px;font-weight:900;font-family:inherit">✕</button></div>'
       + '<div id="mzFbTlist" style="flex:1;overflow:auto;background:#faf8fc;border-radius:14px;padding:10px;min-height:120px"></div>'
-      + '<div style="display:flex;gap:8px;margin-top:10px"><input id="mzFbTin" placeholder="اكتب ردك…" style="flex:1;border:1px solid #e3dde9;border-radius:12px;padding:10px;font-family:inherit"><button id="mzFbTsnd" style="border:0;background:#7A4FC2;color:#fff;border-radius:12px;padding:10px 14px;font-weight:900;font-family:inherit">ابعت</button></div>'
+      + (isAdm
+          ? '<div style="display:flex;gap:8px;margin-top:10px"><input id="mzFbTin" placeholder="اكتب ردك…" style="flex:1;border:1px solid #e3dde9;border-radius:12px;padding:10px;font-family:inherit"><button id="mzFbTsnd" style="border:0;background:#7A4FC2;color:#fff;border-radius:12px;padding:10px 14px;font-weight:900;font-family:inherit">ابعت</button></div>'
+          : '<div style="margin-top:10px;text-align:center;font-size:.74rem;font-weight:800;color:#8b7f96;line-height:1.7">دي محادثة شكوتك مع الإدارة.<br>لو محتاجة حاجة تانية، ابعت شكوى جديدة من القائمة.</div>')
       + '</div>';
     ov.style.display='flex';
     document.getElementById('mzFbTx').onclick=function(){ ov.style.display='none'; };
     async function paint(){
       var list=document.getElementById('mzFbTlist'); if(!list) return;
-      var ms=await threadMsgs(fid);
+      var ms=await threadMsgs(fid, isAdm ? null : (opts.phone||''));
       list.innerHTML = (opts.intro? '<div style="background:#fff;border:1px solid #eee;border-radius:12px;padding:9px 11px;margin-bottom:8px"><div style="font-size:.7rem;color:#8b7f96;font-weight:900;margin-bottom:3px">الشكوى</div><div style="font-size:.85rem;white-space:pre-wrap">'+esc(opts.intro)+'</div></div>' : '')
         + (ms.length? ms.map(function(m){
             var adm=m.from==='admin';
             return '<div style="display:flex;justify-content:'+(adm?'flex-start':'flex-end')+';margin-bottom:7px"><div style="max-width:80%;background:'+(adm?'#EFE9F7':'#E9F6EF')+';border-radius:14px;padding:8px 11px"><div style="font-size:.68rem;color:#7a6e80;font-weight:900;margin-bottom:2px">'+(adm?'الإدارة':esc(m.name||'الطالب'))+'</div><div style="font-size:.86rem;white-space:pre-wrap">'+esc(m.body)+'</div></div></div>';
-          }).join('') : '<div style="text-align:center;color:#8b7f96;font-size:.8rem;padding:14px">لسه مفيش رسايل — ابدأ المحادثة</div>');
+          }).join('') : '<div style="text-align:center;color:#8b7f96;font-size:.8rem;padding:14px">'+(isAdm?'لسه مفيش رسايل — ابدأ المحادثة':'لسه مفيش رد من الإدارة — شكوتك وصلت وهنرد عليك هنا')+'</div>');
       list.scrollTop=list.scrollHeight;
     }
-    document.getElementById('mzFbTsnd').onclick=async function(){
+    var _snd=document.getElementById('mzFbTsnd');
+    if(_snd) _snd.onclick=async function(){
       var inp=document.getElementById('mzFbTin'), v=(inp.value||'').trim(); if(!v) return;
       inp.value=''; this.disabled=true;
       try{ await sendMsg(fid, role==='admin'?'admin':'student', v, opts.name||'', opts.phone||''); }catch(e){}
@@ -32009,35 +32061,87 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
       if(n && n.type === 'feedback_new'){
         n.read = true; try{ renderNotifBadges(); }catch(e){}
         try{ closeAllNotifsModal(); }catch(e){}
-        try{ openAdmin(); switchAdminTab('feedback'); }catch(e){}
+        try{ if(typeof closeNotifCenter === 'function') closeNotifCenter(); }catch(e){}
+        try{ if(typeof fbBanner === 'function') fbBanner(); }catch(e){}
+        var _fid = String(n.id).replace('feedback-','');
+        var _m = (typeof _fbMeta !== 'undefined' && _fbMeta[_fid]) || {};
+        try{ window.mzFbOpenThread(_fid, 'admin', { intro: _m.body || '', name:'الإدارة', phone: _m.phone || n.phone || '' }); }catch(e){}
         return;
       }
       return _click(id);
     };
   }
-  /* 4) متابعة الاقتراحات الجديدة للإدارة: أول تحميل + كل دقيقة */
+  /* 4) متابعة الاقتراحات الجديدة للإدارة + بانر إعلان فوري
+        (قبل كده كان بيضيفها في القايمة بس من غير أي بانر أو صوت، وكل 45 ثانية) */
+  var _fbMeta = {};        /* fid -> {body, phone, name, kind} */
+  var _fbFirstPoll = true; /* أول قراءة = اللي موجود قبل كده، من غير صوت */
+  function fbBanner(){
+    var b = document.getElementById('mzAdmFbBanner');
+    var unread = (adminNotifications || []).filter(function(n){ return n.type === 'feedback_new' && !n.read; });
+    if(!b){
+      if(!unread.length) return;
+      b = document.createElement('div');
+      b.id = 'mzAdmFbBanner'; b.className = 'notif-banner';
+      b.style.zIndex = '2147483000';
+      b.innerHTML = '<i class="fa-solid fa-comment-dots"></i><span id="mzAdmFbBannerText"></span><span class="notif-badge-count" id="mzAdmFbBannerCount"></span>';
+      b.onclick = function(){
+        var list = (adminNotifications || []).filter(function(n){ return n.type === 'feedback_new' && !n.read; });
+        var n = list[0]; if(!n) return;
+        n.read = true;
+        try{ renderNotifBadges(); }catch(e){}
+        fbBanner();
+        var fid = String(n.id).replace('feedback-','');
+        var m = _fbMeta[fid] || {};
+        try{ window.mzFbOpenThread(fid, 'admin', { intro: m.body || '', name:'الإدارة', phone: m.phone || n.phone || '' }); }catch(e){}
+      };
+      document.body.appendChild(b);
+    }
+    if(unread.length){
+      document.getElementById('mzAdmFbBannerText').innerText = unread.length === 1
+        ? 'شكوى أو اقتراح جديد من طالب — اضغط تفتحه'
+        : 'عندك ' + unread.length + ' شكاوى واقتراحات جديدة';
+      document.getElementById('mzAdmFbBannerCount').innerText = unread.length;
+      b.classList.add('show');
+    } else {
+      b.classList.remove('show');
+    }
+  }
+  window.mzFbBanner = fbBanner;
   async function pollFeedback(){
     try{
       if(!(typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked)) return;
       var r = await _supabase.rpc('admin_list_app_feedback', { p_token: adminToken });
       if(r.error || !r.data) return;
+      (r.data || []).forEach(function(f){ _fbMeta[String(f.id)] = { body:f.body, phone:f.student_phone, name:f.student_name, kind:f.kind }; });
       /* القايمة اللي جوه الجرس بتتمسح لما الجرس يتخبّى أو الصفحة تتحمل،
          فبنعيد إضافة اللي مش موجود فيها بدل ما نعتبره «اتشاف» خلاص. */
       var have = {};
       try{ (adminNotifications || []).forEach(function(x){ have[x.id] = 1; }); }catch(e){}
-      r.data.filter(function(f){ return f.status === 'new' && !f.is_admin; }).forEach(function(f){
+      var added = [];
+      (r.data || []).filter(function(f){ return f.status === 'new' && !f.is_admin; }).forEach(function(f){
         if(have['feedback-' + f.id]) return; have['feedback-' + f.id] = 1;
+        added.push(f);
         addAdminNotification({ id:'feedback-'+f.id, type:'feedback_new',
           icon: f.kind === 'problem' ? 'fa-screwdriver-wrench' : 'fa-lightbulb',
           title: (f.kind === 'problem' ? 'مشكلة جديدة من طالب 🛠️' : 'اقتراح جديد من طالب 💡'),
           body: (f.student_name || 'طالب') + ': ' + String(f.body||'').slice(0,90),
           phone: f.student_phone || '', time: f.created_at ? new Date(f.created_at) : new Date(), read:false });
       });
+      if(added.length){
+        fbBanner();
+        if(!_fbFirstPoll){
+          var f0 = added[0];
+          try{ showToast((f0.kind === 'problem' ? '🛠️ شكوى جديدة من ' : '💡 اقتراح جديد من ') + (f0.student_name || 'طالب')); }catch(e){}
+          try{ playSound('alertResult'); }catch(e){}
+        }
+      }
+      _fbFirstPoll = false;
     }catch(e){}
   }
-  setInterval(pollFeedback, 45000);
-  setTimeout(pollFeedback, 4000);
-  setTimeout(pollFeedback, 12000);
+  setInterval(pollFeedback, 10000);
+  setTimeout(pollFeedback, 3000);
+  setTimeout(pollFeedback, 10000);
+  try{ document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') pollFeedback(); }); }catch(e){}
   var _showBell = window.showAdminNotifBell;
   if(typeof _showBell === 'function'){
     window.showAdminNotifBell = function(){
@@ -34009,7 +34113,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311548';
+  var BUILD_ID = '12311553';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
