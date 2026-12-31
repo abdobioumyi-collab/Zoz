@@ -7960,10 +7960,57 @@ function _paEnsure(){
 }
 function _paUnlock(){ // آيفون: أول لمسة "تفتح" الصوت عشان الكلمات اللي بعدها تتنطق
   try{
+    _paCtxWake();
     const a = _paEnsure(); if(a._unlocked) return; a._unlocked = true;
     a.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAIARKwAABCxAgAEABAAZGF0YQQAAAAAAAAA';
     const pr = a.play(); if(pr && pr.catch) pr.catch(() => {});
   }catch(_){}
+}
+/* ---- مشغّل WebAudio: بيفكّ الصوت ويحفظه، فأول لمسة تبقى زي التانية ---- */
+var _paCtx = null, _paBuf = {}, _paSilentBuf = null;
+function _paCtxWake(){
+  try{
+    if(!_paCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      _paCtx = new AC();
+    }
+    if(_paCtx.state === 'suspended'){ try{ _paCtx.resume(); }catch(_){} }
+    if(!_paSilentBuf){
+      try{ _paSilentBuf = _paCtx.createBuffer(1, 1, _paCtx.sampleRate); }catch(_){ _paSilentBuf = null; }
+      if(_paSilentBuf){
+        try{ var sn = _paCtx.createBufferSource(); sn.buffer = _paSilentBuf; sn.connect(_paCtx.destination); sn.start(0); }catch(_){}
+      }
+    }
+    return _paCtx;
+  }catch(_){ return null; }
+}
+window._paCtxWake = _paCtxWake;
+function _paDecode(k){
+  return new Promise(function(resolve){
+    try{
+      if(_paBuf[k]) return resolve(_paBuf[k]);
+      var src = _paReady[k]; if(!src) return resolve(null);
+      var ctx = _paCtxWake(); if(!ctx) return resolve(null);
+      fetch(src).then(function(r){ return r.arrayBuffer(); }).then(function(ab){
+        ctx.decodeAudioData(ab, function(buf){ _paBuf[k] = buf; resolve(buf); }, function(){ resolve(null); });
+      }).catch(function(){ resolve(null); });
+    }catch(_){ resolve(null); }
+  });
+}
+function _paPlayBuf(k, rate){
+  return new Promise(function(resolve){
+    try{
+      var ctx = _paCtxWake(), buf = _paBuf[k];
+      if(!ctx || !buf) return resolve('fail');
+      var sn = ctx.createBufferSource();
+      sn.buffer = buf; sn.playbackRate.value = Math.min(2, Math.max(0.5, rate || 1));
+      sn.connect(ctx.destination);
+      sn.onended = function(){ resolve('ok'); };
+      window._paLastStart = (window.performance && performance.now()) || Date.now();
+      sn.start(0);
+    }catch(_){ resolve('fail'); }
+  });
 }
 function _paStop(){
   _paToken++;
@@ -7984,7 +8031,7 @@ function _paPlayUrl(url, rate, startMs){ // → 'ok' | 'fail' | 'slow' | 'abort'
     _paAbort = fin;
     a.onended = () => fin('ok');
     a.onerror = () => fin('fail');
-    a.onplaying = () => clearTimeout(t);
+    a.onplaying = () => { try{ window._paLastStart = (window.performance && performance.now()) || Date.now(); }catch(_){} clearTimeout(t); };
     t = setTimeout(() => { try{ a.pause(); }catch(_){} fin('slow'); }, startMs || 1000);
     try{
       a.src = url;
@@ -8011,7 +8058,7 @@ function _paGenerate(info, waitMs){ // التوليد بيكمل في الخلف
    عند اللمس: لو جاهز بيتشغّل فوراً، ولو مش جاهز بيتنطق بصوت الجهاز في نفس اللحظة (من غير أي انتظار)،
    والكلمة بتتجهّز في الخلفية للمرة الجاية. */
 var _paReady = {}, _paMiss = {}, _paQueued = {}, _paQ = [], _paActive = 0, _paGenTried = {}, _paStageDone = {};
-var _PA_CACHE = 'mz-pa-v4', _PA_MAX = 1500, _PA_CONC = 4, _PA_MISS_TTL = 10 * 60 * 1000;
+var _PA_CACHE = 'mz-pa-v4', _PA_MAX = 1500, _PA_CONC = 10, _PA_MISS_TTL = 10 * 60 * 1000;
 function _paPubUrl(k){ return _PA_URL + '/storage/v1/object/public/word-audio/' + k + '.mp3'; }
 /* الصوت البشري بقى في ملفات الموقع نفسه (audio/…) وسوبابيز بقت المصدر التاني */
 function _paLocalUrl(k){ return 'audio/' + encodeURIComponent(k) + '.mp3'; }
@@ -8049,9 +8096,12 @@ async function _paLoad(k, url){ // true = جاهزة على الجهاز
   _paMiss[k] = Date.now(); // مش موجودة في أي مصدر
   return false;
 }
+var _paUserTouch = 0; /* آخر لحظة الطالب لمس كلمة — البصمة بتستنى */
 function _paPump(){
   while(_paActive < _PA_CONC && _paQ.length){
-    const it = _paQ.shift();
+    const it = _paQ[0];
+    if(it.bulk && Date.now() - _paUserTouch < 3500){ setTimeout(_paPump, 900); return; } // لمسة الطالب أولًا
+    _paQ.shift();
     _paActive++;
     _paLoad(it.k).then(ok => {
       if(!ok && it.gen && _paMiss[it.k] && !_paGenTried[it.k]){ // مش موجودة: نولّدها في الخلفية للمرة الجاية
@@ -8061,14 +8111,14 @@ function _paPump(){
     }).catch(() => {}).then(() => { _paActive--; delete _paQueued[it.k]; _paPump(); });
   }
 }
-function _paEnqueue(infos, front, gen){
+function _paEnqueue(infos, front, gen, bulk){
   const add = [];
   infos.forEach(info => {
     if(!info || _paReady[info.k] || _paQueued[info.k]) return;
     const m = _paMiss[info.k];
     if(m && Date.now() - m < _PA_MISS_TTL && !gen) return;
     _paQueued[info.k] = 1;
-    add.push({ k: info.k, info: info, gen: !!gen });
+    add.push({ k: info.k, info: info, gen: !!gen, bulk: !!bulk });
   });
   if(front) _paQ.unshift.apply(_paQ, add); else _paQ.push.apply(_paQ, add);
   _paPump();
@@ -8085,6 +8135,12 @@ async function _paPreloadTexts(texts, front){ // بيجهّز الصوت في ا
       if(info) infos.push(info);
     }
     _paEnqueue(infos, front, false);
+    /* فكّ ترميز كلمات الوحدة المفتوحة مقدمًا عشان أول لمسة تبقى فورية */
+    setTimeout(function(){
+      infos.forEach(function(info){
+        if(info && _paReady[info.k] && !_paBuf[info.k]) _paDecode(info.k);
+      });
+    }, 2500);
   }catch(_){}
 }
 async function _paPreloadStage(stageKey){ // بس كلمات الوحدة المفتوحة (مش الصف كله)
@@ -8105,6 +8161,13 @@ function _paPreloadAllKnown(){ // بعد التحويل لـ Natural
   }catch(_){}
 }
 window.addEventListener('online', () => { try{ _paPreloadAllKnown(); }catch(_){} });
+/* أول أي لمسة في المنصة تفتح الصوت وتجهّز المشغّل — مش أول لمسة على كلمة */
+(function(){
+  function warm(){ try{ _paUserTouch = Date.now(); _paCtxWake(); _paEnsure(); _paUnlock(); }catch(_){} }
+  ['pointerdown','touchstart','keydown'].forEach(function(ev){
+    try{ document.addEventListener(ev, warm, { capture: true, passive: true }); }catch(_){ document.addEventListener(ev, warm, true); }
+  });
+})();
 
 /* ---- تجهيز باقي مكتبة الصوت في الخلفية بهدوء (من غير أي رسالة للمستخدم) ---- */
 var _paLibStarted = false, _paLibKeys = null;
@@ -8116,14 +8179,10 @@ async function _paPreloadLibrary(){
     if(!r.ok) return;
     var list = await r.json();
     if(!Array.isArray(list) || !list.length) return;
-    _paLibKeys = list.slice();
-    (function step(){
-      if(!_paLibKeys.length) return;
-      var chunk = _paLibKeys.splice(0, 12);
-      chunk.forEach(function(k){ if(!_paReady[k] && !_paQueued[k]) _paEnqueue([{ k: k, info: { w: '', k: k, s: false } }], false, false); });
-      var wait = document.hidden ? 900 : 2200; /* نفس الإيقاع على أي شبكة — مفيش أي تقييد حسب نوع الاتصال */
-      setTimeout(step, wait);
-    })();
+    /* أول فتح: المكتبة كلها في دفعة واحدة (10 تحميلات متوازية)، وبتستنى لو الطالب لمس كلمة */
+    var batch = [];
+    list.forEach(function(k){ if(!_paReady[k] && !_paQueued[k]) batch.push({ k: k, info: { w: '', k: k, s: false } }); });
+    _paEnqueue(batch, false, false, true);
   }catch(_){}
 }
 window._paPreloadLibrary = _paPreloadLibrary;
@@ -8150,7 +8209,9 @@ async function _paSpeakOnce(info, rate, token){ // true = اتعامل معاه�
       try{ okPart = await _paLoad(keys[i]); }catch(_){ okPart = false; }
       if(!okPart) break; // الأجزاء خلصت
     }
-    const r = await _paPlayUrl(_paReady[keys[i]], rate, 1500);
+    var r = 'fail';
+    if(i === 0 && _paBuf[keys[i]]){ r = await _paPlayBuf(keys[i], rate); }
+    if(r !== 'ok') r = await _paPlayUrl(_paReady[keys[i]], rate, 1500);
     if(token !== _paToken || r === 'abort') return true;
     if(r !== 'ok'){ if(i === 0) return false; break; }
     played++;
@@ -8158,6 +8219,8 @@ async function _paSpeakOnce(info, rate, token){ // true = اتعامل معاه�
   return played > 0;
 }
 async function _paSpeakTimes(info, text, n, rate, wait, lang){
+  _paUserTouch = Date.now();
+  try{ _paCtxWake(); }catch(_){}
   const token = ++_paToken;
   const _L = lang || (info && info.ar ? 'ar-SA' : 'en-US');
   for(let i = 0; i < n; i++){
@@ -34218,7 +34281,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311835';
+  var BUILD_ID = '12311836';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
