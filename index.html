@@ -20497,14 +20497,14 @@ async function callAIMulti(payload,onStatus){
       ep = ep || window.MZAI_ENDPOINT || '';
       var t0 = Date.now();
       if(ep){
-        var a = await fastAttempt(ep, payload, 6000);
+        var a = await fastAttempt(ep, payload, 5000);
         if(a.ok){ note('model:first'); a.data._mzms = Date.now()-t0; return a.data; }
         if(onStatus) { try{ onStatus(''); }catch(e){} }
-        var b = await fastAttempt(ep, payload, 6000);
+        var b = await fastAttempt(ep, payload, 5000);
         if(b.ok){ note('model:retry'); b.data._mzms = Date.now()-t0; return b.data; }
         var sec = ep.replace(/[^\/]+$/, 'ai-quiz');
         if(sec && sec !== ep){
-          var c = await fastAttempt(sec, payload, 7000);
+          var c = await fastAttempt(sec, payload, 5000);
           if(c.ok){ note('secondary'); c.data._mzms = Date.now()-t0; return c.data; }
         }
       }
@@ -34443,7 +34443,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311859';
+  var BUILD_ID = '12311902';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
