@@ -26970,7 +26970,7 @@ setInterval(function(){try{syncBtns();}catch(e){}},500);
    بانر شكوى الإدارة) بيمر من هنا. لو فيه كارت ظاهر، اللي بعده بيستنى في
    طابور وبيطلع لوحده أول ما اللي قبله يتقفل — مفيش تراكب ومفيش ضياع. */
 (function(){
-  var SEL='#mzPushAsk,#mzStageAsk,#mzInstall,#mzdIntro,#mzFbThreadOv,#mzAdmFbBanner,#dbOv,#dbBriefOv,#mzContinueOv,#mzProgOv,#hnAdminOv,#mzdViewer,.hn-ov,.db-brief-ov,.mz-brief-ov,.mz-brief';
+  var SEL='#mzPushAsk,#mzStageAsk,#mzInstall,#mzdIntro,#mzFbThreadOv,#mzAdmFbBanner,#dbOv,#dbBriefOv,#mzContinueOv,#mzProgOv,#hnAdminOv,#mzVoicePromo,#mzdViewer,.hn-ov,.mz-vp,.db-brief-ov,.mz-brief-ov,.mz-brief';
   function shown(){
     var els=document.querySelectorAll(SEL);
     for(var i=0;i<els.length;i++){
@@ -29031,8 +29031,10 @@ function vwmInit(root){
   function show(force){
     if(document.getElementById('mzVoicePromo')) return;
     if(!force && seen()) return;
+    if(!force && window.mzOvBusy && window.mzOvBusy()){ setTimeout(function(){ show(false); }, 1500); return; }
     var ov = document.createElement('div');
     ov.className = 'mz-vp'; ov.id = 'mzVoicePromo';
+    try{ window.mzOvHold('voicepromo'); }catch(e){}
     ov.innerHTML = '<div class="mz-vp-c" role="dialog" aria-modal="true" aria-labelledby="mzVpH">'
       + '<div class="mz-vp-tag">✨ جديد</div>'
       + '<div class="mz-vp-ic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>'
@@ -29054,7 +29056,7 @@ function vwmInit(root){
   function wait(){
     if(seen()) return;
     tries++;
-    var busy = document.querySelector('.popup-overlay.show, .mz-iab, [id*="gate"].show');
+    var busy = (window.mzOvBusy && window.mzOvBusy()) || document.querySelector('.popup-overlay.show, .mz-iab, [id*="gate"].show');
     var ready = (typeof appSettings !== 'undefined' && appSettings) && document.getElementById('homeView');
     if(ready && !busy) show(false);
     else if(tries < 40) setTimeout(wait, 1500);
@@ -34187,7 +34189,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311633';
+  var BUILD_ID = '12311637';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
