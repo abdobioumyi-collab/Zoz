@@ -8013,6 +8013,8 @@ function _paGenerate(info, waitMs){ // التوليد بيكمل في الخلف
 var _paReady = {}, _paMiss = {}, _paQueued = {}, _paQ = [], _paActive = 0, _paGenTried = {}, _paStageDone = {};
 var _PA_CACHE = 'mz-pa-v4', _PA_MAX = 1500, _PA_CONC = 4, _PA_MISS_TTL = 10 * 60 * 1000;
 function _paPubUrl(k){ return _PA_URL + '/storage/v1/object/public/word-audio/' + k + '.mp3'; }
+/* الصوت البشري بقى في ملفات الموقع نفسه (audio/…) وسوبابيز بقت المصدر التاني */
+function _paLocalUrl(k){ return 'audio/' + encodeURIComponent(k) + '.mp3'; }
 function _paSaveData(){ try{ return !!(navigator.connection && navigator.connection.saveData); }catch(_){ return false; } }
 function _paRemember(k, blob){
   try{
@@ -8025,23 +8027,27 @@ function _paRemember(k, blob){
 }
 async function _paLoad(k, url){ // true = جاهزة على الجهاز
   if(_paReady[k]) return true;
-  url = url || _paPubUrl(k);
-  try{
-    let c = null, resp = null;
-    try{ if(window.caches){ c = await caches.open(_PA_CACHE); resp = await c.match(url); } }catch(_){ c = null; }
-    if(!resp){
-      const r = await fetch(url);
-      if(r.status >= 400 && r.status < 500){ _paMiss[k] = Date.now(); return false; } // مش موجودة في الصوت البشري
-      if(!r.ok) return false;
-      if(c){ try{ await c.put(url, r.clone()); }catch(_){} }
-      resp = r;
-    }
-    const blob = await resp.blob();
-    if(!blob || !blob.size) return false;
-    delete _paMiss[k];
-    _paRemember(k, blob);
-    return true;
-  }catch(_){ return false; }
+  const urls = url ? [url] : [_paLocalUrl(k), _paPubUrl(k)]; // ملفات الموقع الأول، وسوبابيز لو النص ناقص
+  for(let i = 0; i < urls.length; i++){
+    const u = urls[i];
+    try{
+      let c = null, resp = null;
+      try{ if(window.caches){ c = await caches.open(_PA_CACHE); resp = await c.match(u); } }catch(_){ c = null; }
+      if(!resp){
+        const r = await fetch(u, { cache: 'force-cache' });
+        if(!r.ok) continue;              // جرّب المصدر اللي بعده
+        if(c){ try{ await c.put(u, r.clone()); }catch(_){} }
+        resp = r;
+      }
+      const blob = await resp.blob();
+      if(!blob || !blob.size) continue;
+      delete _paMiss[k];
+      _paRemember(k, blob);
+      return true;
+    }catch(_){ /* جرّب اللي بعده */ }
+  }
+  _paMiss[k] = Date.now(); // مش موجودة في أي مصدر
+  return false;
 }
 function _paPump(){
   while(_paActive < _PA_CONC && _paQ.length){
@@ -8067,9 +8073,9 @@ function _paEnqueue(infos, front, gen){
   if(front) _paQ.unshift.apply(_paQ, add); else _paQ.push.apply(_paQ, add);
   _paPump();
 }
-async function _paPreloadTexts(texts, front){ // بيشتغل بس لو الصوت Natural
+async function _paPreloadTexts(texts, front){ // بيجهّز الصوت في الخلفية مهما كان وضع الصوت
   try{
-    if(voiceMode !== 'natural' || _paSaveData()) return;
+    if(_paSaveData()) return;
     const infos = [], seen = {};
     for(const t of (texts || [])){
       const w = String(t == null ? '' : t).trim();
@@ -8083,7 +8089,7 @@ async function _paPreloadTexts(texts, front){ // بيشتغل بس لو الصو
 }
 async function _paPreloadStage(stageKey){ // بس كلمات الوحدة المفتوحة (مش الصف كله)
   try{
-    if(voiceMode !== 'natural' || _paSaveData()) return;
+    if(_paSaveData()) return;
     var uid = (typeof currentUnitId !== 'undefined' && currentUnitId) ? currentUnitId : null;
     if(!uid) return;
     var ws = (typeof wordsCache !== 'undefined' && wordsCache && wordsCache[uid]) || [];
@@ -8099,6 +8105,29 @@ function _paPreloadAllKnown(){ // بعد التحويل لـ Natural
   }catch(_){}
 }
 window.addEventListener('online', () => { try{ _paPreloadAllKnown(); }catch(_){} });
+
+/* ---- تجهيز باقي مكتبة الصوت في الخلفية بهدوء (من غير أي رسالة للمستخدم) ---- */
+var _paLibStarted = false, _paLibKeys = null;
+async function _paPreloadLibrary(){
+  try{
+    if(_paLibStarted || _paSaveData()) return;
+    _paLibStarted = true;
+    var r = await fetch('audio/manifest.json', { cache: 'force-cache' });
+    if(!r.ok) return;
+    var list = await r.json();
+    if(!Array.isArray(list) || !list.length) return;
+    _paLibKeys = list.slice();
+    (function step(){
+      if(!_paLibKeys.length) return;
+      var chunk = _paLibKeys.splice(0, 12);
+      chunk.forEach(function(k){ if(!_paReady[k] && !_paQueued[k]) _paEnqueue([{ k: k, info: { w: '', k: k, s: false } }], false, false); });
+      var wait = (document.hidden || (navigator.connection && navigator.connection.effectiveType === '4g')) ? 900 : 2200;
+      setTimeout(step, wait);
+    })();
+  }catch(_){}
+}
+window._paPreloadLibrary = _paPreloadLibrary;
+try{ setTimeout(function(){ _paPreloadLibrary(); }, 7000); }catch(_){}
 
 async function _paSpeakOnce(info, rate, token){ // true = اتعامل معاها، false = ينطقها صوت الجهاز فوراً
   const keys = info.parts || [info.k]; // الفقرة الطويلة أجزاء ورا بعض
@@ -34189,7 +34218,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311637';
+  var BUILD_ID = '12311829';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
