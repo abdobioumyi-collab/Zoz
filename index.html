@@ -20523,6 +20523,21 @@ async function callAIMulti(payload,onStatus){
       window.mzaiBridge.call = function(payload, onStatus){ return answer(payload, onStatus); };
       window.mzaiBridge.slow = base;
     }
+    /* نفس السلسلة لمحادثة المساعد نفسها (mzaiSend بتنادي callAIMulti/callAI) */
+    if(typeof window.callAI === 'function'){
+      var _slowAI = window.callAI;
+      window.callAI = function(payload, onStatus){ return answer(payload, onStatus); };
+      window.__callAI_slow = _slowAI;
+    }
+    if(typeof window.callAIMulti === 'function'){
+      var _slowMulti = window.callAIMulti;
+      window.callAIMulti = function(payload, onStatus){
+        var imgsAll = (payload && Array.isArray(payload.images)) ? payload.images : [];
+        if(imgsAll.length < 2) return answer(payload, onStatus);
+        return _slowMulti(payload, onStatus);
+      };
+      window.__callAIMulti_slow = _slowMulti;
+    }
   })();
   /* وضع التشخيص الفني: مخفي عن الجميع افتراضياً، وبيتفعّل بس لو حطيتي ?mzdebug=1 في آخر رابط الصفحة
    (أو نفّذي في الكونسول: localStorage.setItem('mzai_debug','1')) — عشان تشوفي التفاصيل وقت ما تحتاجيها بس. */
@@ -34426,7 +34441,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311856';
+  var BUILD_ID = '12311858';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
