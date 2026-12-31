@@ -9469,7 +9469,7 @@ function openMyProgress(){
       <div class="detail-row"><span>⏱️ من وقت المذاكرة (${mzPoints.study_minutes} دقيقة)<small style="display:block;font-size:.68rem;font-weight:700;color:var(--ink-soft);line-height:1.6;margin-top:2px;">نقاط على الوقت اللي قضيته بتذاكر جوه المنصة</small></span><span>${mzPoints.points_time}</span></div>
       <div class="detail-row"><span>🎯 من لعبة صائد الكلمات (${mzPoints.game_units} وحدة)<small style="display:block;font-size:.68rem;font-weight:700;color:var(--ink-soft);line-height:1.6;margin-top:2px;">نقاط على نتيجتك وأنت بتلعب اللعبة</small></span><span>${mzPoints.points_game}</span></div>
       <div class="detail-row"><span>🔥 تحدي الأيام (سلسلتك الحالية ${mzPoints.streak_days} يوم • أطول سلسلة ${mzPoints.best_streak})</span><span>${mzPoints.points_streak}</span></div>
-      <div class="detail-row"><span>🎧 من السماع (${mzPoints.listen_words} كلمة مختلفة — كل 50 = 5 نقاط)</span><span>${mzPoints.points_listen}</span></div>
+      <div class="detail-row"><span>🎧 من السماع (${mzPoints.listen_words} كلمة مختلفة — كل 20 كلمة = نقطة)</span><span>${mzPoints.points_listen}</span></div>
       <div class="field-hint" style="margin:10px 4px 0;line-height:1.8;">ℹ️ <b>مهم:</b> الاختبار ليه درجة واحدة بس لكل وحدة وهي <b>أعلى محاولة</b>، وشهادته واحدة بنفس الرقم حتى لو امتحنت أكتر من مرة. الصفر في «شهادات صائد الكلمات» معناه إنك لسه ما طلبتش شهادة اللعبة — مش معناه إن شهادة الاختبار ضاعت.</div>
     </div>
     <div class="db-foot"><button class="hn-btn link" onclick="document.getElementById('mzProgOv').remove()">تمام، إقفال</button></div>
@@ -31920,6 +31920,7 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
     return await _supabase.from('student_events').insert({ phone: phone||'', event_type:'fb_thread', meta:{ fid:String(fid), from:from, body:body, name:name||'' } });
   }
   window.mzFbThreadMsgs=threadMsgs;
+  window.mzFbSendMsg=sendMsg;
   /* زرار «💬 المحادثة» في كارت كل شكوى عند الأدمن */
   var _r=window.mzFbRender;
   if(typeof _r==='function'){
@@ -32089,6 +32090,8 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
           body: txt + '\n\n— بخصوص ' + (f.kind==='problem'?'مشكلتك':'اقتراحك') + ': «' + String(f.body||'').slice(0,160) + '»',
           target: 'phone:' + f.student_phone
         });
+        /* الرد لازم يتكتب جوه محادثة الشكوى نفسها كمان، مش إشعار بس */
+        try{ if(window.mzFbSendMsg) await window.mzFbSendMsg(f.id, 'admin', txt, 'الإدارة', f.student_phone || ''); }catch(e){ console.warn('fb thread write', e); }
         try{ await _supabase.rpc('admin_set_app_feedback', { p_token: adminToken, p_id: f.id, p_action: 'done' }); }catch(e){}
         ov.remove();
         try{ showToast('✅ الرد وصل للطالب في إشعاراته'); }catch(e){}
@@ -34006,7 +34009,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311518';
+  var BUILD_ID = '12311548';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
