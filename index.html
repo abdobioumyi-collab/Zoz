@@ -2824,6 +2824,12 @@ html[dir="ltr"] .mzd-segs i.now::after{transform-origin:left}
       <span class="qm-item-label" id="qmChatLabel">شات الصف<small id="qmChatLabelSmall">دردشة جماعية مع زمايلك</small></span>
       <span class="qm-item-count" id="qmChatCount" style="display:none;"></span>
     </button>
+    <button type="button" class="qm-item-btn" id="qmAudioRow" onclick="mzAudioTap(event)">
+      <span class="qm-item-icon" id="qmAudioDot" style="background:#B9B3C2"><i class="fa-solid fa-volume-high" style="color:#fff"></i></span>
+      <span class="qm-item-label">الصوت<small id="qmAudioSub">لسه مابدأش</small></span>
+      <span class="qm-item-count" id="qmAudioPct" style="display:none;"></span>
+    </button>
+    <div id="qmAudioDetail" style="display:none;margin:2px 6px 8px;padding:10px 12px;border-radius:14px;background:var(--glass-bg-strong,rgba(255,255,255,.6));font:800 .74rem Cairo,sans-serif;line-height:1.9;color:var(--ink-soft,#777)"></div>
     <button type="button" class="qm-item-btn" id="qmNotifBtn" onclick="openAllNotifsModal()">
       <span class="qm-item-icon" id="qmNotifIcon"><i class="fa-solid fa-bell"></i></span>
       <span class="qm-item-label" id="qmNotifLabel">إشعاراتي<small id="qmNotifLabelSmall">كل الرسائل اللي وصلتلك من المس</small></span>
@@ -8089,6 +8095,7 @@ async function _paLoad(k, url){ // true = جاهزة على الجهاز
       const blob = await resp.blob();
       if(!blob || !blob.size) continue;
       delete _paMiss[k];
+      try{ window._paBytes = (window._paBytes || 0) + blob.size; localStorage.setItem('mz_pa_bytes', String(window._paBytes)); }catch(_){}
       _paRemember(k, blob);
       return true;
     }catch(_){ /* جرّب اللي بعده */ }
@@ -8179,6 +8186,11 @@ async function _paPreloadLibrary(){
     if(!r.ok) return;
     var list = await r.json();
     if(!Array.isArray(list) || !list.length) return;
+    try{
+      var names = [], total = 0;
+      list.forEach(function(x){ if(x && x.n){ names.push(x.n); total += (+x.s || 0); } });
+      if(names.length){ window._paLibTotal = names.length; window._paLibBytes = total; list = names; }
+    }catch(_){}
     /* أول فتح: المكتبة كلها في دفعة واحدة (10 تحميلات متوازية)، وبتستنى لو الطالب لمس كلمة */
     var batch = [];
     list.forEach(function(k){ if(!_paReady[k] && !_paQueued[k]) batch.push({ k: k, info: { w: '', k: k, s: false } }); });
@@ -32430,6 +32442,67 @@ body.mz-game-hl #gameTabBtn{animation:none!important;box-shadow:0 0 0 6px rgba(1
     };
   }
 </script>
+<script>
+/* ===== الصوت: حالة تحميل مكتبة الكلمات — المكان الوحيد اللي بيبان فيه ===== */
+(function(){
+  var CACHE = 'mz-pa-v4';
+  function bytes(){ try{ return +(localStorage.getItem('mz_pa_bytes')||0); }catch(e){ return 0; } }
+  function mb(b){ return Math.round(b/1048576); }
+  async function count(){
+    try{
+      var c = await caches.open(CACHE), keys = await c.keys(), n = 0;
+      for(var i=0;i<keys.length;i++){ var u = keys[i].url || ''; if(u.indexOf('/audio/') > -1 || u.indexOf('word-audio') > -1) n++; }
+      return n;
+    }catch(e){ return 0; }
+  }
+  function paint(done, total, libBytes){
+    var dot = document.getElementById('qmAudioDot'), sub = document.getElementById('qmAudioSub'), pct = document.getElementById('qmAudioPct');
+    var det = document.getElementById('qmAudioDetail');
+    if(!dot || !sub) return;
+    var state, color, text, pctText = '';
+    if(!total){ state='grey'; color='#B9B3C2'; text='لسه مابدأش'; }
+    else if(done >= total){ state='green'; color='#2E9E63'; text='كل الكلمات متحمّلة'; pctText='✓'; }
+    else if(done > 0){ state='amber'; color='#E0A32E'; var p = Math.floor(done*100/total); text='بيتحمّل… ' + p + '%'; pctText = p + '%'; }
+    else { state='grey'; color='#B9B3C2'; text='لسه مابدأش'; }
+    dot.style.background = color;
+    sub.textContent = text;
+    if(pct){ if(pctText){ pct.textContent = pctText; pct.style.display='flex'; pct.style.background = color; pct.style.color = '#fff'; } else pct.style.display='none'; }
+    if(det && det.style.display !== 'none'){
+      var used = bytes(), left = Math.max(0, total - done);
+      det.innerHTML = 'ملفات الصوت: <b>' + done.toLocaleString('en-US') + '</b> من <b>' + total.toLocaleString('en-US') + '</b><br>'
+        + 'فاضل: <b>' + left.toLocaleString('en-US') + '</b> ملف<br>'
+        + 'المساحة: <b>~' + mb(used) + ' ميجا</b> من ~' + mb(libBytes || 0) + ' ميجا';
+    }
+    return state;
+  }
+  var busy = false;
+  async function refresh(){
+    if(busy) return; busy = true;
+    try{
+      var total = window._paLibTotal || 0, libBytes = window._paLibBytes || 0;
+      var done = await count();
+      if(done > total) done = total;
+      paint(done, total, libBytes);
+    }catch(e){}
+    busy = false;
+  }
+  window.mzAudioRefresh = refresh;
+  window.mzAudioTap = function(ev){
+    try{ if(ev && ev.stopPropagation) ev.stopPropagation(); }catch(e){}
+    var det = document.getElementById('qmAudioDetail');
+    if(!det) return;
+    var open = det.style.display !== 'none';
+    det.style.display = open ? 'none' : 'block';
+    if(!open) refresh();
+  };
+  setInterval(function(){
+    var panel = document.getElementById('quickMenuPanel');
+    if(panel && panel.classList.contains('show')) refresh();
+  }, 2000);
+  setTimeout(refresh, 3000);
+  setTimeout(refresh, 12000);
+})();
+</script>
 <style id="wcCertGlobal">
 .ch-ov{position:fixed;inset:0;z-index:10090;background:rgba(15,5,25,.78);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;backdrop-filter:blur(4px)}
 .ch-cert{position:relative;width:100%;max-width:410px;margin:0 auto;animation:chPop .5s both}
@@ -34288,7 +34361,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311839';
+  var BUILD_ID = '12311847';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
