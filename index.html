@@ -8121,7 +8121,7 @@ async function _paPreloadLibrary(){
       if(!_paLibKeys.length) return;
       var chunk = _paLibKeys.splice(0, 12);
       chunk.forEach(function(k){ if(!_paReady[k] && !_paQueued[k]) _paEnqueue([{ k: k, info: { w: '', k: k, s: false } }], false, false); });
-      var wait = (document.hidden || (navigator.connection && navigator.connection.effectiveType === '4g')) ? 900 : 2200;
+      var wait = document.hidden ? 900 : 2200; /* نفس الإيقاع على أي شبكة — مفيش أي تقييد حسب نوع الاتصال */
       setTimeout(step, wait);
     })();
   }catch(_){}
@@ -34218,7 +34218,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311829';
+  var BUILD_ID = '12311835';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
