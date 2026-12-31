@@ -20790,7 +20790,7 @@ window.mzaiSend=async function(){
       const statsSnapshot = await buildStatsSnapshotForAI();
       const defaultAskText=sentImgs.length>1?'استخرجي كل النص والمحتوى من الصور دي (اعتبريهم صفحات متتالية) وجهزيه للإضافة في الوحدة المختارة.':'استخرجي كل النص والمحتوى من الصورة دي وجهزيه للإضافة في الوحدة المختارة.';
       window.mzLastAskText=typed||'';
-      const j=await callAIMulti({
+      const _mzPayload={
         token:adminToken,
         text:typed||defaultAskText,
         images:sentImgs,
@@ -20798,7 +20798,9 @@ window.mzaiSend=async function(){
         stages:(typeof STAGES!=='undefined'?STAGES:[]).map(s=>({key:s.key,label:s.label})),
         all_stages:(typeof STAGES!=='undefined'?STAGES:[]).map(s=>({key:s.key,label:s.label})),
         stats:statsSnapshot
-      },(statusText)=>{ retryStatus=statusText||null; wLabel.style.display=statusText?'block':''; wLabel.style.whiteSpace=statusText?'pre-line':''; wLabel.textContent=statusText||(readingLabel+Math.round((Date.now()-t0)/1000)+' ث'); });
+      };
+      const _mzStatus=(statusText)=>{ retryStatus=statusText||null; wLabel.style.display=statusText?'block':''; wLabel.style.whiteSpace=statusText?'pre-line':''; wLabel.textContent=statusText||(readingLabel+Math.round((Date.now()-t0)/1000)+' ث'); };
+      const j=(typeof window.mzaiFastAnswer==='function') ? await window.mzaiFastAnswer(_mzPayload,_mzStatus) : await callAIMulti(_mzPayload,_mzStatus);
       mzaiBumpUsed(); // بنخصم المحاولة هنا بس — بعد ما الرد يرجع بنجاح فعلاً
       clearInterval(tick);
       if(sentImgs.length){ imgs=[]; $('mzaiFile').value=''; $('mzaiPrev').innerHTML=''; }
@@ -34441,7 +34443,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311858';
+  var BUILD_ID = '12311859';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
