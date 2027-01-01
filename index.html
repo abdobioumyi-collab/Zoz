@@ -18957,7 +18957,9 @@ async function wmClaimCert(unitTitle, unitId){
 async function gmRecord(R, g){
   const slot = () => gmEl('gmPts'), before = (typeof mzPoints !== 'undefined' && mzPoints) ? mzPoints.points_total : null;
   try{
-    const { data, error } = await _supabase.rpc('record_word_game', { p_phone:myStudent.phone, p_unit_id:g.unitId, p_correct:R.c, p_total:R.t, p_day_key:(g.dayKey || '') });
+    /* النقط بقت على مستوى الوحدة: اللعب من داخل درس بيدي نقاط الوحدة مرة واحدة بس،
+       والتنقل بين دروس نفس الوحدة ما بيضيفش نقط زيادة. الدرس لسه بيتسجل في سجل الجولات. */
+    const { data, error } = await _supabase.rpc('record_word_game', { p_phone:myStudent.phone, p_unit_id:g.unitId, p_correct:R.c, p_total:R.t, p_day_key:'' });
     if(error) throw error;
     const r = data && data[0]; if(!slot()) return;
     if(!r){ slot().style.display = 'none'; return; }
@@ -34465,7 +34467,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '12311941';
+  var BUILD_ID = '01011533';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
