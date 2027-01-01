@@ -27101,7 +27101,7 @@ function dayGroups(){
   if(!isRev) return res;
   var fb=[];
   S.forEach(function(s){
-    if(s.tier!==2) return;
+    if(s.tier<2) return;
     if(s.words.filter(function(w){return w.word_en&&w.word_ar;}).length<4) return;
     fb.push({label:dayLabel(s.text),tid:s.tid,id:s.id,text:String(s.text).split(/\s[-–—]\s/)[0].trim(),words:s.words.slice()});
   });
@@ -34479,7 +34479,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '01011558';
+  var BUILD_ID = '01011607';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
