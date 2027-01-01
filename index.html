@@ -18957,9 +18957,9 @@ async function wmClaimCert(unitTitle, unitId){
 async function gmRecord(R, g){
   const slot = () => gmEl('gmPts'), before = (typeof mzPoints !== 'undefined' && mzPoints) ? mzPoints.points_total : null;
   try{
-    /* النقط بقت على مستوى الوحدة: اللعب من داخل درس بيدي نقاط الوحدة مرة واحدة بس،
-       والتنقل بين دروس نفس الوحدة ما بيضيفش نقط زيادة. الدرس لسه بيتسجل في سجل الجولات. */
-    const { data, error } = await _supabase.rpc('record_word_game', { p_phone:myStudent.phone, p_unit_id:g.unitId, p_correct:R.c, p_total:R.t, p_day_key:'' });
+    /* نقاط الوحدة 100 بالظبط ومقسومة على دروسها: كل درس بيدفع نصيبه مرة واحدة،
+       والإعادة بتدفع صفر، والوحدة كلها ما بتعديش 100. */
+    const { data, error } = await _supabase.rpc('record_word_game', { p_phone:myStudent.phone, p_unit_id:g.unitId, p_correct:R.c, p_total:R.t, p_day_key:(g.dayKey || '') });
     if(error) throw error;
     const r = data && data[0]; if(!slot()) return;
     if(!r){ slot().style.display = 'none'; return; }
@@ -18975,7 +18975,7 @@ async function gmRecord(R, g){
           up.innerHTML = `🎉 ترقّيت للقب <b>${b.emoji} ${b.name}</b>!`; slot().after(up); gmSnd('win');
         }
       }
-    }else slot().innerHTML = '🎯 كسبت نقاط الوحدة دي قبل كده — أعلى نتيجة بس هي اللي بتتحسب';
+    }else slot().innerHTML = '🎯 ' + (g.dayKey ? 'كسبت نقاط الدرس ده قبل كده' : 'كسبت نقاط الوحدة دي قبل كده') + ' — كل درس بيتحسب مرة واحدة بس';
   }catch(e){ console.warn('record_word_game', e); if(slot()) slot().textContent = '⚠️ ما قدرناش نسجّل نقطك دلوقتي، جرّب جولة تانية'; }
 }
 function gmSnd(k){
@@ -34467,7 +34467,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '01011533';
+  var BUILD_ID = '01011547';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
