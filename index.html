@@ -18690,7 +18690,20 @@ const gmCanEarn = () => !!(myStudent && myStudent.phone && myStudent.status === 
 const gmWho = () => String((myStudent && (myStudent.id || myStudent.phone)) || 'g');
 const gmSeenKey = () => 'mz_gm_seen_' + currentUnitId + '_' + gmWho() + (gm.scope ? '_d' + gm.scope.key : '');
 const gmBestKey = () => 'mz_gm_best_' + currentUnitId + '_' + gmWho() + (gm.scope ? '_d' + gm.scope.key : '');
-function gmScopePool(full){ const ids = new Set((gm.scope && gm.scope.ids) || []); return full.filter(w => ids.has(w.id)); }
+function gmScopePool(full){
+  const ids = new Set((gm.scope && gm.scope.ids) || []);
+  /* أقسام المراجعة فيها كلمات مكررة عبر أجزائها، فلو اتشالت التكرارات على مستوى الوحدة
+     بيبقى فيه أجزاء كلماتها كلها مكررة ومفيش فيها ولا سؤال. هنا التكرار بيتشال جوه الجزء نفسه بس. */
+  let rev = false;
+  try{ rev = (window.mzCurrentItems||[]).some(function(w){ return (w.item_type||'')==='title' && /revision|مراجع/i.test(w.title_text||''); }); }catch(e){}
+  if(rev){
+    const seen = {};
+    return (window.mzCurrentItems||[]).filter(function(w){ return (w.item_type||'word') !== 'title' && ids.has(String(w.id)); })
+      .map(function(w,i){ return { id:String(w.id), en:gmTx(w.word_en), ar:gmTx(w.word_ar), i:i }; })
+      .filter(function(w){ return w.en && w.ar && !seen[w.en.toLowerCase()] && (seen[w.en.toLowerCase()] = 1); });
+  }
+  return full.filter(w => ids.has(w.id));
+}
 function gmOpenScope(sc){ gm.pend = sc; Promise.resolve(switchUnitTab('game')).then(() => { gm.pend = null; }, () => { gm.pend = null; }); }
 function gmSeenGet(){ try{ return JSON.parse(localStorage.getItem(gmSeenKey()) || '[]'); }catch(e){ return []; } }
 function gmSeenAdd(id){ try{ const s = gmSeenGet(); if(s.indexOf(id) < 0){ s.push(id); localStorage.setItem(gmSeenKey(), JSON.stringify(s)); } }catch(e){} }
@@ -34479,7 +34492,7 @@ safe-buffer/index.js:
      اللاعبين: بيستقبلوا السؤال، بيبعتوا إجابتهم، بيشوفوا النتيجة.
      ============================================================ */
   var PEER_PREFIX = 'wcz-';
-  var BUILD_ID = '01011607';
+  var BUILD_ID = '01011611';
 
   function isHost() { return !!(S.net && S.net.role === 'host'); }
   function isPlayerNet() { return !!(S.net && S.net.role === 'player'); }
